@@ -94,7 +94,7 @@ export function home(a){
   </div>
   <div class="splashLower hflex">
    ${btn('options',bn('设置','gear'),'ghost')+btn('guide',bn('船长手册','info'),'ghost')+(desktop?btn('quit',bn('退出游戏','power'),'ghost'):'')}
-   <span class="push">断瓷海　 ·　烬潮后一百年　　<i></i>　　BRASSWAKE　1.10.0</span>
+   <span class="push">断瓷海　 ·　烬潮后一百年　　<i></i>　　BRASSWAKE　0.10.0</span>
   </div>
   <div class="splashUpper hflex gap">
    ${iconBtn('sound',a.options.mute?'silent':'sound',a.options.mute?'打开声音':'静音','round')+iconBtn('fullscreen','expand','切换全屏 · F11','round')}

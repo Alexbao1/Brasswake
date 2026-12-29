@@ -5,6 +5,7 @@ param(
 )
 $ErrorActionPreference='Stop'
 $project=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..\..')).Path
+$version=(Get-Content -LiteralPath (Join-Path $project 'package.json') -Raw -Encoding utf8 | ConvertFrom-Json).version
 $zip=Join-Path $project 'dist\烬潮-Windows-x64.zip'
 $sha=(Get-FileHash -LiteralPath $zip).Hash
 $work=Join-Path $project ('qa\desktop\白鲸湾提前接敌 '+[guid]::NewGuid().ToString('N'))
@@ -21,7 +22,7 @@ function Assert-ContactCopies {
 Assert-ContactCopies
 Expand-Archive -LiteralPath $zip -DestinationPath $work
 $exe=Join-Path $work '烬潮.exe'
-if ((Get-Item -LiteralPath $exe).VersionInfo.FileVersion -ne '1.10.0.0'){throw '程序版本不匹配'}
+if ((Get-Item -LiteralPath $exe).VersionInfo.FileVersion -ne "$version.0"){throw '程序版本不匹配'}
 if ((Get-FileHash -LiteralPath $zip).Hash -ne $sha) {throw '展开时文件变化'}
 if ((Get-FileHash -LiteralPath (Join-Path $project 'files.sha256')).Hash -ne (Get-FileHash -LiteralPath (Join-Path $work 'files.sha256')).Hash){throw '游戏目录与发行包清单不一致'}
 $listed=@{}
@@ -33,7 +34,7 @@ foreach($line in Get-Content -LiteralPath (Join-Path $work 'files.sha256') -Enco
     $listed[$path]=$true
 }
 if (@(Get-ChildItem -LiteralPath $work -Recurse -File).Count -ne $listed.Count+1){throw '压缩包多出文件'}
-Write-Output "1.10.0  $sha  $($listed.Count) files"
+Write-Output "$version  $sha  $($listed.Count) files"
 Write-Output $work
 foreach ($case in $Cases){
     $id=[guid]::NewGuid().ToString('N')
@@ -52,7 +53,7 @@ foreach ($case in $Cases){
     }
     Set-Content -LiteralPath (Join-Path $dir 'coasts.txt') -Value $key -Encoding utf8NoBOM
     Copy-Item -LiteralPath $sample -Destination (Join-Path $dir 'Saves\slot.0.json')
-    Set-Content -LiteralPath (Join-Path $dir 'test.txt') -Value 'Early contact QA 1.10.0' -Encoding utf8NoBOM
+    Set-Content -LiteralPath (Join-Path $dir 'test.txt') -Value "Early contact QA $version" -Encoding utf8NoBOM
     $proc=Start-Process -FilePath $exe -WorkingDirectory $work -ArgumentList @('--coast-test',$id) -WindowStyle Hidden -PassThru
     if(!$proc.WaitForExit(240000)){throw "独立测试超时 $id"}
     $log=Get-Content -LiteralPath (Join-Path $dir 'test.txt') -Encoding UTF8

@@ -7,7 +7,11 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const project=fileURLToPath(new URL('../../',import.meta.url));
-const proof=fileURLToPath(new URL('release/',import.meta.url));
+const {version}=JSON.parse(readFileSync(path.join(project,'package.json'),'utf8'));
+assert.match(version,/^\d+\.\d+\.\d+$/);
+// Keep the original tenth-iteration proof. Each release needs its own
+// screenshots and receipts, even when only the version string changes.
+const proof=path.join(project,'qa','Windows-'+version,'release');
 const read=(base,name)=>readFileSync(path.join(base,name));
 const digest=data=>createHash('sha256').update(data).digest('hex').toUpperCase();
 const zip='dist/烬潮-Windows-x64.zip';
@@ -35,7 +39,8 @@ for(const name of ['烬潮.exe','烬潮.exe.config','游玩说明.txt','Content/
 const main=read(project,'Content/game/brasswake.js').toString('utf8');
 for(const key of ['__wakeMeter','compareOrderOfSampling','readSeaFrame','wave-squall','compareWaveSurface'])
  assert.ok(!main.includes(key),'测试脚本进入运行包 '+key);
-assert.ok(read(project,'游玩说明.txt').toString('utf8').includes('BRASSWAKE　1.10.0'));
+assert.ok(read(project,'游玩说明.txt').toString('utf8').includes('BRASSWAKE　'+version+'　'));
+assert.ok(main.includes('BRASSWAKE　'+version+'</span>'));
 // A new desktop build has one run prefix. Only collect files verified by
 // the checks below. Never copy an archive, profile or WebView cache.
 const collect=process.argv[2]==='--gather'?process.argv[3]:null;
@@ -238,4 +243,4 @@ assert.equal(copies.length,issued.size);
 for(const name of copies)assert.equal(digest(read(proof,name)),issued.get(name),'证据与独立版实拍不一致 '+name);
 for(const [,name] of read(proof,'../README.md').toString('utf8').matchAll(/\]\(release\/([^)]+\.png)\)/g))
  assert.ok(copies.includes(name),'缺少已引用的实拍 '+name);
-console.log(JSON.stringify({version:'1.10.0',earlyProcesses:earlyIds.size,earlyShots,homecomings:finished.length,zipHash,zipBytes:statSync(path.join(project,zip)).size,manifestFiles:entries.size,tests:total,newProcesses:restart.processes,legacyProcesses:legacy.processes,missingContentDetected:true,shots,groups:Object.keys(list),verifiedCopies:copies.length,windRuns:wind.samples.length,portComparisons:counts,originPlates:plates.length,pickupSeconds:pickup[3]}));
+console.log(JSON.stringify({version,earlyProcesses:earlyIds.size,earlyShots,homecomings:finished.length,zipHash,zipBytes:statSync(path.join(project,zip)).size,manifestFiles:entries.size,tests:total,newProcesses:restart.processes,legacyProcesses:legacy.processes,missingContentDetected:true,shots,groups:Object.keys(list),verifiedCopies:copies.length,windRuns:wind.samples.length,portComparisons:counts,originPlates:plates.length,pickupSeconds:pickup[3]}));

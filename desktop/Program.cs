@@ -14,8 +14,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("烬潮")]
 [assembly: AssemblyDescription("Brasswake · " + Brasswake.Program.SeaName)]
 [assembly: AssemblyProduct("烬潮 · Brasswake")]
-[assembly: AssemblyVersion("1.10.0.0")]
-[assembly: AssemblyFileVersion("1.10.0.0")]
+[assembly: AssemblyVersion("0.10.0.0")]
+[assembly: AssemblyFileVersion("0.10.0.0")]
 
 namespace Brasswake {
     internal static class Program {

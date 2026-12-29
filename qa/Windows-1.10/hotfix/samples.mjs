@@ -18,7 +18,10 @@ import {returnTrip} from '../../Windows-1.9/inlet/back.mjs';
 import {beginning,reload} from '../../Windows-1.9/inlet/voyages.mjs';
 import {landTide} from '../../../src/game/firstTide.js';
 
-const dir=fileURLToPath(new URL('.',import.meta.url));
+const project=fileURLToPath(new URL('../../../',import.meta.url));
+const {version}=JSON.parse(fs.readFileSync(path.join(project,'package.json'),'utf8'));
+assert.match(version,/^\d+\.\d+\.\d+$/);
+const receipts=path.join(project,'qa','Windows-'+version,'hotfix','release');
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex').toUpperCase();
 const read=(base,name)=>fs.readFileSync(path.join(base,name),'utf8').replace(/^\uFEFF/,'');
 const readSave=(base,name)=>parseArchive(read(base,name),pack);
@@ -103,9 +106,9 @@ function checkDesktop(){
  }
  out.shots=Object.fromEntries(fs.readdirSync(base).filter(n=>n.startsWith(key)&&n.endsWith('.png')).map(n=>[n,digest(fs.readFileSync(path.join(base,n)))]));
  assert.equal(Object.keys(out.shots).length,kind==='watch'?1:kind==='enter'?4:3);
- out.folder=path.relative(path.resolve(dir,'../../..'),base).replaceAll('\\','/');
- fs.mkdirSync(path.join(dir,'release'),{recursive:true});
- fs.writeFileSync(path.join(dir,'release',key+'.json'),JSON.stringify(out,null,2)+'\n');
+ out.folder=path.relative(project,base).replaceAll('\\','/');
+ fs.mkdirSync(receipts,{recursive:true});
+ fs.writeFileSync(path.join(receipts,key+'.json'),JSON.stringify(out,null,2)+'\n');
  console.log(kind,out.timer,out.commandsSaved,out.result);
 }
 
@@ -177,8 +180,8 @@ function checkSource(){
 }
 function fromDesktop(){
  for(const k of ['enter','withdraw','save','backup','sail']){
-  const out=JSON.parse(read(path.join(dir,'release'),'m19-early-'+k+'.json'));
-  const c=readSave(path.resolve(dir,'../../..',out.folder),'Saves/slot.0.json');
+  const out=JSON.parse(read(receipts,'m19-early-'+k+'.json'));
+  const c=readSave(path.resolve(project,out.folder),'Saves/slot.0.json');
   assert.ok(c.reportBattle&&c.reportBattle.reason===out.result);
   console.log(JSON.stringify({desktop:k,...completeVoyage(c)}));
  }

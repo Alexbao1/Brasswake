@@ -32,6 +32,8 @@ foreach ($file in (Get-ChildItem -LiteralPath $work -Recurse -File)) {
     if ($file.FullName -ne (Join-Path $work 'files.sha256') -and -not $seen.ContainsKey($file.FullName)) { throw "发现未列入清单的文件  $($file.Name)" }
 }
 $header=(Get-Item -LiteralPath (Join-Path $work '烬潮.exe')).VersionInfo
+$version=(Get-Content -LiteralPath (Join-Path $project 'package.json') -Raw -Encoding utf8 | ConvertFrom-Json).version
+if ($header.FileVersion -ne "$version.0") { throw "程序版本 $($header.FileVersion) 与工程版本 $version 不一致" }
 if ($header.Comments -ne 'Brasswake · 断瓷海') { throw '程序属性中海域名与主菜单不一致' }
 Write-Output ("校验通过  "+$seen.Count+" 个文件  "+$header.FileVersion+'  '+$header.Comments)
 if ($FilesOnly) { return }

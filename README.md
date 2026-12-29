@@ -1,14 +1,16 @@
 # 烬潮 · Brasswake
 
-在断瓷海经营一支船队，借风换舷、观星测位，指挥舰队护送货船。Windows x64 离线单机游戏，当前版本 **1.10.0**。
+在断瓷海经营一支船队，借风换舷、观星测位，指挥舰队护送货船。Windows x64 离线单机游戏，当前开发版 **0.10.0**。
 
-[下载 Windows 完整包](https://github.com/Alexbao1/Brasswake/releases/download/v1.10.0/Brasswake-1.10.0-Windows-x64.zip) · [所有版本与校验值](https://github.com/Alexbao1/Brasswake/releases) · [操作说明](desktop/游玩说明.txt) · [开发与版本管理](docs/版本管理.md)
+[下载 Windows 完整包](https://github.com/Alexbao1/Brasswake/releases/download/v0.10.0/Brasswake-0.10.0-Windows-x64.zip) · [所有版本与校验值](https://github.com/Alexbao1/Brasswake/releases) · [操作说明](desktop/游玩说明.txt) · [开发与版本管理](docs/版本管理.md)
 
 ![月阶海区，驮鲸沿东南航向行驶](docs/screenshots/cruise.png)
 
 ## 运行
 
-在 Releases 下载 `Brasswake-1.10.0-Windows-x64.zip`，完整解压后双击 `烬潮.exe`。请让 `Content`、`Runtime`、配置文件和资源清单留在程序旁。GitHub 自动生成的 Source code 压缩包供开发使用。
+在 Releases 下载 `Brasswake-0.10.0-Windows-x64.zip`，完整解压后双击 `烬潮.exe`。请让 `Content`、`Runtime`、配置文件和资源清单留在程序旁。GitHub 自动生成的 Source code 压缩包供开发使用。
+
+**版本说明**　从第十轮开发开始使用 0.x 编号。0.10.0 与先前发布的 [1.10.0](https://github.com/Alexbao1/Brasswake/releases/tag/v1.10.0) 玩法相同，原有存档可以继续使用。
 
 需要 Windows 10 或 11 x64、.NET Framework 4.7.2 或更高的 4.x、WebView2 Runtime 和支持 WebGL 2 的显卡。
 
