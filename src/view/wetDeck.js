@@ -1,3 +1,4 @@
+import {rigViewport,filterRig} from './rigFilter.js';
 import {finishShipShader} from './shipSurface.js';
 import {Vector3,Vector4} from 'three';
 import {clamp,smooth} from '../math.js';
@@ -171,8 +172,9 @@ export function wetMaterial(base,source){
  if(!base?.isMeshStandardMaterial||!source?.isMeshStandardMaterial)return source;
  if(base===source&&shared.has(base))return shared.get(base);
  const mat=base===source?base.clone():source;
+ const rigHeight=rigViewport(mat);
  const compile=source.onBeforeCompile,key=source.customProgramCacheKey();
- mat.customProgramCacheKey=()=>key+'-rain5-finish1';
+ mat.customProgramCacheKey=()=>key+'-rain5-finish2';
  mat.onBeforeCompile=(shader,renderer)=>{
   compile.call(source,shader,renderer);
   if(!shader.uniforms.certificate)return;
@@ -188,6 +190,7 @@ export function wetMaterial(base,source){
     outgoingLight=mix(outgoingLight,vec3(.63,.83,.88)*(.29+min(.7,length(outgoingLight))),deckFoam*.77);
     #include <opaque_fragment>`);
   finishShipShader(shader);
+  filterRig(shader,rigHeight);
  };
  if(base===source){
   mat.userData.sharedSkin=true;

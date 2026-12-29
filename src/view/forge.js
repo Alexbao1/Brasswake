@@ -1,3 +1,4 @@
+import {packStays} from './rigFilter.js';
 import * as T from 'three';
 import {saltAndWear} from './weathering.js';
 import { inlay } from './inlay.js';
@@ -67,6 +68,9 @@ export class Forge {
     if(width<.318)n=Math.min(n,width<.093?3:width<.174?4:this.lod===2?4:6);
    }
   }
+  if(this.filterStays&&m===CORD&&!cap&&r===r2&&r>0&&r<=.125){
+   (this.stays??=[]).push({start:this.k.length,end:this.k.length+n*6,a,b});
+  }
   const dir=unit(sub(b,a)),v=unit(cross(dir,Math.abs(dir[1])>.94?[0,0,1]:[0,1,0])),w=cross(dir,v);
   if(n>=10&&r*r2>0)this.rounds.push([this.k.length,n,cap?12:6]);
   let p=add(a,v,r),q=add(b,v,r2);
@@ -126,6 +130,7 @@ export class Forge {
   geo.setAttribute('kind',new T.Uint8BufferAttribute(this.k,1));
   geo.computeVertexNormals();
   const xyz=geo.attributes.normal.array,uv=new Uint16Array(2*this.k.length);
+  if(this.stays)geo.setAttribute('stayOffset',new T.BufferAttribute(packStays(this.p,this.stays),3));
   for(const [start,n,stride] of this.rounds){
    // Interpolate around a cylinder, never across its cap.
    const faces=new Float32Array(n*3);
@@ -211,6 +216,7 @@ export function thinFilm(basis){
  if(!basis?.isMeshStandardMaterial)return basis;
  if(!gauze.has(basis)){
   const mat=basis.clone();
+  mat.defaultAttributeValues=basis.defaultAttributeValues;
   mat.transparent=true;mat.depthWrite=false;mat.forceSinglePass=true;
   mat.defines={...mat.defines, LIVING_TISSUE:1};
   mat.customProgramCacheKey=()=>basis.customProgramCacheKey()+'-film';

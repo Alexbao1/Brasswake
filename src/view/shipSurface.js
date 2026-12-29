@@ -73,10 +73,11 @@ const finishShader=`
   saw=texture2D(patina,uvOak+vec2(.0,.09*(tint-.5))).b-.5;
   float fibre=texture2D(patina,uvOak*3.23+.14*saw).g-.5;
   saw+=.48*fibre;
-  float joint=abs(deckBoard?plankLine:fract(row+.5)-.5);
+  // Founder caulking and deck planks already use the half-row seam.
+  float joint=abs((deckBoard||surfaceID==32.)?plankLine:fract(row+.5)-.5);
   if(boards||deckBoard){
-   seam=(1.-smoothstep(.003,.028+fw,joint))*detail;
-   ridge=(1.-smoothstep(.014,.083+fw,joint))*detail;
+   seam=(1.-smoothstep(.003,.028+fw,joint))*detail*min(1.,.046/fw);
+   ridge=(1.-smoothstep(.014,.083+fw,joint))*detail*min(1.,.103/fw);
   }
   diffuseColor.rgb*=1.+detail*(.34*saw+.096*fibre)-.29*seam;
   if(boards)diffuseColor.rgb*=mix(vec3(1.),vec3(1.072,1.017,.962),detail);
@@ -153,6 +154,16 @@ export function finishShipShader(shader){
   .replace('if(k==14.||k==18.){','if(k==14.){')
   .replace('if(k==14.||k==17.||k==18.){','if(k==14.||k==17.){')
   .replace('// ship surface',finishShader)
+  .replace('vec3 gleam=vec3(',`
+   // Filter reflected ribbons when a polished fillet spans several
+   // sky elevations in one pixel. Leave broad close highlights untouched.
+   float raySpan=min(.55,fwidth(hem));
+   if((brass>0.||iron>0.)&&raySpan>.055){
+    float spread=(raySpan-.055)*.45;
+    stripe=(1.-smoothstep(.022,.174+spread,abs(hem-.47)))*(.196/(.196+spread));
+    lip=(1.-smoothstep(.018,.078+spread,abs(hem-.111)))*(.096/(.096+spread));
+   }
+   vec3 gleam=vec3(`)
   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+reliefShader)
   .replace('#include <opaque_fragment>',coatShader+'\n#include <opaque_fragment>');
 }

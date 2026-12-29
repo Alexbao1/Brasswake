@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {filterContact,contactSupport} from './bayAtmosphere/contacts.js';
+import {edgeResolve} from './edgeResolve.js';
 const sv=`varying vec2 vUv;void main(){ vUv=uv;gl_Position=vec4(position.xy,0.,1.); }`;
 const blur=`
 varying vec2 vUv;
@@ -20,7 +21,7 @@ void main(){
  c+=(get(vUv+shift*3.23077)+get(vUv-shift*3.23077))*.070270;
  gl_FragColor=vec4(c,1.);
 }`;
-const composite=`
+const composite=fine=>`
  varying vec2 vUv;
  uniform sampler2D mainMap,zMap,bloomMap;
  uniform vec2 px;
@@ -37,6 +38,7 @@ const composite=`
   float d=texture2D(zMap,uv).r;
   return nearZ*farZ/(farZ-d*(farZ-nearZ));
  }
+ ${fine?edgeResolve:''}
  float dither(vec2 co){
   return fract(52.982*fract(dot(co,vec2(.06711056,.00583715))));
  }
@@ -52,6 +54,7 @@ const composite=`
   // At range even adjacent samples on a smooth slope can be metres apart.
   float contactWeight=(1.-smoothstep(.04,.16,depthStep))*(1.-smoothstep(105.,295.,z))*(1.-bayWeight);
   vec2 gradient=vec2(dFdx(z),dFdy(z));
+  ${fine?'c=resolveEdges(c,uv,z);':''}
   float contact=0.;
   float r=clamp(362./z,.92,5.);
   float count=1.;
@@ -116,7 +119,14 @@ export class Finish{
   this.hdr=new T.WebGLRenderTarget(1,1,{...params,depthTexture:zMap,samples:quality>=2?4:0});
   this.low=[0,1].map(()=>new T.WebGLRenderTarget(1,1,{...params,depthBuffer:false}));
   this.blur=pass(g,blur,{inputMap:null,shift:new T.Vector2(),bright:1});
-  this.composite=pass(g,composite,{mainMap:this.hdr.texture,zMap,bloomMap:this.low[1].texture,px:new T.Vector2(),focus:100,beauty:1,nearZ:.1,farZ:15000,highAir:new T.Vector3(),star:new T.Vector3(),power:1,halo:1});
+  const fine=quality>=2;
+  this.composite=pass(g,composite(fine),{mainMap:this.hdr.texture,zMap,bloomMap:this.low[1].texture,px:new T.Vector2(),focus:100,beauty:1,nearZ:.1,farZ:15000,highAir:new T.Vector3(),star:new T.Vector3(),power:1,halo:1,...(fine?{edgeEnabled:true}:{})});
+ }
+ // The bay resolve shares the same uniform object as the regular pass.
+ get edgeEnabled(){return this.composite.u.edgeEnabled?.value??false}
+ set edgeEnabled(enabled){
+  const flag=this.composite.u.edgeEnabled;
+  if(flag)flag.value=!!enabled;
  }
  dispose(){
   this.hdr.dispose();this.low.forEach(t=>t.dispose());

@@ -27,18 +27,22 @@ export function stepMast(k,foot,peak,weight=.431,opts={}){
  }
  b.oval(...peak,r*.647,r*.727,r*.647,gold,GOLD,8,6);
  if(opts.flag)pennon(k,peak,L*opts.flag,L*(opts.wide||.0181),opts.pen||k.pennant);
- if(opts.stay!==undefined)for(const f of [-1,1]){
-  const u=opts.stay;
-  const a=deck(u-.038,f*.911),d=deck(u+.018,f*.94);
-  b.line(a,q(.732),.063*A,0x31283a,CORD);
-  b.line(d,q(.81),.058*A,0x382839,CORD);
-  if(near){
-   for(let j=1;j<=3;j++)b.line(mix(a,d,j/4),q(.722+j*.021),.032*A,0x614737,CORD);
-   const count=clamp(Math.floor((peak[1]-foot[1])*.872),4,34);
-   for(let j=2;j<count;j++){
-    b.line(mix(a,q(.732),j/count),mix(d,q(.81),j/count*.902),.021*A,gold,CORD);
+ if(opts.stay!==undefined){
+  b.filterStays=true;
+  for(const f of [-1,1]){
+   const u=opts.stay;
+   const a=deck(u-.038,f*.911),d=deck(u+.018,f*.94);
+   b.line(a,q(.732),.063*A,0x31283a,CORD);
+   b.line(d,q(.81),.058*A,0x382839,CORD);
+   if(near){
+    for(let j=1;j<=3;j++)b.line(mix(a,d,j/4),q(.722+j*.021),.032*A,0x614737,CORD);
+    const count=clamp(Math.floor((peak[1]-foot[1])*.872),4,34);
+    for(let j=2;j<count;j++){
+     b.line(mix(a,q(.732),j/count),mix(d,q(.81),j/count*.902),.021*A,gold,CORD);
+    }
    }
   }
+  b.filterStays=false;
  }
  return q;
 }
@@ -144,7 +148,11 @@ export function seasail(k,opts){
 }
 export function stay(k,p,d,load=.047,sag=.312,metal=false){
  const {b,A}=k;
+ // Short lashings stay against the painted hull. Reserve coverage data
+ // for exposed stays and the mobile sheets (including furled poses).
+ b.filterStays=!metal&&(b===k.lines||Math.abs(p[1]-d[1])>10);
  b.sag(p,d,sag*A,A*load,metal?k.gold:0x483234,metal?GOLD:CORD,k.near?13:7);
+ b.filterStays=false;
 }
 export function pennantStaff(k,p,q,len=.141,r=.178,flag){
  const {b,A,gold,L,near}=k;
