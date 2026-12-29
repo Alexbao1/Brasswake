@@ -107,16 +107,27 @@ const mixLight=`
   vec3 mineral=mix(vec3(.019,.059,.055),vec3(.038,.115,.095),washed);
   bayFloor+=bedGlow*mineral*(.19+.76*warmEdge+.32*threads);
   bayFloor+=vec3(.005,.015,.009);
+  #ifdef CHANNEL_DEPTH
+  // Retain the shelf's mineral pattern only where the pilot's sounding
+  // lets the bottom show through. Deep water follows animated geometry.
+  vec3 channel=depthBody+mineral*bedLight*(.21+.35*washed);
+  bayFloor=mix(bayFloor,channel,downLook);
+  lightAccess=mix(lightAccess,(.69+.31*directionLight)*(1.-.81*contactField),downLook);
+  float highView=downLook;
+  #else
+  const float highView=0.;
+  #endif
   bayFloor*=lightAccess;
   // Subsurface bubbles remain even when the surface foam has already broken.
   float churn=clamp(suspension+.18*skin+.15*scour,0.,1.);
   bayFloor=mix(bayFloor,vec3(.057,.291,.29)*(.66+.41*directionLight),churn*.76);
-  vec3 openSurface=mix(bayFloor,hemiColor*(.61+.27*directionLight)*(1.-.61*contactField),min(.9,.053+fres*.718));
+  vec3 openSurface=mix(bayFloor,hemiColor*(.61+.27*directionLight)*(1.-.61*contactField),min(.9,.053+fres*.718-.033*highView));
   // Filter along two short, anisotropic facets. The displacement is locally bounded.
   vec2 right=vec2(viewMatrix[0][0],viewMatrix[2][0]);
   vec2 ortho=vec2(-right.y,right.x);
   vec2 waveOffset=vec2(dot(faceXZ,right),dot(faceXZ,ortho));
   vec2 distort=waveOffset*vec2(.044,.201)*(.22+.78*smoothstep(.0,3.3,yHit))*min(2.3,182./max(1.,d));
+  distort*=1.-highView*vec2(.38,.64);
   vec2 uvB=st+distort;
   vec2 blurB=vec2(.00046,.00118)*(.55+.58*smoothstep(.03,6.,yHit));
   vec4 reflectView=texture2D(mirrorTex,uvB)*.46+texture2D(mirrorTex,uvB+blurB)*.27+texture2D(mirrorTex,uvB-blurB)*.27;
@@ -133,6 +144,13 @@ const mixLight=`
   float disk=pow(sunSpot,1730.)*9.1*(1.-.84*fastSea)+pow(sunSpot,273.)*.59+pow(sunSpot,34.)*.066;
   disk*=directGain*(1.-overcast);
   seaColor+=disk*vec3(1.,.829,.553)*directionLight*(1.-.7*contactField)*bayTune.z;
+  #ifdef CHANNEL_DEPTH
+  if(downLook>0.){
+   vec2 capillary=bands*rpatch+.29*(perturb+slope);
+   vec3 glints=surfaceGlints(view,faceSlope,capillary,windRange,brightFace,px);
+   seaColor+=glints*downLook*(.15+.85*directionLight)*(1.-.76*contactField)*(1.-.7*shield);
+  }
+  #endif
   float lacePoint=1.-smoothstep(.02,.137+.126*broken,yHit);
   float grainB=rippleB.b*.34+rippleC.r*.31+.16*a.b+.19*g.b;
   float whiteLip=smoothstep(.451,.66,grainB)*(.19+.81*lacePoint)*closeHull;

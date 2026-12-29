@@ -1,4 +1,6 @@
 import {seaReflection,seaLighting,drawReflectedObjects} from './seaLight.js';
+import {SeaDepth,detailedSurface,depthVariant} from './seaDepth.js';
+import {channelHeader,channelLight,windSlope,windShoulder} from './deepChannel.js';
 import * as T from 'three';
 import {paintWake} from './wake.js';
 import {washSpan} from './wakeFoam.js';
@@ -131,6 +133,7 @@ const surfaceGLSL=`
  uniform vec4 coastFrame,coastZone;
  uniform float energy,rough,onChart;
  ${reliefGLSL}
+ ${windSlope}
  vec2 islandSpace(vec2 p){
    vec2 d=p-coastFrame.xy;
    return vec2(dot(d,coastFrame.zw),dot(d,vec2(-coastFrame.w,coastFrame.z)));
@@ -214,6 +217,7 @@ const waterVertex=surfaceGLSL+`
    slope+=vec2(dot(groupSlope,packetX),dot(groupSlope,packetZ));
    float breaking=dot(crossRise*chopGain,vec4(.65,.85,1.,1.));
    waveFace=vec4(slope,h,breaking)*swellLee;
+   ${windShoulder}
    pos.y=h*swellLee;
    // Carry the pressure wave on the water mesh itself. Leave only its
    // filtered normal beyond the part of the grid that can resolve it.
@@ -234,6 +238,7 @@ const surfaceProgram=(header='',coastalLight='')=>commonGLSL+surfaceGLSL+`
  uniform vec2 patchOrigin;
  uniform vec3 deep;
  ${bankWater}
+ ${channelHeader}
  ${header}
  float pow5(float f){float f2=f*f;return f2*f2*f;}
  void main(){
@@ -472,6 +477,7 @@ ${seaReflection}
     waterColor+=vec3(.002,.056,.048)*smoothstep(.52,1.86,peak)*sunlit*lee;
     waterColor*=1.-stamp.g*.86;
 ${seaLighting}
+${channelLight}
     // Cloud light catches the thin face under a breaking crest. Deep
     // troughs stay dark even when looking almost along the surface.
     float front=clamp(-dot(slope,view.xz)*2.7+.36*peak+.22,0.,1.);
@@ -491,6 +497,11 @@ ${seaLighting}
     waterColor=mix(waterColor,froth*mix(vec3(1.),tint,.56),clamp(foam,0.,1.));
     ${coastalLight}
     float fog=1.-exp(-pow(max(0.,d-62.)*fogK,1.41));
+    #ifdef CHANNEL_DEPTH
+    // Near the ground the salt haze is densest. A camera high above a
+    // clear harbour sees less of it than a grazing ray of equal length.
+    fog*=1.-downLook*.71*view.y*view.y*(1.-smoothstep(320.,1050.,d));
+    #endif
     vec3 water=mix(max(waterColor,vec3(.001)),fogColor,fog);
     gl_FragColor=vec4(weatherWater(water,p,local,d),1.);
     #include <tonemapping_fragment>
@@ -537,6 +548,7 @@ export class Ocean{
   const u=this.u=uniform({time:0,currents:new Float32Array(12),fastSea:0,swell:1,night:0,lunar:0,lensFilter:0,directGain:1,...skyUniforms(),
     sunDir:new T.Vector3(),tint:new T.Vector3(),sunColor:new T.Color(),fogColor:new T.Color(),cloud:0,
     bedMap:bed,bedOrigin:state.bed.origin,surfaceOrigin:state.origin,energy:1,rough:0,
+    channelMap:null,
     coastFrame:state.bed.frame,coastZone:contact.zone,coastPrint,
     regionMap,regionWindow,onChart:0,
     packetX:state.groups.x,packetZ:state.groups.z,packetPhase:state.groups.phase,
@@ -562,12 +574,24 @@ export class Ocean{
   }));
   this.dome.renderOrder=-999999;this.dome.frustumCulled=false;
   this.mesh=new T.Mesh(grid(),new T.ShaderMaterial({uniforms:u,vertexShader:waterVertex,fragmentShader:waterFragment,side:T.DoubleSide}));
+  const chart=new SeaDepth(),shadow=scene.children.find(o=>o.isDirectionalLight&&o.castShadow)?.shadow;
+  depthVariant(this.mesh.material,detailedSurface(null,shadow));
+  this.mesh.onBeforeRender=(renderer,scene,camera,geometry,material)=>{
+   const fine=detailedSurface(renderer,shadow);
+   depthVariant(material,fine);
+   if(!fine){
+    if(chart.at)chart.dispose();
+    u.channelMap.value=null;
+   }else if(camera.matrixWorld.elements[9]>.365){
+    u.channelMap.value=chart.sample(state.bed);
+   }
+  };
   this.mesh.frustumCulled=false;this.mesh.renderOrder=20;
   scene.add(this.dome,this.mesh);
   this.setWeather('sunset');
  }
  coastalMaterial(uniforms,header,layer){
-  return new T.ShaderMaterial({uniforms:{...this.u,...uniforms},vertexShader:waterVertex,
+  return new T.ShaderMaterial({uniforms:{...this.u,...uniforms},defines:{CHANNEL_DEPTH:1},vertexShader:waterVertex,
    fragmentShader:surfaceProgram(header,layer),side:T.DoubleSide});
  }
  setSky(watch){
