@@ -48,6 +48,9 @@ Saves/
 /docs/**
 !/docs/淹没的子午线.md
 !/docs/版本管理.md
+!/docs/舰船图鉴.md
+!/docs/ships/
+!/docs/ships/*.jpg
 !/docs/screenshots/
 !/docs/screenshots/*.png
 

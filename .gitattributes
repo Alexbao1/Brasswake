@@ -5,6 +5,7 @@ assets/** -text
 *.wav binary
 *.ogg binary
 *.webp binary
+*.jpg binary
 *.png binary
 *.ico binary
 *.glb binary

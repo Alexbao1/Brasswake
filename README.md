@@ -2,13 +2,38 @@
 
 在断瓷海经营一支船队，借风换舷、观星测位，指挥舰队护送货船。Windows x64 离线单机游戏，当前开发版 **0.10.0**。
 
-[下载 Windows 完整包](https://github.com/Alexbao1/Brasswake/releases/download/v0.10.0/Brasswake-0.10.0-Windows-x64.zip) · [所有版本与校验值](https://github.com/Alexbao1/Brasswake/releases) · [操作说明](desktop/游玩说明.txt) · [开发与版本管理](docs/版本管理.md)
+[下载 Windows 完整包](https://github.com/Alexbao1/Brasswake/releases/download/v0.10.0/Brasswake-0.10.0-Windows-x64.zip) · [运行](#运行) · [第一次出海](#第一次出海) · [48 型舰船图鉴](docs/舰船图鉴.md) · [操作说明](desktop/游玩说明.txt) · [开发与版本管理](docs/版本管理.md)
 
-![月阶海区，驮鲸沿东南航向行驶](docs/screenshots/cruise.png)
+## 特色舰船
+
+[![白烬·白昼型，鲸背上的领航舱、两排炮窗和红色尾鳍](docs/ships/dawn.jpg)](docs/ships/dawn.jpg)
+
+**白昼型 · 领航战列舰**　从白烬浅场游出来的九十米长舰。鲸背上架着领航舱和发条信号机，白色甲片下藏着两层舷炮。
+
+下面选了五地各两型船。照片都取自游戏里的「万舰志」，点图可放大。
+
+| **蜂房** · 旋翼机母舰 | **候鸟** · 突击飞艇母舰 |
+| :---: | :---: |
+| [![蜂房掀起青金色甲板盖，露出旋翼机](docs/ships/hive.jpg)](docs/ships/hive.jpg) | [![候鸟上方并排停着两艘红色飞艇](docs/ships/roost.jpg)](docs/ships/roost.jpg) |
+| 序章的「六月雪」。放飞四架旋翼机拦船，或派三架攻击机沿预判航线投弹。 | 两艘飞艇越过水面战线，把登舰队送上受创的敌船。 |
+| **信风** · 武装快帆船 | **砗磲** · 开合浮船坞 |
+| [![信风的三面橘色大帆](docs/ships/clipper.jpg)](docs/ships/clipper.jpg) | [![砗磲两侧张开，中间留出入坞水道](docs/ships/dock.jpg)](docs/ships/dock.jpg) |
+| 三桅借顺风抢运时令货，把追兵留在船尾。 | 停船后张开 22 米宽的水道，让受伤的友舰驶进来修船、解网。 |
+| **独角** · 螺旋破冰舰 | **管风琴** · 列管火箭舰 |
+| [![独角舰首伸出的螺旋破冰钻](docs/ships/auger.jpg)](docs/ships/auger.jpg) | [![管风琴两组阶梯状火箭管](docs/ships/organ.jpg)](docs/ships/organ.jpg) |
+| 用船头的破冰钻咬进敌舰，钻穿的舱室会持续进水。 | 两组铜管依次打出十二枚火箭，封住敌阵前方的水面。 |
+| **飞鳐** · 翼帆水翼舰 | **旋壳** · 螺壳装甲舰 |
+| [![飞鳐展开一对蓝金色水翼](docs/ships/ray.jpg)](docs/ships/ray.jpg) | [![旋壳背负巨大的螺旋甲壳](docs/ships/nautilus.jpg)](docs/ships/nautilus.jpg) |
+| 张翼贴水疾行，准备开炮时得先把翼收回来。 | 闭壳能弹开斜射来的炮弹，代价是暂时停火、停止装填。 |
+| **刻度** · 授时旗舰 | **海上城** · 自沉式浮堡 |
+| [![刻度的钟盘和向外扩散的授时信号](docs/ships/clock.jpg)](docs/ships/clock.jpg) | [![海上城落下四桩，龙首和外堡炮位清晰可见](docs/ships/citadel.jpg)](docs/ships/citadel.jpg) |
+| 授时灯号从一艘船传向下一艘，让友舰提前再用一次装置。 | 四桩扎进海床，外堡转炮，各守半圈水面。 |
+
+**[翻阅全部 48 型舰船 →](docs/舰船图鉴.md)**　[西南帆贸诸湾](docs/舰船图鉴.md#西南帆贸诸湾) · [北方炉岸](docs/舰船图鉴.md#北方炉岸) · [东北空港](docs/舰船图鉴.md#东北空港) · [东南鲸庭](docs/舰船图鉴.md#东南鲸庭) · [沉城沿线](docs/舰船图鉴.md#沉城沿线)
 
 ## 运行
 
-在 Releases 下载 `Brasswake-0.10.0-Windows-x64.zip`，完整解压后双击 `烬潮.exe`。请让 `Content`、`Runtime`、配置文件和资源清单留在程序旁。GitHub 自动生成的 Source code 压缩包供开发使用。
+在 [Releases](https://github.com/Alexbao1/Brasswake/releases) 下载 `Brasswake-0.10.0-Windows-x64.zip`，完整解压后双击 `烬潮.exe`。请让 `Content`、`Runtime`、配置文件和资源清单留在程序旁。GitHub 自动生成的 Source code 压缩包供开发使用。
 
 **版本说明**　从第十轮开发开始使用 0.x 编号。0.10.0 与先前发布的 [1.10.0](https://github.com/Alexbao1/Brasswake/releases/tag/v1.10.0) 玩法相同，原有存档可以继续使用。
 
@@ -17,6 +42,8 @@
 **保住旧进度**　「继续航程」沿用现有船队。想从单船开始体验本次引导，先用「航海存档」保留一份手动档或导出备份。如果启航时看到「签署新的契约」，也可以点「先备份旧档」。确认新的航程会替换自动档，手动档保留。
 
 ## 第一次出海
+
+![月阶海区，驮鲸沿东南航向行驶](docs/screenshots/cruise.png)
 
 1. **从「断钟夜」开始。** 有自动档时先点「新的航程」，选「淹没的子午线」。给商会和驮鲸型货帆船取名。喜欢自己挑船和配装，可以选「自由航海」。
 2. **先救一艘船。** 你站在十七年前的航母「六月雪」上。左舷的「破堤」正在截击货轮。按 G 放网机可以拦船，J 派攻击机投弹，友船也会受伤。可以先等货轮过线。按 Tab 查敌我和发令。西堤的命运写在史书里，货轮的命运在你手上。
