@@ -155,6 +155,15 @@ namespace Brasswake {
             await Click(web,"back");await Click(web,"back");
             await WaitFor(web,"#voyage .woodwheel");
         }
+        // The same anchored water and the same zoom. Only drag the orbit.
+        // Stay inside the tilt limits so the inverse drag restores the view.
+        private static async Task BayOverhead(CoreWebView2 web,string key) {
+            await DragWater(web,0,270);
+            await Snapshot(web,key+"-high",650);
+            await DragWater(web,0,-270);
+            await Check(web,"orbit preserves pause","!!document.querySelector('#navPaused button')");
+            await Task.Delay(520);
+        }
         private static async Task FirstAnchorage(CoreWebView2 web,string key) {
             await Check(web,"pause at the first berth","(()=>{if(!document.querySelector('#navPaused button'))document.querySelector('#navPause').click();return true})()");
             await WaitFor(web,"#navPaused button");
@@ -163,14 +172,20 @@ namespace Brasswake {
             await DragWater(web,-638,-81);
             await BayFrames(web,215);
             await Snapshot(web,key);
+            await BayOverhead(web,key);
             await BayQuality(web,0);
             await BayFrames(web,35);await Snapshot(web,key+"-low");
+            await BayOverhead(web,key+"-low");
             await BayQuality(web,1);
             await BayFrames(web,35);await Snapshot(web,key+"-balanced");
+            await BayOverhead(web,key+"-balanced");
             await BayQuality(web,3);
             await BayFrames(web,215);await Snapshot(web,key+"-ultra");
+            await BayOverhead(web,key+"-ultra");
             await BayQuality(web,2);
             await BayFrames(web,215);await Snapshot(web,key+"-back");
+            await BayOverhead(web,key+"-back");
+            await Snapshot(web,key+"-level",420);
             await Check(web,"quality change retains pause","!!document.querySelector('#navPaused button')");
             await DragWater(web,-665,-19);
             await BayFrames(web,65);await Snapshot(web,key+"-stays");
@@ -189,6 +204,8 @@ namespace Brasswake {
                 else if(key=="m19-ink-pier"){
                     await WaitFor(web,".portIdentity");
                     await BayFrames(web,220);await Snapshot(web,key);
+                    await DragWater(web,12,115);
+                    await Snapshot(web,key+"-high",720);
                 }
                 else if(key=="m19-ink-bell")await InkBattle(web,key);
                 else {
