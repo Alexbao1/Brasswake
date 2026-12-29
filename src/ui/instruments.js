@@ -25,7 +25,7 @@ export const windRose=()=>`<div class="windRose" aria-hidden="true"><svg viewBox
  <circle r="3" fill="#fcd592" stroke="#835132"/>
 </svg></div>`;
 export const coursePlate=()=>`<div class="coursePlate helmAlmanac">
- <button class="plateWing" id="navHeading" data-act="nav:lock" data-tip="B 让舵手稳住方向 · 再按或打舵接手" aria-label="当前朝向与舵手保向"></button><div class="chartLog" id="chartLog"></div><button class="plateWing" id="navWind" data-act="nav:water" aria-label="风向与尾迹" data-tip="看尾迹和偏流 · P"></button>
+ <button class="plateWing" id="navHeading" data-act="nav:lock" data-tip="保向 B" aria-label="当前朝向与舵手保向"></button><div class="chartLog" id="chartLog"></div><button class="plateWing" id="navWind" data-act="nav:water" aria-label="风向与尾迹" data-tip="尾迹 P"></button>
  </div>`;
 const speedMarks=ticks(30,-120,240,49,6.5,3,5);
 export function engineLog(combat=false){

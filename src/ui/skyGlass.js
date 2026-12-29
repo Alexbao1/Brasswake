@@ -12,7 +12,8 @@ import {expose} from '../game/emberLens.js';
 import {watchCard} from './northCard.js';
 
 const by=id=>document.getElementById(id);
-const delta=x=>Math.abs(x)<.05*D?'不用修正':(x<0?'左修 ':'右修 ')+Math.abs(x/D).toFixed(1)+'°';
+const delta=x=>Math.abs(x)<.05*D?'修正 0°':(x<0?'左修 ':'右修 ')+Math.abs(x/D).toFixed(1)+'°';
+const offsetSignal=err=>err>0?'↓ 偏高':'↑ 偏低';
 function observations(v,first){
  const n=v.n,{weather,cloud}=v.convoy;
  const lights=!v.tactical&&!first?instruments(n,weather).filter(k=>k.startsWith('lamp')):[];
@@ -24,13 +25,13 @@ function receipt(v,q,host){
  const marks=q.plate?.pair.map(r=>`<div><span>${esc(r.name)}</span><b>${readAngle(r.alt)}</b></div>`).join('')||
    `<div><span>${esc(q.line.name)}</span><b>${heading(q.line.bearing)}</b></div><div><span>估计灯距</span><b>${q.lampRange} 米</b></div>`;
  host.innerHTML=`<section class="glassBoard receipt emberResult">
-  <small>烬镜　${dialTime(q.line)}　${q.plate?'余 '+log.left+' 张':'望灯 · 不耗烬膜'}</small>
+  <small>烬镜　${dialTime(q.line)}　${q.plate?'余 '+log.left+' 张':'望灯 · 免烬膜'}</small>
   <div class="emberMeasures">${marks}</div>
   <footer>${q.plate&&!v.tactical?btn('nav:cross',keycap('M')+'海图交会','primary'):''}
   ${btn('nav:foldGlass',keycap('R')+'收起')}</footer></section>`;
 }
 function recordAngle(v,q,line){
- const fail=()=>note(v,sightError(line,q.index)>0?'往下调，让光点落到横线上。':'往上调，让光点贴住横线。');
+ const fail=()=>note(v,offsetSignal(sightError(line,q.index)));
  if(!inTolerance(sightError(line,q.index)))return fail();
  if(line.top){
   // Vertical angle to a lighthouse. A bearing and a rough range only.
@@ -50,7 +51,7 @@ function recordAngle(v,q,line){
   const plate=doublePrint(v.n,q.first.angle,result);
   const e=v.tactical?v.a.c.cruise.ember:v.n.ember;
   if(!plate||!expose(e,plate,!!v.tactical)){
-   closeGlass(v);v.a.say(!e?.left?'烬膜用完了，找座港口补几张。':'这个时刻已经印过了，先走一段。');return;
+   closeGlass(v);v.a.say(!e?.left?'没烬膜':'本时刻已印片');return;
   }
   if(v.tactical)v.n.ember=structuredClone(e);
   q.plate=plate;
@@ -81,50 +82,52 @@ export function renderGlass(v){
   if(q.ash)return receipt(v,q,host);
   const f=q.fix,s=q.slip;
   const manual=sightReceiptText(v.n);
-  const discrepancy=manual?'对照航次日志':f.error<=f.precision?'船位相符':'船位向'+cardinal(f.bearing)+'修正约 '+Math.max(10,Math.round(f.error/10)*10)+' 米';
+  const discrepancy=manual?'测位读数':f.error<=f.precision?'船位相符':'向'+cardinal(f.bearing)+'修正约 '+Math.max(10,Math.round(f.error/10)*10)+' 米';
   const ref=line.top?'塔距 '+Math.round(f.range)+' 米':line.kind==='star'?'北辰定纬':'测位';
   const extra=s?`<div class="slipRoute"><span>${s.fisher?`木箱方向　${heading(s.bearing)}`:`${esc(q.goal)}　理论航向 ${heading(s.bearing)}`}</span>
-   <span>${s.fisher?'约 '+(s.range/1852).toFixed(1)+' 海里':s.tack?'顶风 · 换舷':s.drift?'漂移　'+delta(s.correction):'按图航行'}</span></div>
-   <div class="setCourse">${btn('nav:trimGlass:down','−','sml','向左调 1° · 逗号 · 按住 Shift 调 5°')}<strong id="glassCourse"></strong>${btn('nav:trimGlass:up','+','sml','向右调 1° · 句号 · 按住 Shift 调 5°')}</div>`:'';
+   <span>${s.fisher?'约 '+(s.range/1852).toFixed(1)+' 海里':s.tack?'顶风 · 换舷':s.drift?'漂移　'+delta(s.correction):'直航'}</span></div>
+   <div class="setCourse">${btn('nav:trimGlass:down','−','sml','逗号 −1° · Shift −5°')}<strong id="glassCourse"></strong>${btn('nav:trimGlass:up','+','sml','句号 +1° · Shift +5°')}</div>`:'';
   host.innerHTML=`<section class="glassBoard receipt"><small>${dialTime(line)}　${line.name}　高度 ${dms(q.shot.read)}</small>
    <h3>${discrepancy}</h3><p>${manual?esc(manual):`${ref}　<i class="logWash"></i>误差约 ${Math.ceil(f.precision/10)*10} 米`}</p>${extra}
-   <div class="glassPractice">${v.tactical?(q.logged?'战时观测　已记入航次日志':'本舰观测　只供参照'):canHandOff(v.n)?'Shift R　可交给航海士':'亲手测绘 '+(v.n.sights?.count||0)+' / 3　·　隔 30 秒再量'}</div>
-   <footer>${s?btn('nav:adoptGlass',keycap('Enter')+(s.fisher&&v.n.anchor==='down'?'设定航向':'交给舵手'),'primary','只给一个罗经方向，仍需自行避岛和换舷'):''}
-   ${btn('nav:foldGlass',keycap('R')+(s?'只记船位':'收起'),s?'':'primary')}</footer></section>`;
+   <div class="glassPractice">${v.tactical?(q.logged?'战时观测 · 已记入日志':'本舰观测 · 未记录'):canHandOff(v.n)?'Shift R　航海士':'手测 '+(v.n.sights?.count||0)+' / 3　·　间隔 30 秒'}</div>
+   <footer>${s?btn('nav:adoptGlass',keycap('Enter')+(s.fisher&&v.n.anchor==='down'?'设定航向':'保向'),'primary','手动避礁 · 手动换舷'):''}
+   ${btn('nav:foldGlass',keycap('R')+(s?'仅记录':'收起'),s?'':'primary')}</footer></section>`;
   if(s)by('glassCourse').textContent='拟定航向 '+heading(s.course+q.trim);
   return;
  }
- const log=line.top? '灯高 '+line.top.y.toFixed(1)+' 米　'+line.code:q.ash?(q.first?q.first.angle.name+'　'+readAngle(q.first.angle.alt):'烬膜　'+v.n.ember.left+' / 3'):line.kind==='star'?'找小熊座尾巴尖的那颗星。':'';
+ const log=line.top? '灯高 '+line.top.y.toFixed(1)+' 米　'+line.code:q.ash?(q.first?q.first.angle.name+'　'+readAngle(q.first.angle.alt):'烬膜　'+v.n.ember.left+' / 3'):'';
  const switcher=alternate?btn('nav:nextGlass',keycap('N')+'换目标','ghost sml'):'';
- const knob=(key,name,t)=>btn('nav:glassPen:'+key,name,'sml',t);
+ const knob=(key,name,label)=>btn('nav:glassPen:'+key,name,'sml','',false,'aria-label="'+label+'"');
  const crew=!q.ash&&!v.tactical&&canHandOff(v.n)?btn('nav:crewSight',keycap('Shift R')+'航海士','ghost sml'):'';
  host.innerHTML=`<section class="glassBoard" aria-label="${q.ash?'烬镜':'六分仪'}">
   <header><b>${q.ash?line.top?'望灯':q.first?'烬镜 2/2':'烬镜 1/2':'六分仪'}</b>　${line.name}${switcher}</header>
   ${log&&q.inspect?`<p>${log}</p>`:''}
   <div class="readAngles"><small id="watchDial"></small>
    ${line.kind==='star'&&q.inspect?'<figure id="northCard"></figure>':''}
-   <div class="indexDrive">${q.inspect?'':btn('nav:trimGlass:down','↓','sml','光点往下 · 滚轮向下')}<strong id="glassIndex"></strong>${q.inspect?'':btn('nav:trimGlass:up','↑','sml','光点往上 · 滚轮向上')}</div>
-   ${q.inspect?`<div class="aimKnobs">${knob('left','←','往左看')}${knob('right','→','往右看')}${knob('up','↑','抬镜')}${knob('down','↓','压低镜口')}</div>`:''}
+   <div class="indexDrive">${q.inspect?'':btn('nav:trimGlass:down','↓','sml','',false,'aria-label="下调"')}<strong id="glassIndex"></strong>${q.inspect?'':btn('nav:trimGlass:up','↑','sml','',false,'aria-label="上调"')}</div>
+   ${q.inspect?`<div class="aimKnobs">${knob('left','←','左转')}${knob('right','→','右转')}${knob('up','↑','抬镜')}${knob('down','↓','压镜')}</div>`:''}
   </div>
-  <div class="glassRule"><p id="glassAdvice" role="status"></p><span>${keycap('Shift')} 细调</span></div>
-  <footer>${btn('nav:sight',keycap('R')+(q.inspect?'带到海平线':!q.ash?'记下船位':line.top?'估灯距':q.first?'印下 · 1 张':'记角度'),'ghost','也可按 Enter',true,'id="readGlass"')}${btn('nav:foldGlass',keycap('Esc')+'收起')}</footer>
-  <div class="glassCrew">${crew}${q.inspect?'<small>左键拖动　·　方向键</small>':btn('nav:lookGlass',keycap('Q')+'重新找','ghost sml')}</div>
+  <div class="glassRule"><p id="glassAdvice" role="status"></p><small>${q.inspect?'3°':'0.5°'}　${keycap('Shift')} ${q.inspect?'0.5°':'0.1°'}</small></div>
+  <footer>${btn('nav:sight',keycap('R')+(q.inspect?'对海平线':!q.ash?'测位':line.top?'估灯距':q.first?'印片 · 1 张':'记角度'),'ghost','Enter',true,'id="readGlass"')}${btn('nav:foldGlass',keycap('Esc')+'收起')}</footer>
+  <div class="glassCrew">${crew}${q.inspect?'<small>'+keycap('← ↑ ↓ →')+'</small>':btn('nav:lookGlass',keycap('Q')+'重瞄','ghost sml')}</div>
  </section>`;
 }
 export function openGlass(v,next=false){
  const {n,convoy}=v;
  if(n.job||n.report||n.sight>0||v.photo||v.panel){
-  v.a.say(n.job?'等甲板上的活儿忙完。':n.sight?'航海士正在量。':'先回到操船台。');return;
+  v.a.say(n.job?'甲板作业中':n.sight?'航海士测位中':'暂不可观测');return;
  }
  const old=v.instrument,ash=!!n.ember,first=next?old?.first:null;
  const opts=ash?observations(v,first):instruments(n,convoy.weather).filter(k=>!v.tactical||!k.startsWith('lamp'));
  if(!opts.length){
   if(ash&&first)closeGlass(v);
-  v.a.say(ash?!n.ember.left?'没烬膜了。到港补片，或者等看见灯塔再量。':'凑不齐两颗，等云散一散。':hiddenSky(convoy.weather,skyPosition(n,n.fleet[0],convoy.cloud)));return
+  const reason=ash?(!n.ember.left?'没烬膜':'可见天体不足'):
+   hiddenSky(convoy.weather,skyPosition(n,n.fleet[0],convoy.cloud)).split(/[。，]/,1)[0];
+  v.a.say(reason);return;
  }
  const kind=opts[next&&old?(opts.indexOf(old.kind)+1)%opts.length:0];
  const line=ash&&!kind.startsWith('lamp')?starLine(n,convoy.weather,convoy.cloud,kind):sightLine(n,convoy.weather,kind);
- if(!line){v.a.say('这个位置看不清，换个地方再试。');return}
+ if(!line){v.a.say('目标不可见');return}
  v.releaseMark();v.resetInput();v.rate=1;
  const home=old?.home||{mode:v.mode,look:v.look,tilt:v.tilt};
  // Start on the player's horizon, never on the computed celestial line.
@@ -191,7 +194,7 @@ function completeSight(v,q){
  const sheet=sightSheet(v.n,q.shot,!!q.fisher);
  pencil(sheet,sheet.course,sheet.range);
  const f=putSight(v.n,q.shot,sheet);
- if(!f){closeGlass(v);v.a.say('船钟走了，这笔得重量。');return}
+ if(!f){closeGlass(v);v.a.say('观测已过期');return}
  q.fix=f;
  if(v.tactical)q.logged=!!v.onSight?.(q);
  else{
@@ -213,20 +216,20 @@ export function shootGlass(v){
  if(q.fix){closeGlass(v);return}
  if(q.shot)return;
  const line=read(v);
- if(!line){closeGlass(v);v.a.say('刚才那点光看不见了。等视野好些再量。');return}
+ if(!line){closeGlass(v);v.a.say('目标不可见');return}
  if(q.inspect){
-  if(!q.ready||!sightDelta(line,q.yaw,q.pitch).centred){note(v,'把目标套进圆环。');return}
+  if(!q.ready||!sightDelta(line,q.yaw,q.pitch).centred){note(v,'未入环');return}
   // Carry the angle that the player actually sighted to the horizon.
    q.index=readIndex(q.pitch);
   q.inspect=false;q.ready=false;
   v.a.audio.play('order',.42);renderGlass(v);return;
  }
- if(!q.ready){note(v,'等海平线稳下来。');return}
+ if(!q.ready){note(v,'待稳');return}
  if(q.ash)return recordAngle(v,q,line);
  const shot=takeSight(v.n,line,q.index);
  if(!shot){
   const err=sightError(line,q.index);
-  note(v,inTolerance(err)?'等它再升高些。':err>0?'往下调，让光点落到横线上。':'往上调，让光点贴住横线。');return;
+  note(v,inTolerance(err)?'高度不足':offsetSignal(err));return;
  }
  q.shot=shot;q.line=line;
  q.fisher=!v.n.plotByHand&&!v.tactical&&!v.goal()&&!followingClue(v)&&fisherSlip(v.c);
@@ -249,7 +252,7 @@ export function glassKeys(v,e){
   e.preventDefault();if(e.repeat)return true;
   if(k==='KeyN'){if(!q.shot)v.action('nextGlass')}
   else if(k==='KeyQ'||k==='KeyE'){if(!q.shot)v.action('lookGlass')}
-  else if(k==='KeyT')v.a.say('先收起镜子再加速。');
+  else if(k==='KeyT')v.a.say('观测中 · 加速锁定');
   else if(k==='KeyR')v.action('sight');
   else if(q.slip)v.action('adoptGlass');
   else v.action('sight');
@@ -261,7 +264,7 @@ export function glassAim(v){
  const q=v.instrument;
  if(!q)return null;
  const line=q.shot?q.line:read(v);
- if(!line){closeGlass(v);v.a.say('看不清了，先收起镜子。');return null}
+ if(!line){closeGlass(v);v.a.say('目标不可见');return null}
  q.line=line;
  return {angle:angle((q.inspect?q.yaw:line.bearing)-v.lead.h),tilt:q.inspect?q.pitch:.029};
 }
@@ -276,10 +279,8 @@ function finder(v,q){
  const h=H/2,w=W/2;
  const r=Math.tan(ringAngle)*h/Math.tan((v.view.camera.fov||54)*D/2);
  const tint=q.ready?'#9fffe4':'#ffe4a2';
- const sign=(value,pos,neg)=>value>0?pos:neg;
- const major=Math.abs(right)>Math.abs(up);
- const prompt=major?sign(right,'向右','向左'):sign(up,'抬高','压低');
- note(v,q.ready?'✓ 入环':centred?'稳一下':prompt+'一点');
+ const bearingMark=Math.abs(right)>Math.abs(up)?(right>0?'→':'←'):(up>0?'↑':'↓');
+ note(v,q.ready?'✓ 入环':centred?'待稳':bearingMark);
  update('watchDial',dialTime(line)+'　镜口 '+heading(yaw));
  q.index=readIndex(v.elevation);
  update('glassIndex',dms(q.index));
@@ -312,12 +313,12 @@ export function drawGlass(v){
  else{
   const stable=!v.view.cameraMoving&&Math.abs(angle(v.lead.h+v.gaze-line.bearing))<.013;
   q.ready=stable&&Math.abs(v.elevation-.029)<.009;
-  update('watchDial',dialTime(line)+'　'+line.name+'高度');
+  update('watchDial',dialTime(line)+'　'+'高度');
   update('glassIndex',dms(q.index));
   const dial=by('glassIndex')?.parentElement;
   const adjust=!q.ready||inTolerance(err)?'':err>0?'down':'up';
   if(dial&&dial.dataset.adjust!==adjust)dial.dataset.adjust=adjust;
-  note(v,!q.ready?'待稳':inTolerance(err)?'✓ 对齐':err>0?'↓ 往下调':'↑ 往上调');
+  note(v,!q.ready?'待稳':inTolerance(err)?'✓ 对齐':offsetSignal(err));
  }
  const aligned=q.ready&&(q.inspect||inTolerance(err));
  plate.classList.toggle('onLine',aligned);

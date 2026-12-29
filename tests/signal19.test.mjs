@@ -25,8 +25,8 @@ test('单击友舰后增减、保留目标，全选与分队，空选和失能�
  click('pick',2);assert.deepEqual(send('focus',5).ships,[4]);
  click('group',1);assert.deepEqual(send('guard',0).ships,[3]);
  click('group',0);assert.deepEqual(send('rear',0).ships,[2,3,4]);
- ships[2].disabled=true;assert.equal(send('focus',5),undefined);assert.match(a.error,/重选/);
- click('clear');assert.equal(send('strike',0),undefined);assert.match(a.error,/选僚舰/);
+ ships[2].disabled=true;assert.equal(send('focus',5),undefined);assert.match(a.error,/^收令舰已变$/);
+ click('clear');assert.equal(send('strike',0),undefined);assert.match(a.error,/^未选僚舰$/);
 });
 test('目标失效不替换，舰影不泄露精确航向坐标，隐蔽不改变海图比例',()=>{
  const {a,w,ships,draw,click,send}=setup(2),enemy=ships[2];

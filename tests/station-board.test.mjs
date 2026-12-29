@@ -67,11 +67,11 @@ test('纯帆和混编阵位提示随实舰装机状态切换，不改变阵图',
  const c=inHarbour(),a=rig(c);
  a.run('open',4);
  const shape=board(c);
- assert.match(a.html(),/迎风转弯/);
- assert.match(a.html(),/按 C 选阵升旗.*回旗确认.*落旗换阵/);
+ assert.doesNotMatch(a.html(),/迎风转弯|按 C 选阵升旗|先选船，再点空位/);
+ assert.match(a.html(),/海上换阵　C[\s\S]+全队回旗约 [\d.]+ 秒.*雾中 [\d.]+ 秒/);
  assert.match(a.html(),/纯帆/);
  a.back();assert.equal(equip(c,c.ships[0],1,1),'');a.run('open',4);
- assert.match(a.html(),/开轮机的船要等等帆船/);
+ assert.match(a.html(),/机帆混编/);assert.doesNotMatch(a.html(),/开轮机的船要等等帆船/);
  assert.deepEqual(board(c),shape);
 });
 

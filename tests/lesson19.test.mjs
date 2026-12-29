@@ -38,6 +38,9 @@ test('驮鲸纯帆从锚地到稳锚打捞，拿日志后放行，白鲸湾停�
  assert.match(card(v,'continue'),/起锚/);
  toggleAnchor(n);convoy.step(4);assert.match(card(v),/展帆/);
  drive(n,1);convoy.step(2);drive(n,2);
+ const seeking=card(v);
+ assert.match(seeking,/寻找白布箱.*nav:mentor:skip/s);
+ assert.doesNotMatch(seeking,/<footer>|暂停|视角|手记/);
  const orders=[];
  for(let i=0;i<360;i++){
   convoy.step(1);
@@ -52,25 +55,25 @@ test('驮鲸纯帆从锚地到稳锚打捞，拿日志后放行，白鲸湾停�
   else if(phase==='anchor')toggleAnchor(n);
   else if(phase==='lift'){
    assert.equal(meetCrew(v,true),false);
-   assert.match(text,/捞货/);assert.equal(startSalvage(c,0),'');break;
+   assert.match(text,/F.*打捞/s);assert.equal(startSalvage(c,0),'');break;
   }else assert.fail(phase);
  }
  assert.deepEqual(orders,['reef','stop','anchor','lift']);
- assert.match(card(v),/打捞中.*绳子/s);convoy.step(n.job.total+1);
+ const working=card(v);assert.ok(working.includes(n.job.label));assert.match(working,/\d+ 秒/);convoy.step(n.job.total+1);
  assert.ok(n.collected.includes(0));
  // The frozen 1.8 simulation has no tide writer.
  c.tide.lifted=true;
  assert.equal(card(v),'');assert.equal(c.firstRun.crew,'away');
  assert.equal(meetCrew(v),false);assert.equal(c.fleet.length,1);
  assert.match(firstWatch(v,{key:'p0'}).q.text,/两根断桥柱/);
- assert.equal(firstWatch(v).q.cue.label,'也可直接返航');
+ assert.equal(firstWatch(v).q.cue.label,'辨灯 · 可选');
  assert.ok(!lessonLocksHelm(v));
  // Start the independent mooring check at the home buoy.
  Object.assign(lead,targetOf(c,'p0'),{id:1});
  assert.equal(moor(c,0),'');c.tide.paid=true;
  assert.equal(c.firstRun.crew,'post');assert.equal(c.fleet.length,2);
  const next=new Convoy(c);
- assert.match(card({...v,convoy:next,n:next.n,lead:next.lead}),/遇敌分工.*梅芙/s);
+ assert.match(card({...v,convoy:next,n:next.n,lead:next.lead}),/梅芙.*遇敌分工.*nav:mentor:/s);
 });
 test('离课、遇敌、返航、观灯和走甲板均不占键，旧课状态也不倒灌',()=>{
  const v=setup(),{c,n}=v;

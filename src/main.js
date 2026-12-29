@@ -60,7 +60,7 @@ import {PORTS,ITEMS,GOODS} from './game/atlas.js';
 import {TYPES,stats} from './game/hulls.js';
 import {yardTrial} from './game/yardTrial.js';
 import {ship,qty,assigned} from './game/company.js';
-import {helmKeys} from './game/propulsion.js';
+
 import {noticeCoast} from './game/coastJournal.js';
 import {startCareer,currentScene,actStory,settle,validateState,sortie,moor} from './game/campaign.js';
 import {layover,lighter} from './game/calendar.js';
@@ -140,7 +140,7 @@ class Brasswake{
    await new Promise(done=>document.hidden?setTimeout(done,0):requestAnimationFrame(()=>setTimeout(done,0)));
    this.ensureView();
    const sky=await this.view.ocean.skyReady;
-   if(!sky)this.say('没能读入星表或环境光，请检查 Content 里的资源。',true);
+   if(!sky)this.say('星表或环境光读取失败 · Content',true);
    if(card.querySelector('b'))card.querySelector('b').textContent=mode==='choose'?'船到了':'正在准备航程';
    await new Promise(done=>document.hidden?setTimeout(done,0):requestAnimationFrame(()=>setTimeout(done,0)));
    enter();
@@ -151,7 +151,7 @@ class Brasswake{
   if(!this.view){
    this.view=new SeaView(this.water,this.options.quality);
    this.water.addEventListener('webglcontextlost',e=>{
-    e.preventDefault();this.suspend();this.say('显卡暂时中断。已保留进度，画面恢复后可继续。',true,'system');
+    e.preventDefault();this.suspend();this.say('图形设备中断',true,'system');
    });
    this.water.addEventListener('webglcontextrestored',()=>this.say('画面已恢复'));
   }
@@ -235,7 +235,7 @@ class Brasswake{
  lost(e){
   console.error(e);
   const webgl=/webgl/i.test(String(e.message||e));
-  this.say(webgl?'图形初始化失败。请检查显示驱动及硬件加速是否支持 WebGL 2。':e.message||'本次操作失败',true);
+  this.say(webgl?'WebGL 2 初始化失败':e.message||'本次操作失败',true);
  }
  wash(){
   if(this.options.reduced||this.preparing)return;
@@ -296,7 +296,7 @@ class Brasswake{
   if(!modes[page])return;
   if(page==='new'&&!this.view)return this.prepareView('choose',()=>this.go('new'));
   if(this.previewHull&&(page!==this.page||!previewPage(page,tab||this.tab?.[page])))this.leaveStarter();
-  if(this.nav&&this.c?.cruise?.underway&&inPort(page))return this.say('进港前 X '+helmKeys(this.nav.lead.drive).stop+'、Z 抛锚，按 F 靠港');
+  if(this.nav&&this.c?.cruise?.underway&&inPort(page))return this.say('尚未靠港');
   this.leaveSea();
   if(inPort(page)&&!this.c)return this.go('home');
   if(this.c?.encounter&&inPort(page))page='encounter';
@@ -404,7 +404,7 @@ class Brasswake{
   this.checkpoint();
   const ok=saveFile(this.c);
   if(!ok&&!this.warning){
-   this.warning=true;this.say('自动存档失败，请检查磁盘空间或导出当前进度。',true,'system');
+   this.warning=true;this.say('自动存档失败',true,'system');
   }
   this.sinceSave=0;return ok;
  }
@@ -499,11 +499,11 @@ class Brasswake{
   if(recovered)delete c.cruise.coastRecovered;
   this.persist();
   if(previous)this.say('主档异常，已读入上一份有效备份');
-  this.say(recovered?'海岸变了，旧航线已经收起。先看海图，确认船在哪儿。':'已恢复 · '+c.company+'　第 '+c.day+' 天');
+  if(recovered)this.say('海岸已更新 · 旧航线已清除');
  }
  checkLoad(c){
   const action=()=>this.load(c);
-  if(this.c||summary(0)&&this.page!=='home')this.confirm('读取航海档案','<p class="dialogText">载入「'+esc(c.company)+'」第 '+c.day+' 天的进度。此操作将替换自动存档，手动档案保留。</p>',action,'读取');
+  if(this.c||summary(0)&&this.page!=='home')this.confirm('读取航海档案','<p class="dialogText">载入「'+esc(c.company)+'」第 '+c.day+' 天 · 替换自动档</p>',action,'读取');
   else action();
  }
  tryBattle(v){
@@ -573,7 +573,7 @@ class Brasswake{
   if(this.c.cruise?.underway){
    this.castOff(null,false,watch);
    if(v==='home')this.nav.plot('p'+this.c.at);
-   else if(spoils)this.say(this.c.fleet.length>1?'水上还有几箱帆布。抛锚后按 C，挑条船去捞。':'看，帆布箱浮起来了！靠近下锚，按 F 打捞。');
+   else if(spoils)this.say('发现帆布箱');
   }else if(v==='story')chapterAction(this,'story');
   else this.go(v==='dock'?'dock':'port');
   for(const z of this.afterList)this.show('welcome',z);
@@ -609,11 +609,11 @@ class Brasswake{
    if(novelAction(this,key,v,t,j))return;
    if(v==='qsave'){
     const ok=quickStory(c);
-    this.say(ok?'这一页记下了。':'快速存档失败',!ok);
+    this.say(ok?'已快存':'快速存档失败',!ok);
    }else if(v==='qload'){
     const previous=readQuick(this.pack);
-    if(!previous){this.say('还没有快速存档。');return}
-    this.confirm('回到书签处','读取「'+esc(previous.company)+'」的剧情书签，离开当前这一页。',()=>this.load(previous),'读取');
+    if(!previous){this.say('暂无快存');return}
+    this.confirm('回到书签处','读取「'+esc(previous.company)+'」的剧情书签',()=>this.load(previous),'读取');
    }
    return;
   }
@@ -677,7 +677,7 @@ class Brasswake{
    case 'lead':case 'startMode':founderChoice(this,key,v);break;
    case 'start':{
     const old=summary(0);
-    if(old)this.confirm('签署新的契约','<p class="dialogText">新的生涯将使用自动存档位。'+(old.corrupt?'':esc(old.company)+' 到第 '+old.day+' 天的自动进度会被替换。')+'手动档案会保留。</p><div class="mt">'+btn('archive','先备份旧档','sml')+'</div>',()=>this.begin(),'启航');
+    if(old)this.confirm('签署新的契约','<p class="dialogText">替换自动档'+(old.corrupt?'':' · '+esc(old.company)+' 第 '+old.day+' 天')+'</p><div class="mt">'+btn('archive','备份旧档','sml')+'</div>',()=>this.begin(),'启航');
     else this.begin();
     break;
    }
@@ -686,14 +686,14 @@ class Brasswake{
    case 'fromScenario':case 'customize':{
     const original=this.exercise;
     this.exercise={...structuredClone(SCENARIOS.at(-1)),...original,id:'custom',name:'自定海战',
-     goal:original.goal||'rout',wind:Math.round((original.wind||0)/(PI*.5))*1.571,tip:'两军均已就位。观察风、射界和礁石，随时可以暂停重排行进路线。'};
+     goal:original.goal||'rout',wind:Math.round((original.wind||0)/(PI*.5))*1.571,tip:''};
     this.customizing=true;this.side='friends';this.render();break;
    }
    case 'dropShip':this.exercise[v].splice(+t,1);this.render();break;
    case 'emptyTeam':this.exercise[v]=[];this.render();break;
    case 'addTo':this.side=v;this.render();break;
    case 'squad':
-    if(this.exercise[this.side].length>=12){this.say('每方最多 12 艘。可先从右侧移出船只。',true);break}
+    if(this.exercise[this.side].length>=12){this.say('每方上限 12 艘',true);break}
     this.exercise[this.side].push(v);this.render();break;
    case 'swapDrill':{
     const c=this.exercise;
@@ -715,7 +715,7 @@ class Brasswake{
    case 'defaultOptions':this.options={...OPTIONS};this.settings();
     if(this.d){this.d.showTip=this.options.tips;this.d.layout();this.d.updatePanel()}
     this.render();break;
-   case 'fullscreen':full().catch(()=>this.say('全屏切换失败，可使用 F11。',true));break;
+   case 'fullscreen':full().catch(()=>this.say('全屏切换失败',true));break;
    case 'confirm':{
     const m=this.modal;
     if(m?.kind!=='confirm'||m.arg.off)break;
@@ -727,7 +727,7 @@ class Brasswake{
     const write=()=>{
      this.checkpoint();
      if(saveFile(this.c,i)){this.renderModal();this.say(slotName(i)+' 已保存')}
-     else this.say('无法写入存档，请导出当前进度',true,'system');
+     else this.say('存档写入失败',true,'system');
     };
     if(summary(i))this.confirm('覆盖'+slotName(i),'已有存档将被替换。',write,'覆盖',false,true);
     else write();
@@ -737,12 +737,12 @@ class Brasswake{
     const state=loadFile(+v,this.pack);
     const previous=!!summary(+v)?.previous;
     if(+v===0&&this.page==='home')this.load(state,previous);
-    else this.confirm('读取'+slotName(+v),'<p class="dialogText">将恢复「'+esc(state.company)+'」第 '+state.day+' 天的进度，并更新自动存档。</p>',()=>this.load(state,previous),'读取');
+    else this.confirm('读取'+slotName(+v),'<p class="dialogText">将恢复「'+esc(state.company)+'」第 '+state.day+' 天 · 更新自动档</p>',()=>this.load(state,previous),'读取');
     break;
    }
    case 'delete':{
     const i=+v;
-    if(i)this.confirm('删除'+slotName(i),'删除后无法恢复。此操作仅影响该手动存档位。',()=>{removeFile(i);this.renderModal();this.say('存档已删除')},'删除',false,true);
+    if(i)this.confirm('删除'+slotName(i),'删除后无法恢复',()=>{removeFile(i);this.renderModal();this.say('存档已删除')},'删除',false,true);
     break;
    }
    case 'export':this.checkpoint();download(v==='current'?c:loadFile(+v,this.pack));break;
@@ -762,7 +762,7 @@ class Brasswake{
    case 'practiceReport':{
     if(this.d&&!this.actualBattle&&!this.d.finished){
      const w=this.d.w;
-     this.show('oldReport',{...battleReport(w),name:w.name,preview:true,reason:'返回后可继续演练'});
+     this.show('oldReport',{...battleReport(w),name:w.name,preview:true,reason:'演练中'});
     }
     break;
    }
@@ -773,7 +773,7 @@ class Brasswake{
    case 'restart':this.launch(this.d.spec);break;
    case 'retreat':{
     const moving=this.d.w.rules>=6,cancel=moving&&this.d.w.withdrawal;
-    const note=moving?cancel?'撤回撤离令，恢复本舰操纵与各舰的作战职责。':'升起撤离旗，收拢舰队，驶离交火区。可以手动接管或取消命令。脱离追兵后按撤退结算，推进两天。':'救援艇将拖回失去动力的舰船。这场战斗以失利结算，航期将推进两天。';
+    const note=moving?cancel?'恢复作战':'脱离后撤退 · +2 天':'失利 · 救援拖回 · +2 天';
     this.confirm(cancel?'取消撤离':'下令撤离','<p class="dialogText">'+note+'</p>',()=>{
      this.modals=[];this.renderModal();this.d.command(['retreat']);
     },cancel?'取消撤离':moving?'升起撤离旗':'撤退',false,!cancel);break;
@@ -955,7 +955,7 @@ class Brasswake{
     const file=e.target.files[0];if(!file)return;
     if(file.size>6000000)throw new Error('文件太大，无法导入');
     const c=parseArchive(await file.text(),this.pack);
-    this.confirm('导入档案','<p class="dialogText">载入「'+esc(c.company)+'」第 '+c.day+' 天的进度，替换当前自动档。</p>',()=>this.load(c),'导入');
+    this.confirm('导入档案','<p class="dialogText">载入「'+esc(c.company)+'」第 '+c.day+' 天 · 替换自动档</p>',()=>this.load(c),'导入');
    }catch(err){this.lost(err)}
    finally{e.target.value=''}
   });

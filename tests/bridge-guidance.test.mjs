@@ -26,10 +26,10 @@ test('F · 离港浮标旁和途中提早按下，都不劫走领航或改变手
  v.closest=()=>berths[0];v.press('use');
  v.closest=()=>null;v.press('use');
  assert.equal(JSON.stringify(n),copy);
- assert.match(v.calls[0],/还差 .+米。先让领航员/);
+ assert.match(v.calls[0],/^还差 \d+ 米$/);
  n.path=[];n.going='';n.hold=.16;
  v.press('use');
- assert.equal(n.hold,.16);assert.match(v.calls.at(-1),/停稳再按 F 打捞/);
+ assert.equal(n.hold,.16);assert.match(v.calls.at(-1),/^还差 \d+ 米$/);
  const enemy={key:'e0',kind:'enemy',id:0};v.closest=()=>enemy;
  let contact;v.interact=q=>contact=q;v.press('use');assert.equal(contact,enemy);
 });
@@ -44,9 +44,9 @@ test('J · 在近港停妥后按键选中身旁的港口，与点击引航按钮
 test('抛锚后 · 还有余速时只提示等船停稳，避免误按 Z 把锚拉起来',()=>{
  const {c,n,lead}=begin();
  assert.equal(n.anchor,'down');lead.speed=.4;
- assert.match(mooringError(c,0),/等船停稳/);assert.doesNotMatch(mooringError(c,0),/Z/);
+ assert.match(mooringError(c,0),/已抛锚 · 未停稳/);assert.doesNotMatch(mooringError(c,0),/Z/);
  Object.assign(lead,{x:caches[0].x,z:caches[0].z});
- assert.match(salvageError(c,0),/等船停稳/);assert.doesNotMatch(salvageError(c,0),/Z/);
+ assert.match(salvageError(c,0),/已抛锚 · 未停稳/);assert.doesNotMatch(salvageError(c,0),/Z/);
  lead.speed=0;assert.equal(salvageError(c,0),'');
 });
 

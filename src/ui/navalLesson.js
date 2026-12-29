@@ -24,7 +24,7 @@ export function lessonStep(d,solution,cue,alarm){
  if(!u||u.disabled||u.id!==w.flag||g.risk||u.board||u.auto)return null;
  if(d.flagVisited){
   if(d.paused&&w.ships.some(v=>v.watch?.pending&&!v.disabled))
-   return {action:'play',key:'空格',title:'传令',text:'继续战斗才能传达旗令。',label:'继续战斗'};
+   return {action:'play',key:'空格',title:'传令',text:'旗令待传达',label:'继续'};
   return null;
  }
  if(w.time>24||g.pending||banks.some(b=>b.ordered))return null;
@@ -35,16 +35,12 @@ export function lessonStep(d,solution,cue,alarm){
   const sight=(t,side)=>t&&t===target&&level==='identified'?{from:u.id,to:t.id,side}:null;
   if(cue.key==='Q'&&ready.length&&!ready.some(b=>b.opening)){
    const bank=ready[0],aim=ready.length===1?sight(bank.target,bank.side):null;
-   const group=(bank.side<0?'左舷':'右舷')+' '+bank.count+' 门炮';
-   let text=ready.length>1?'两舷的炮各有目标。':group+'已瞄准。';
-   if(aim&&target.name.length<=5){
-    const ship=u.name.length+target.name.length<=5?u.name:'';
-    text=ship+group+'对准了「'+target.name+'」。';
-   }
-   return {action:'fire',key:'Q',title:'第一轮齐射',text,label:'舷炮齐射',aim};
+   const group=(bank.side<0?'左舷':'右舷')+' '+bank.count+' 门';
+   const text=ready.length>1?'双舷就绪':group+(aim&&target.name.length<=5?' · '+target.name:'');
+   return {action:'fire',key:'Q',title:'舷炮',text,label:w.rules>=13?'瞄准':'齐射',aim};
   }
   if(cue.key==='G'&&g.hitWindow&&g.ready&&u.device==='winch')
-   return {action:'skill',key:'G',title:'船头的鲸叉',text:'鲸叉瞄准前舱后自动发射。',label:g.name,aim:sight(g.target,0)};
+   return {action:'skill',key:'G',title:'鲸叉',text:'前舱在射界内',label:g.name,aim:sight(g.target,0)};
   return null;
  }
  const spear=u.device==='winch';
@@ -56,7 +52,7 @@ export function lessonStep(d,solution,cue,alarm){
  if(!w.ships.some(v=>v.team&&!v.disabled&&v!==target&&spotted(w,v)))return null;
  const wing=w.ships.filter(v=>v.watch&&!v.disabled);
  if(!wing.length||wing.some(v=>v.watch.pending||v.watch.falling||v.officerLog?.orders))return null;
- return {action:'bridge',key:'Tab',title:'指挥僚舰',text:w.rules>=11?'右上角能给全队下令。想单独叫一艘船，再按 Tab。':'选旗令时，战斗会暂停。',label:'分队旗令'};
+ return {action:'bridge',key:'Tab',title:'旗令',text:'僚舰 '+wing.length+' 艘',label:'分队旗令'};
 }
 
 // The signal desk already selects the current target or the first sighting.
@@ -64,11 +60,11 @@ export function lessonStep(d,solution,cue,alarm){
 export function lessonPennant(d,eligible,focus,available){
  if(!d.flagLesson||!firstWatch(d)||!point(d)||!eligible.length)return null;
  if(['winch','freight'].includes(d.leader?.device)){
-  if(available('guard'))return {order:'guard',text:'让僚舰回到身旁护卫。'};
-  if(available('strike'))return {order:'strike',text:'让僚舰离队迎敌。直接返回可保留护卫。'};
+  if(available('guard'))return {order:'guard',text:'护卫'};
+  if(available('strike'))return {order:'strike',text:'进攻'};
   return null;
  }
- if(focus&&available('focus'))return {order:'focus',text:'让僚舰追击你选中的敌舰。'};
+ if(focus&&available('focus'))return {order:'focus',text:'集火'};
  return null;
 }
 
@@ -80,7 +76,7 @@ export function lessonCue(d,solution,cue,alarm){
     !d.leader.score.shots||alarm.reason||cue.tone==='warning'||cue.key||
     solution.brief||solution.screen||solution.level!=='identified'||
     !solution.mount.ready||solution.reason!=='装填中')return cue;
- return {key:point(d)?'G':undefined,text:'船尾放个浮桶，试着引开炮火。'};
+ return {key:point(d)?'G':undefined,text:'浮桶就绪'};
 }
 
 export function lessonSide(root,step,d){
@@ -89,9 +85,10 @@ export function lessonSide(root,step,d){
  // Same text may describe a different ship. Never cache the aim by name.
  d.lessonAim=box&&light==='shade'?step.aim:null;
  if(!box)return;
- if(box.dataset.step===(step?.action||'')&&box._line===step?.text&&box._light===light)return;
+ const line=step&&[step.text,step.key,step.label].join('|');
+ if(box.dataset.step===(step?.action||'')&&box._line===line&&box._light===light)return;
  box._light=light;
- box._line=step?.text;
+ box._line=line;
  box.dataset.step=step?.action||'';
  root.querySelector('.lessonSpot')?.classList.remove('lessonSpot');
  root.classList.toggle('lessonShade',light==='shade');
@@ -105,8 +102,7 @@ export function lessonSide(root,step,d){
  if(!control){box.hidden=true;return}
  if(light)control.classList.add('lessonSpot');
  box.hidden=false;
- box.innerHTML=`<header>${ico(step.action==='bridge'?'flag':'compass',19)}${esc(step.title)}
-  ${btn('b:skipLesson','跳过教学','push ghost','本场不再显示首战引导')}</header>
-  <p>${esc(step.text)}</p>
-  <div class="lessonKey"><small>快捷键</small>${keycap(step.key)}<strong>${esc(step.label)}</strong></div>`;
+ box.innerHTML=`<div class="lessonKey">${keycap(step.key)}<strong>${esc(step.label)}</strong>
+  <small>${esc(step.text)}</small>
+  ${btn('b:skipLesson',ico('x',16),'push ghost','关闭引导',false,'aria-label="关闭本场引导"')}</div>`;
 }

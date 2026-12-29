@@ -55,7 +55,7 @@ export function localShop(a,ware){
  const ships=c.ships.map(u=>choice('ship',u.id,'<b>'+u.id+' 号</b><span class="ellipsis">'+esc(u.name)+'</span>',u===v,'shopShip')).join('');
  const raw=item.kind==='raw',part=item.kind==='part';
  const detail=part?item.detail:raw?'本港库存　'+item.stock+' 箱':'商会现有　'+comma(c[item.key]);
- const purchase=raw?btn('counter:raw:'+item.key+':'+c.at,item.stock?'去现货柜台':'售罄','primary wide','',!item.stock):
+ const purchase=raw?btn('counter:raw:'+item.key+':'+c.at,item.stock?'现货柜台':'售罄','primary wide','',!item.stock):
   btn('counter:pay:'+bill.ticket,bill.error||(part?'购入备件':'购入 × '+state.qty),'primary wide','',!!bill.error);
  return `<div class="roomBody localShop">
   <aside class="panel pad stack gap">
@@ -70,10 +70,10 @@ export function localShop(a,ware){
    <div class="scroll grow shopGrid" data-scroll="shop-${c.at}-${state.filter}">${items.map(card).join('')}</div>
   </section>
   <aside class="paper pad stack gap shopBill">
-   <small>${kind(item)}</small>${art(item,80)}<h3>${esc(item.name)}</h3>
+   ${art(item,80)}<h3>${esc(item.name)}</h3>
    <p>${esc(detail)}</p>
    <div class="grow"></div>
-   ${part?'<div class="ellipsis">'+v.id+' 号 · '+esc(v.name)+'　备件箱</div>':raw?'每箱':'<div class="tabs">'+[1,5,10].map(n=>choice('qty',n,'× '+n,n===state.qty)).join('')+'</div>'}
+   ${part?'<div class="ellipsis">'+v.id+' 号船 · 备件箱</div>':raw?'每箱':'<div class="tabs">'+[1,5,10].map(n=>choice('qty',n,'× '+n,n===state.qty)).join('')+'</div>'}
    ${item.owned?'':price(bill?.cost||item,c)}
    ${purchase}
   </aside>

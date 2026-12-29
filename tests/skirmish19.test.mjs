@@ -72,7 +72,8 @@ test('Q 和左击均可实中两轮 · 各留三秒反应，首轮多发只算�
  for(const [i,s] of cases.entries())for(const method of ['Q','left']){
   const w=createBattle(s),[u,t]=w.ships,{d,key,click}=controls(w);
   const start=structuredClone(w);
-  assert.match(firstFight(w,u,null).text,/空格.*船侧.*撤离/);
+  assert.equal(gunWindow(w,u,t,sideOf(u,t)).ready,0);
+  assert.equal(firstFight(w,u,null).text,(sideOf(u,t)<0?'左舷':'右舷')+'射界外 · 可撤离');
   assert.deepEqual(w,start);
   key('Space');assert.equal(d.paused,false);
   for(let n=1;n<=2;n++){
@@ -92,12 +93,14 @@ test('Q 和左击均可实中两轮 · 各留三秒反应，首轮多发只算�
    until(w,()=>w.bayRun.rounds===n,3);
    if(n===1){
     const one=firstFight(w,u,d.target);
-    assert.match(one.goal,/1\/2/);assert.match(one.text,/再中一轮/);
+    assert.match(one.goal,/命中 1\/2 轮/);
+    assert.match(one.text,/^[左右]舷装填 \d+ 秒$/);
     assert.ok(!w.bayRun.exit);
    }
   }
   assert.equal(w.outcome,null);assert.equal(w.bayRun.exit,'beat');
-  assert.equal(t.fireAtWill,false);assert.match(firstFight(w,u,t).text,/不用追/);
+  assert.equal(t.fireAtWill,false);
+  assert.deepEqual(firstFight(w,u,t),{goal:'快艇正在撤离',text:'已命中 2 轮'});
   const left={x:t.x,z:t.z};
   const fire=t.lastVolley;
   until(w,()=>w.bayRun.clear>0);
@@ -155,7 +158,7 @@ test('C 切换炮手与手动，重放不会多打一轮',()=>{
  key('KeyC');assert.equal(p.fireAtWill,false);
  until(w,()=>ready(w));step(w,10);
  assert.equal(p.score.shots,0);
- key('KeyC');assert.match(firstFight(w,p,t).text,/炮手/);
+ key('KeyC');assert.match(firstFight(w,p,t).text,/自动炮击/);
  until(w,()=>w.bayRun.rounds===1);
  key('KeyC');assert.equal(p.fireAtWill,false);
  until(w,()=>ready(w));key('KeyQ');finish(w);
@@ -185,7 +188,7 @@ test('升旗、自己驶离、等候、烟幕撤出都无虚假胜奖，受创�
    if(mode==='sail')assert.equal(order(w,[1],'gear',{value:3}),'');
    if(mode==='smoke'){
     assert.equal(order(w,[1],'smoke'),'');
-    assert.match(firstFight(w,p,null).text,/看不清/);
+    assert.match(firstFight(w,p,null).text,/^快艇未辨明$/);
     assert.doesNotMatch(firstFight(w,p,t).text,/左舷|右舷|距离|撤走/);
    }
    if(mode==='smoke'||mode==='run'){

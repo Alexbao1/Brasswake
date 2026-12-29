@@ -22,17 +22,19 @@ import {gearFraction,gearFor,seaHelm as pilotHelm,maxYaw,carriedMass,canSplitDri
 export function orderLaunch(v){
  const {n,lead}=v;
  if(n.launch){delete n.launch;return ''}
- if(lead.drive!=='sail')return '这艘船可以直接操车。';
- if(n.anchor!=='up'||n.job||n.report||n.path.length||n.gear||lead.warp||Math.abs(lead.speed)>2.5)return '先收帆、起锚，慢到 4.8 节以下。';
- if(!pilotage(v,0))return '到港湾或浮货旁才方便放小艇。';
+ if(lead.drive!=='sail')return '仅限纯帆船';
+ if(n.anchor!=='up'||n.job||n.report||n.path.length||n.gear||lead.warp||Math.abs(lead.speed)>2.5)
+  return n.job?'甲板作业中':n.report?'有敌情':n.path.length?'领航中':lead.warp?'拖带中':'放艇 · 起锚 / 收帆 / ≤ 4.8 节';
+ if(!pilotage(v,0))return '超出放艇水域';
  stopCourse(n);n.launch=true;return '';
 }
 export function warpOff(n,hull){
  const p=n.fleet[0];
  if(p.warp>0){p.warp=0;return ''}
- if(n.anchor!=='up')return p.drive==='living'?'先按 Z 让它游起来。':'先按 Z 把锚拉上来。';
- if(n.job||n.path.length||n.gear||n.split||Math.abs(p.speed)>.42)return '按 X，等船慢到 0.8 节再放艇。';
- if(clearanceAt(p)>235&&(!hull||!((keelSounding(p,hull)?.depth??Infinity)<=shipDraft(hull)+1.8)))return '离岸太远。靠近岸边或浅滩才方便放艇拉船。';
+ if(n.anchor!=='up')return p.drive==='living'?'原地待命':'未起锚';
+ if(n.job||n.path.length||n.gear||n.split||Math.abs(p.speed)>.42)
+  return n.job?'甲板作业中':n.path.length?'领航中':'X 停车 · 拖离 ≤ 0.8 节';
+ if(clearanceAt(p)>235&&(!hull||!((keelSounding(p,hull)?.depth??Infinity)<=shipDraft(hull)+1.8)))return '离岸太远';
  stopCourse(n);p.warp=32;return '';
 }
 export function stopCourse(n){
@@ -45,20 +47,20 @@ export function stopCourse(n){
 export function brake(n){stopCourse(n);delete n.cruiseMark;n.gear=0}
 export function drive(n,gear=1){
  const held=n.hold;stopCourse(n);n.hold=held;delete n.cruiseMark;
- if(n.anchor==='down'||n.anchor==='drop')return n.fleet[0].drive==='living'?'按 Z 让它游起来。':'Z 起锚后再启航';
+ if(n.anchor==='down'||n.anchor==='drop')return n.fleet[0].drive==='living'?'原地待命':'未起锚';
  const sail=n.fleet[0].drive==='sail';
  n.gear=clamp(Math.round(gear),sail?0:-1,3);
- return sail&&gear<0?'已全收帆。帆船不能倒车，试试展帆换舷，近岸还可按 U 放艇。':'';
+ return sail&&gear<0?'已全收帆 · 无倒车':'';
 }
 // A split telegraph replaces the pilot and heading hold. The ordinary
 // telegraph follows the nearest joint setting, so W/S has a useful baseline.
 export function splitDrive(n,side,step){
  if(!n?.underway)return '尚未离港';
- if(!canSplitDrive(n.fleet[0].drive))return '只有独立明轮和双轴船能分开操车。';
- if(side!=='port'&&side!=='starboard'||step!==1&&step!==-1)return '请选择左车或右车，每次调一挡。';
- if(n.job)return '先等甲板上的活儿干完。';
- if(n.anchor!=='up')return '等锚收好再分车。';
- if(n.fleet[0].warp>0)return '先按 U 收回拖船。';
+ if(!canSplitDrive(n.fleet[0].drive))return '无独立分车';
+ if(side!=='port'&&side!=='starboard'||step!==1&&step!==-1)return '无效车令';
+ if(n.job)return '甲板作业中';
+ if(n.anchor!=='up')return '未起锚';
+ if(n.fleet[0].warp>0)return '拖带中';
  const orders=n.split??{port:n.gear,starboard:n.gear};
  const gear=orders[side]+step;
  if(gear< -1||gear>3)return (side==='port'?'左车':'右车')+(step>0?'已经全速了。':'已经在倒车了。');
@@ -81,8 +83,8 @@ export function tackCourse(v,side=0){
 export function changeTack(v,side=0){
  const {n,lead,wind}=v;
  if(!v.sailSpeed)return '编队没有纯帆船';
- if(n.anchor!=='up'||n.job)return '起锚后再换舷';
- if(n.gear<=0)return lead.drive==='sail'?'W 展帆，留出换舷余速':'先给前进车令';
+ if(n.anchor!=='up'||n.job)return n.job?'甲板作业中':'未起锚';
+ if(n.gear<=0)return lead.drive==='sail'?'未展帆':'无前进车令';
  holdCourse(n,tackCourse(v,side));
  // Only the explicit tack follows a shifting wind until the headsail
  // fills. A bearing laid on the compass must remain a compass bearing.
@@ -94,7 +96,7 @@ export function holdCourse(n,heading){
  stopCourse(n);n.hold=angle(heading);return true;
 }
 export function toggleAnchor(n){
- if(n.anchor==='weigh'||n.anchor==='drop')return n.fleet[0].drive==='living'?'等它摆好鳍。':'锚机正忙';
+ if(n.anchor==='weigh'||n.anchor==='drop')return n.fleet[0].drive==='living'?'摆鳍中':'锚机正忙';
  const last=n.anchor;
  const result=setAnchor(n,last==='up');
  if(!result){const held=n.hold;stopCourse(n);if(last==='down')n.hold=held}

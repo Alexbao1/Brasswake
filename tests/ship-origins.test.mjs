@@ -74,7 +74,7 @@ test('跨港不沿用别处的新造报价，寄售船保留原来的造法',()=
  const c=wealthy(),old=berth(c,'kite'),used=berth(c,'kite',2);
  c.at=4;
  const before=structuredClone(c);
- assert.match(commission(c,'kite',0,old.keel.stamp),/验船/);
+ assert.match(commission(c,'kite',0,old.keel.stamp),/该舰已离台/);
  assert.deepEqual(c,before);assert.deepEqual(berth(c,'kite',2),used);
 });
 test('远方帆影不泄露阵营，辨认时和交战后保持同一造法',()=>{

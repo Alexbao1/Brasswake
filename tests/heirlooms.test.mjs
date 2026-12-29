@@ -79,13 +79,13 @@ test('跨舰换装和移交一次提交，陈旧确认、无证收藏及第三�
  assert.equal(q.donor.id,1);assert.deepEqual(q.preview.relics,['echo']);
  assert.equal(changeRelic(c,x.id,'echo'),'');
  unchanged(c,()=>changeRelic(c,2,'echo','lamp',q.seal),/有变/);
- unchanged(c,()=>changeRelic(c,x.id,'lamp'),/换下/);
+ unchanged(c,()=>changeRelic(c,x.id,'lamp'),/替换件未指定/);
  assert.equal(changeRelic(c,x.id,'lamp','echo'),'');
  assert.equal(relicOwner(c,'echo'),undefined);assert.equal(relicOwner(c,'lamp'),x);
  assert.ok(!ship(c,2).relics);assert.ok(checkRelics(c));
  assert.equal(changeRelic(c,1,'echo'),'');assert.equal(changeRelic(c,1,'lamp'),'');
  c.victories=1;
- unchanged(c,()=>changeRelic(c,1,'wheel'),/换下/);
+ unchanged(c,()=>changeRelic(c,1,'wheel'),/替换件未指定/);
  unchanged(c,()=>changeRelic(c,1,'','wheel'),/不在本舰/);
  unchanged(c,()=>changeRelic(c,1,'echo'),/已装/);
  assert.equal(changeRelic(c,1,'wheel','echo'),'');
@@ -109,7 +109,7 @@ test('满载拆浮舱、转往预备队、替换均被拒绝，队内移交按�
  const c=fresh(),before=capacity(c);c.ordersDone=1;
  assert.equal(changeRelic(c,1,'locker'),'');assert.equal(capacity(c),before+10);
  deposit(c.cargo,'grain',free(c),720);const hold=clone(c.cargo);
- unchanged(c,()=>changeRelic(c,1,'','locker'),/卸下 10 箱/);
+ unchanged(c,()=>changeRelic(c,1,'','locker'),/主队超载 10 箱/);
  unchanged(c,()=>changeRelic(c,3,'locker'),/超载/);
  unchanged(c,()=>changeRelic(c,1,'lamp','locker'),/超载/);
  assert.equal(changeRelic(c,2,'locker'),'');assert.equal(free(c),0);
@@ -130,9 +130,9 @@ test('海上、事件中、交战中和在役商路禁止换装，暂停的护�
  assert.equal(roster(c,2,'reserve'),'');
  assert.equal(scheduleRoute(c,{boat:3,guard:2,to:1,out:{mode:'auto'},back:{mode:'auto'}}),'');
  const route=c.routes[0];assert.ok(route.run);
- for(const [id,key] of [[2,'lamp'],[1,'echo'],[1,'lamp'],[3,'echo']])unchanged(c,()=>changeRelic(c,id,key),/召回/);
+ for(const [id,key] of [[2,'lamp'],[1,'echo'],[1,'lamp'],[3,'echo']])unchanged(c,()=>changeRelic(c,id,key),/在商路上/);
  assert.equal(pauseRoute(c,route.id),'');advanceDay(c,route.run.days);
- unchanged(c,()=>changeRelic(c,1,'echo'),/召回/);
+ unchanged(c,()=>changeRelic(c,1,'echo'),/在商路上/);
  assert.equal(recall(c,route.id),'');assert.equal(changeRelic(c,1,'echo'),'');
  assert.ok(validateState(c));
 });

@@ -58,5 +58,5 @@ test('待回旗、可落旗和已执行都能撤回，不能重复派船',()=>{
  const html=flagCard(c);
  assert.match(html,/nav:dispatch:press"[^>]*disabled.*靠近打捞.*执行中.*nav:withdraw.*召回/s);
  assert.doesNotMatch(html,/nav:dispatch:lift:/);
- assert.match(handbook({},'sailing'),/(?:信号旗箱|舰队指令).*加速跟上.*撤回护航.*90 秒.*84 米.*回旗.*旗舰就立即/s);
+ assert.match(handbook({},'sailing'),/>C<.*舰队指令 \/ 落旗/s);
 });

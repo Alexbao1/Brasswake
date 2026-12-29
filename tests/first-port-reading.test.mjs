@@ -20,17 +20,17 @@ function choose(c,index){
  assert.equal(actStory(c,pack,index),'');
 }
 
-test('纸船只在首航保向前后出现，已跳过、已练完、旧档和练习场不要求换舷',()=>{
+test('首航各阶段按键表保留保向、换舷与起锚，已跳过、旧档和练习场无纸船讲解',()=>{
  const c=start(),nav=new Convoy(c);
  for(const lesson of ['letter','sight','wind','weigh','sail','cruise','lift','skip','done']){
   c.firstRun.lesson=lesson;
   const text=handbook({c,nav},'start');
-  if(['letter','sight','wind'].includes(lesson))assert.match(text,/B 保向.*纸船换舷.*按 K.*收起纸船.*Z 起锚/s);
-  else assert.doesNotMatch(text,/纸船换舷|收起纸船/);
+  for(const action of ['保向','迎风换舷','起锚'])assert.ok(text.includes(action));
+  assert.doesNotMatch(text,/纸船换舷|收起纸船|按 K 换到/);
  }
  c.firstRun.lesson='wind';
  const finished=handbook({c,nav:{practice:{done:true}}},'start');
- assert.match(finished,/换舷完成/);
+ assert.match(finished,/迎风换舷/);
  assert.doesNotMatch(finished,/纸船换舷|按 K 换到/);
  for(const state of [{drill:true},{review:true},null])
   assert.doesNotMatch(handbook({c,nav:state},'start'),/纸船换舷/);
@@ -58,7 +58,7 @@ test('首靠留记不指向未开放的勘探，首笔回执介绍阿玛拉且�
  assert.deepEqual(profile,['profile','ember']);
  assert.deepEqual(c,before);
  c.encounter={kind:'wild',type:'gyro'};
- assert.match(encounter({c}),/大船台开放后/);
+ assert.match(encounter({c}),/adopt:wait.*大船台 · 航次 1 \/ 3 · 已靠港 2 \/ 3 · 重访免费/s);
  assert.doesNotMatch(encounter({c}),/海事 → 远洋勘探/);
 });
 
@@ -73,9 +73,9 @@ test('海葬时间、银铢归属和异港提示，旧档仍能回读当时的�
  choose(c,0);
  assert.match(page(c),/把这枚银铢揣好/);
  last(c);
- assert.doesNotMatch(page(c),/麦粮订单|靠泊赤炉港|迟雁/);
+ assert.doesNotMatch(page(c),/麦粮订单|靠泊赤炉港|白昼 · 赤炉港船台|迟雁/);
  c.at=0;
- assert.match(page(c),/靠泊赤炉港后/);
+ assert.match(page(c),/白昼 · 赤炉港船台/);
  c.at=1;
  choose(c,0);
  assert.equal(c.story.at,'dock');

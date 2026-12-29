@@ -19,13 +19,9 @@ export function yardStage(c){
 
 export function yardGoal(c,stage){
  if(yardStage(c)>=stage)return '';
- if(stage===YARD.sail)return '先把船开到另一座港口。';
- if(stage===YARD.steam)return c.trips?'再跑一趟，回白鲸湾也行。':'先跑两趟，一个来回就够。';
- const missing=Math.max(0,3-c.trips),ports=Math.max(0,3-new Set(c.visited).size);
- if(!ports)return '再跑一趟，去哪座港口都行。';
- if(!missing)return '再去一座没靠过的港口。';
- if(missing===1)return '下一趟去个没靠过的港口。';
- return '跑满三趟，靠过三座不同的港口。';
+ if(stage===YARD.sail)return '需首靠外港';
+ const goal=stage===YARD.steam?2:3,seen=new Set(c.visited).size;
+ return [c.trips<goal?'航次 '+c.trips+' / '+goal:'',seen<goal?'已靠港 '+seen+' / '+goal:''].filter(Boolean).join(' · ');
 }
 
 // On the first delivery, the regular new-build slip offers a bare sailboat.
@@ -45,6 +41,6 @@ export function auctionLimit(c,type){
  const s=HULLS[type],line=edition(s)==='line';
  const goal=yardGoal(c,line?YARD.steam:YARD.offshore);
  if(goal)return goal;
- if(line&&sailCareer(c)&&c.renown<s.rank&&!c.collection.includes(type))return '声望达到 '+s.rank+' 才能出价。';
+ if(line&&sailCareer(c)&&c.renown<s.rank&&!c.collection.includes(type))return '声望 '+c.renown+' / '+s.rank;
  return '';
 }

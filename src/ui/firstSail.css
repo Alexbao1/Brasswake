@@ -45,4 +45,8 @@
 #voyage.beingTaught .firstTarget{outline:2px solid #ffdc78!important;outline-offset:3px;box-shadow:0 0 0 6px #513b20a8,0 0 22px #ffd76c8c}
 #voyage.beingTaught .watchStation .firstTarget{outline-offset:1px}
 #voyage.beingTaught #glassCourse.firstTarget{outline-offset:1px}
-#firstSail[data-step=wind] .mateTalk,#firstSail[data-step=sight] .mateTalk{padding-block:9px}
+#firstSail:has(>header:only-child){padding-block:7px}
+#firstSail>header:only-child{border:none;padding:0}
+#firstSail>header+footer{border:0}
+#firstSail>header+.chalk,#firstSail>header+.practiceGrid{margin:10px 0 0}
+#firstSail>.chalk+footer{border:0}

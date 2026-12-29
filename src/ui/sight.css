@@ -30,8 +30,8 @@
 }
 #frame #glassDesk .readAngles button:hover,#frame #glassDesk .setCourse button:hover{color:#ffe896;border-color:#ffe896}
 #glassIndex{font:600 32px Georgia,var(--serif);color:#ffd58e;letter-spacing:.03em;min-width:135px}
-#glassDesk .glassRule{margin-top:11px}
-#glassDesk p#glassAdvice{font-size:16px;color:#ffdb92}
+#glassDesk .glassRule{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block:6px;color:#b8d4d2;font-size:15px}
+#glassDesk p#glassAdvice{font-size:18px;color:#ffdb92;margin:0}
 #glassDesk.onLine p#glassAdvice,#glassDesk.onLine #glassIndex{color:#86edd6}
 #glassDesk .glassBoard footer,#glassDesk .glassCrew{display:flex;align-items:center;gap:8px}
 #glassDesk .glassCrew{margin-top:6px;justify-content:space-between}
@@ -69,7 +69,7 @@
 #glassDesk .findingNorth #northCard{display:block}
 #northCard svg{display:block;width:100%;height:120px}
 #frame #glassDesk .glassBoard{pointer-events:auto}
-#frame #glassDesk .glassBoard .glassRule{min-height:44px}
+#frame #glassDesk .glassBoard .glassRule{min-height:32px}
 #frame #glassDesk .glassBoard .glassCrew{gap:9px}
 #frame #glassDesk .glassBoard .aimKnobs button{min-width:49px}
 #frame #glassDesk .glassBoard .aimKnobs{padding:4px}
@@ -95,7 +95,8 @@
 #glassDesk .drumKeys,#glassDesk .paperNudge{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #glassDesk .paperNudge{grid-template-columns:repeat(4,1fr);margin-top:16px}
 #frame #glassDesk :is(.drumKeys,.paperNudge) button{min-height:43px;font-size:19px;padding:3px 7px}
-#glassDesk .logAngle #glassAdvice,#glassDesk .fixPlot #glassAdvice{min-height:44px;margin:13px 0 7px;line-height:1.35}
+#glassDesk :is(.logAngle,.fixPlot) footer{margin-top:14px}
+#glassDesk :is(.logAngle,.fixPlot) #glassAdvice:not(:empty){margin:10px 0;line-height:1.35}
 #glassDesk .brassReading svg text{stroke:none}
 #frame #voyage.atGlass #firstSail .mateTalk p{line-height:1.52}
 #navPanel .paperWatch{margin:0 0 8px;border:1px solid #987d51;border-radius:5px 13px 4px 7px;padding:7px 12px 9px;background:linear-gradient(105deg,#382b1c9e,#202d2a80);color:#f1d491;font-size:16px}

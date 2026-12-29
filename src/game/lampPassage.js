@@ -36,11 +36,11 @@ export function readRumour(n,{origin,bearing,km:reach},estimated=false,foot=null
   const tow=lead.drive==='sail'&&(pinched(exit)||pinched(bow));
   return {...info,stage:'out',course:exit,pinched:tow,
    meter:'先出港　'+heading(exit)+'　离港 '+(Math.floor(run/100)/10).toFixed(1)+' 千米',
-   note:(tow?'用一档帆，让小艇先帮咱们把船头拉过来。':'沿 '+heading(exit)+' 驶出'+home.name+'。')+'离港 1.8 千米再量方位。'};
+   note:(tow?'逆风 · 一档帆曳引':'离港')+' · 1.8 千米'};
  }
  const inside=range<Math.hypot(4350,reach*111);
  const meter=(estimated?'图上估计':'往标记处')+'　'+heading(h)+'　约 '+km(range);
- if(inside&&!pinched(h))return {...info,stage:'search',meter,note:'到传闻里的海域了。放慢些，转头看四周。雾里得更近才看得清。'};
+ if(inside&&!pinched(h))return {...info,stage:'search',meter,note:'已到传闻海域'};
  if(pinched(h)){
   // K invariably changes side, so it can send a skipper back through
   // the harbour. Distinguish sailing on this tack from changing to it.
@@ -53,19 +53,18 @@ export function readRumour(n,{origin,bearing,km:reach},estimated=false,foot=null
   if(course!=null){
    const change=Math.abs(angle(next-course))<D&&
     (n.hold==null||Math.abs(angle(n.hold-course))>=D);
-   const action=change?'按 K 换舷到 ': '先走 ';
+   const action=change?'换舷 ':'航向 ';
    return {...info,stage:'tack',course,change,meter,inside,
-    note:inside?'就在这片海了。'+action+heading(course)+'。隔一千米再量一次，留神看灯。':
-     '那头正顶风。'+action+heading(course)+'，等标记出了红弧再朝它开。'};
+    note:(inside?'传闻海域':'顶风')+' · '+action+heading(course)};
   }
  }
  if(run>=1150&&!offTheCape(home,from,h)){
   const radial=direction(home,from),side=Math.sign(angle(h-radial))||1;
   const turns=[75,-75,40,-40,100,-100].map(t=>rounded(radial+side*t*D));
   const course=turns.find(t=>!pinched(t))??radial;
-  return {...info,stage:'cape',course,meter,note:'照这个方向走会绕回港里。先走 '+heading(course)+'，绕过岬角再量方位。'};
+  return {...info,stage:'cape',course,meter,note:'绕岬 · '+heading(course)};
  }
- return {...info,stage:'run',meter,note:estimated?'海流会把船带偏。按 R 校位，再对照海图修正航向。':'传闻只画出一片海。看好前面的岛，按逗号或句号微调方向。'};
+ return {...info,stage:'run',meter,note:estimated?'洋流偏航风险':'传闻海域'};
 }
 export function lampPassage(n,index,estimated=false,foot=null){
  if(!Number.isInteger(index)||!lights[index]||n.survey?.lights?.[index])return null;
@@ -84,8 +83,8 @@ export function passageWatch(n,cue,index,previous){
  const turn=Math.abs(angle(n.hold-cue.course))>=26*D;
  const state={index,inside,turn,out:cue.stage==='out'};
  if(previous?.index!==index)return {state};
- const prompt=inside&&!previous.inside?'到传闻里的海域了，看看四周。':
-  previous.out&&!state.out?'出港了，再量一次方位。':
-  turn&&!previous.turn?'再看看罗经，该转向了。':'';
+ const prompt=inside&&!previous.inside?'已到传闻海域':
+  previous.out&&!state.out?'已出港':
+  turn&&!previous.turn?'转向点':'';
  return {state,prompt};
 }

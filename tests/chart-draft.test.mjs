@@ -120,7 +120,7 @@ test('航次日志 · 实线从纸位指向记号，量距线只作投影，反�
  };
  const pin=paperPoint(29.5,19),from=paperPoint(3,1);
  const {course,legs,texts}=draw(from,pin);
- assert.match(passagePaper(n),/从锚地量距.*从纸位量航向/);
+ assert.match(passagePaper(n),/┄ 锚地距离.*➜ 纸位航向/);
  assert.ok(texts.includes('东 29.5')&&texts.includes('北 19.0'));
  assert.equal(legs.length,2);
  assert.notDeepEqual(legs[0].dash,legs[1].dash);

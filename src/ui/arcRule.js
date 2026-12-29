@@ -78,14 +78,14 @@ export function newArc(rule,plate,i){
   const d=arc.digits;
   arc.lines=[];arc.sec=null;arc.fault='';
   if(d.some(v=>v!==''&&!/^\d{1,2}$/.test(v))||+d[0]>90||+d[1]>59||+d[2]>59){
-   arc.fault='度为 0–90，分和秒为 0–59';return;
+   arc.fault='度 0–90 · 分秒 0–59';return;
   }
   if(d.includes(''))return;
   const t=3600*d[0]+60*d[1]+Number(d[2]);
-  if(t>90*3600){arc.fault='高度不能超过 90°';return}
+  if(t>90*3600){arc.fault='高度 > 90°';return}
   arc.sec=t;
   arc.lines=trace(rule,plate,i,t);
-  if(!arc.lines.length)arc.fault='这条线在海图之外';
+  if(!arc.lines.length)arc.fault='位置线在图外';
  }
  arc.input=(field,value)=>{
   arc.digits[field]=value;apply();

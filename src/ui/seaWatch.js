@@ -3,7 +3,7 @@ import {berths} from '../game/archipelago.js';
 import {supplyCue} from './roadsteadCall.js';
 import {liveBerth,transitDial} from './berthDial.js';
 import {leadTransit} from '../game/leadingLine.js';
-import {formationUse,formations,flagState,stationAt} from '../game/seaOrders.js';
+import {formations,flagState,stationAt} from '../game/seaOrders.js';
 import {detailNames} from '../game/seaDetail.js';
 import {flagOrders} from './flagBox.js';
 import {lampPassage,followingClue} from '../game/lampPassage.js';
@@ -84,7 +84,7 @@ export function changeText(id,s){
 const pennant=(form)=>`<i class="seaPennant ${form}"></i>`;
 export function flagCard(c){
  const n=c.cruise,signal=flagState(n);
- const choices=Object.entries(formations).map(([form,name])=>`<button ${act('nav:form:'+form)} data-tip="${formationUse[form]}" ${!n.underway||c.battle||n.detail||n.form===form||signal?.form===form||n.fleet.length<2?'disabled':''}>
+ const choices=Object.entries(formations).map(([form,name])=>`<button ${act('nav:form:'+form)} ${!n.underway||c.battle||n.detail||n.form===form||signal?.form===form||n.fleet.length<2?'disabled':''}>
   ${pennant(form)}<b>${name}</b>
   <em>${form===n.form?'执行中':form===signal?.form?'已升旗':'升旗'}</em></button>`).join('');
  const orders=flagOrders(c,choices);
@@ -111,7 +111,7 @@ export function sightingCard(c){
  const words=lookoutLine(captain.key,{tier:brief.tier,isolated:r.isolated,near,anchor:n.anchor,auto:n.path.length,
   grain:c.cargo.grain?.q,seed:c.day+r.id});
  const warning=r.isolated?'僚舰中炮！':
-  near?'再靠近即交战。'+(brief.tier===3?brief.signal:''):motion&&brief.tier<3?'':brief.signal;
+  near?'接战边缘 '+(brief.tier===3?brief.signal:''):motion&&brief.tier<3?'':brief.signal;
  return `<div class="navCurtain solid watchAlert"><section class="deckPanel sightingCard">
   <header class="hflex gap">${ico('glass',28)}<h2>${r.isolated?'掉队告急':'瞭望报告'}</h2><span class="push">1× · 暂停</span></header>
   <div class="reportBody">${visible?`<div class="reportRose" style="--bearing:${angle(a-o.h)}rad;--ship:0rad"><b>艏</b><i></i><em></em></div>`:''}
@@ -121,7 +121,7 @@ export function sightingCard(c){
     <div><small>${source}${motion}</small><p data-lookout="${captain.key||'wing'}">${esc(words)}</p></div>
    </div></div></div>
   <div class="scoutStudy"><b>${brief.tier===3&&brief.origin?esc(brief.origin)+' · ':''}${esc(brief.detail||'船可能已驶离目击处')}</b>${warning?`<p>${esc(warning)}</p>`:''}</div>
-  <footer>${btn('nav:spy',keycap('O')+' 看一眼','aqua','举起望远镜，收镜后回到报告')}${btn('nav:report:manual','接管舵轮','', '解除领航，保留现在的动力设置，自行掉头或迎击')}
+  <footer>${btn('nav:spy',keycap('O')+' 看一眼','aqua')}${btn('nav:report:manual','接管舵轮')}
    ${btn('nav:report:flag','发旗号')}${btn('nav:report:chart','改道')}
    ${btn('nav:report:resume',keycap('空格')+'继续航行','primary')}</footer></section></div>`;
 }
@@ -193,7 +193,7 @@ export function mealCue(v,near){
   const receipt=flag(saving>0?'伙食 −'+saving:'半天伙食','good');
   return {title:title+' '+receipt,note:'船家说：“'+bargeLine(c)+'”',actions:''};
  }
- if(down&&still(n))return {title,note:'',actions:btn('nav:contact:'+near.key,keycap('F')+'接驳','primary big','下次靠进别的港，少付半天伙食费。本航段限一次。')};
+ if(down&&still(n))return {title,note:'',actions:btn('nav:contact:'+near.key,keycap('F')+'接驳','primary big','伙食 −0.5 天')};
  const fast=Math.abs(n.fleet[0].speed)>1.65;
  return {title,note:down?'等船停稳':n.anchor==='drop'?anchorName(n):fast?'减速至 3.2 节':n.fleet[0].drive==='living'?'Z 原地待命':'Z 抛锚',actions:''};
 }
@@ -222,7 +222,7 @@ export function status(v){
  if(dial?.setAttribute){
   const enabled=v.a.options?.autoCruise!==false;
   dial.setAttribute('aria-pressed',String(enabled));
-  dial.dataset.tip=enabled?'长直航才加速 · 环视不减速 · 点一下保持常速':'保持常速 · 点一下开启自动加速';
+  dial.dataset.tip=enabled?'关闭自动加速':'开启自动加速';
   dial.classList?.toggle('offshore',(convoy.chartScale||1)>1.02);
  }
  u('navPause',ico(v.paused?'play':'pause'));
@@ -265,13 +265,13 @@ export function status(v){
  u('navSky',n.ember?'烬镜　'+n.ember.left+' / 3':n.sight>0?(tower?'望塔 ':'观测 ')+Math.ceil(n.sight)+' 秒':n.plot.battleAt==null&&n.lastFix&&n.time-n.lastFix.at<85?
   '船位已校正':tower?'量'+tower.name:!skyIsClear(s,convoy.weather)?dim?'找灯校位':s.masked?'等云过去':'等天体升高':
   dueSight(n)?'校位 · 约差 '+plotRadius(n)+' 米':s.night?(skyIsClear(s,convoy.weather,true)?'看北辰测位':'看月亮测位'):'看太阳测位');
- const {stop,more}=helmKeys(l.drive);
- const anchorTip=living?(down?'收鳍，继续游。':'慢到 3.2 节，让它摆鳍抵住水流。'):chain?'等锚机停稳':down?(n.lines?'解缆起锚':'起锚')+'时可先按 W '+more:stop+'后等船慢到 3.2 节，再抛锚';
- const logTab=!!v.opensLog?.(),caption=v.drill?'练习说明':logTab?'航次日志':'群岛海图';
+ const {stop}=helmKeys(l.drive);
+ const anchorTip=chain?'锚机作业':down?'':(living?'待命':'抛锚')+' ≤ 3.2 节';
+ const logTab=!!v.opensLog?.(),caption=v.drill?'练习':logTab?'航次日志':'群岛海图';
  const mapButton=document.getElementById('watchChart');
  if(mapButton&&mapButton._tab!==caption){
   u('watchChartKey',ico('chart',19)+' '+caption+' '+keycap('M'));
-  mapButton.dataset.tip='打开'+caption+' · M';mapButton._tab=caption;
+  mapButton.dataset.tip=caption+' · M';mapButton._tab=caption;
  }
  let title=auto?'自动领航':n.hold!=null?'罗经保向 '+heading(n.hold):'手动掌舵';
  let note='';
@@ -301,7 +301,7 @@ export function status(v){
   actions=`<div class="operation">${stage}<progress max="${j.total}" value="${j.elapsed}"></progress>${Math.ceil(j.total-j.elapsed)} 秒</div>`+btn('nav:abort','中止');
  }else if(near?.kind==='enemy'){
   title=near.name+' · '+distance(l,near);
-  note=lesson?'看清哪一舷能开炮，再按 Shift + Q。':'接近交战距离';
+  note='接近交战距离';
   actions=btn('nav:contact:'+near.key,keycap('F')+'按航向接战','danger big');
   if(near.intel?.tier===3&&(v.summaryId!==near.key||n.time>v.summaryTime+.65)){
    v.summaryId=near.key;v.summaryTime=n.time;v.summary=approachPanel(c,near);
@@ -321,7 +321,7 @@ export function status(v){
     lift=gearAt(n,convoy.info,near.id,team.worker,team.kind);
     detail='<div class="stopDistance">'+esc(team.name)+' · '+liftTools[lift]+' · 约 '+Math.ceil(liftTime(c,near.id,team))+' 秒</div>';
     actions=btn('nav:contact:'+near.key,keycap('F')+liftVerbs[lift],'primary big');
-   }else note='船舱已满，先到港口卸货。';
+   }else note='船舱已满';
   }
  }else if(near?.kind==='port'&&!leaving&&!auto){
   const q=approachPier(c,near.id,convoy.info[0]);
@@ -356,7 +356,7 @@ export function status(v){
    note=v.paused?'':pilotHint(v,place);
   }
   if(!v.drill&&!pilot&&local&&stopped&&!approachPier(c,near.id,convoy.info[0]).safe){
-   actions=btn('nav:pilot:'+near.key,keycap('J')+'引航至灯标','','舵手带到进港门，最后一段自行掌舵')+actions;
+   actions=btn('nav:pilot:'+near.key,keycap('J')+'引航至灯标')+actions;
   }
  }
  if(chain&&near?.kind!=='enemy')note=anchorName(n)+'　'+Math.ceil(n.chain)+' 秒'+(n.gear?' · '+trim:'');
@@ -368,7 +368,7 @@ export function status(v){
   const tack=heading(tackCourse(convoy));
   if(n.gear>0&&close){
    note=l.towing?'桨艇曳引':(sail?'逆风失速':'后队逆风')+'　'+tack;
-   if(!l.towing)actions=btn('nav:tack',keycap('K')+'换舷','','下达新的罗经航向，船队按舵效转弯。')+actions;
+   if(!l.towing)actions=btn('nav:tack',keycap('K')+'换舷')+actions;
   }
  }
  const stalled=sail&&!auto&&!n.job&&!down&&!chain&&!l.towing&&!l.warp&&!n.launch&&
@@ -377,8 +377,8 @@ export function status(v){
  if(bottom){
   title=bottom.title;note=bottom.hint;
   detail=bottom.depth==null?'':'<small>水深 '+bottom.depth.toFixed(1)+' 米　吃水 '+bottom.draft.toFixed(1)+' 米</small>';
- }else if(last&&n.time-last.at<8){title=esc(last.kind);note='减速 · 检查船况'}
- else if(convoy.suction>.047){title='近距离并航';note='减速分离'}
+ }else if(last&&n.time-last.at<8){title=esc(last.kind);note=''}
+ else if(convoy.suction>.047){title='近距离并航';note=''}
  else if(convoy.obstructed){title='前方受阻';note=sail?'X 收帆　≤ 0.8 节　U 拖离':'S 倒车'}
  else if(convoy.bank&&!auto&&!n.job&&!down){
    title=convoy.bank.side+'有'+convoy.bank.kind+'！';
@@ -387,8 +387,8 @@ export function status(v){
   }
  else if(stalled){
   const pressing=convoy.lastOrder?.foreBack||0;
-  title=pressing?'前帆反压 · 船头向'+(pressing<0?'左':'右'):'顶风 · 船舵吃不上力';
-  note=!n.gear?'W 展一档帆，再按住 A 或 D':pressing?'帆重新鼓起来就松舵':'按住 A 或 D 压前帆，或按 K 换舷';
+  title=pressing?'前帆反压 · 船头向'+(pressing<0?'左':'右'):'顶风失速';
+  note=!n.gear?'W 展帆':pressing?'':'A / D 反压　K 换舷';
  }else if(convoy.weather&&!chain&&!n.job&&!near)note=seaEvents[convoy.weather].text;
  if(!bottom&&!low&&!auto&&!n.job&&!leaving&&(goal?.key===place.key||local||manual)&&dist(l,place)<625)detail=dockReading(v,place)||detail;
  if(!auto&&!n.job&&near?.kind!=='enemy'&&!down&&Math.abs(l.speed)>1.8&&!manual&&
@@ -396,10 +396,10 @@ export function status(v){
   detail+='<div class="stopDistance">'+stop+' · 滑行约 '+coastRange(v)+' 米</div>';
  }
  const offerTow=sail&&!auto&&n.anchor==='up'&&!n.job&&!n.gear&&!l.warp&&Math.abs(l.speed)<=2.5&&near?.kind!=='enemy'&&pilotage(convoy,0);
- if(n.launch||offerTow)actions=btn('nav:launch',keycap('Shift U')+(n.launch?'松开拖缆':'船头帮拖'),n.launch?'primary':'','小艇向前拉 · 操舵转向 · X 松缆')+actions;
+ if(n.launch||offerTow)actions=btn('nav:launch',keycap('Shift U')+(n.launch?'松开拖缆':'船头帮拖'),n.launch?'primary':'')+actions;
  const rescue=!n.launch&&(!!l.warp||(!auto&&!n.job&&n.anchor==='up'&&!n.gear&&Math.abs(l.speed)<=.42&&near?.kind!=='enemy'&&(clearanceAt(l)<=235||bottom&&bottom.stage!=='ahead')));
  if(rescue){
-  actions=btn('nav:warp',keycap('U')+(l.warp?'收缆停拖':'放艇拖离'),l.warp?'primary':'',bottom?'小艇会把船往深水拉':'桨艇往后拉船，打舵或换挡就会松开')+actions;
+  actions=btn('nav:warp',keycap('U')+(l.warp?'收缆停拖':'放艇拖离'),l.warp?'primary':'')+actions;
   if(l.warp){
    title='桨艇正在拖船';
    note=bottom?'往深水拖带中':'船尾拖带中';
@@ -414,7 +414,7 @@ export function status(v){
   title=`<svg class="ico" aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="${mark}"/></svg> ${squall.title}`;
   note=squall.text;
   detail=squall.routes?`<small class="weatherBearings"><b>↖ 约 ${squall.routes[0]}</b><b>约 ${squall.routes[1]} ↗</b></small>`:`<small>${squall.detail}</small>`;
-  actions=btn('nav:skyline',keycap('Y')+(v.weatherPeek?'回到原视角':'看天'),'','转向云底看清雨脚，船舵仍由你控制')+actions;
+  actions=btn('nav:skyline',keycap('Y')+(v.weatherPeek?'回到原视角':'看天'))+actions;
  }
  const urgent=!!(stalled||bottom||v.drill||squall||convoy.obstructed||convoy.bank||convoy.suction>.047||last&&n.time-last.at<8||
    convoy.weather&&!chain&&!n.job&&!near||convoy.contact||near?.kind==='enemy'&&!lesson);
@@ -432,18 +432,15 @@ export function status(v){
   title=recentBattle(n)?'战后核对船位':'再量一次船位';
   note=convoy.weather==='fog'&&!tower?'雾中 · 无参照':'推算误差约 '+plotRadius(n)+' 米';
  }
- // A request from the console is still available after dismissing help.
- // A previously open greeting must not replace the dismissed card.
- if(v.helmGreeting&&(!n.guide&&!v.helmGreeting.requestedWhileHidden||v.clock>=v.helmGreeting.until))v.helmGreeting=null;
- const intro=v.helmGreeting&&(v.helmGreeting.forced||!auto&&down)&&!n.job&&!urgent&&!hail&&!v.instrument;
+
  const guide=!meal&&first&&!overdue&&!urgent&&!showClue&&!hail&&!sig&&firstWatch(v,goal,near,logTab);
- if(guide&&!v.instrument&&!intro){
+ if(guide&&!v.instrument){
   title=guide.title;
   if(guide.detail)detail=`<small>${guide.detail}</small>`;
  }
- const remark=passingRemark(v,(n.guide!==false||!!n.receipt)&&!intro&&!urgent&&!hail&&!sig&&!chain&&!near&&!overdue&&!showClue&&!n.job&&!n.approach&&!v.instrument&&!v.photo&&!v.panel&&!n.report&&!v.paused&&n.anchor==='up'&&(!guide||['log','retake','passage'].includes(guide.q.id)));
+ const remark=passingRemark(v,(n.guide!==false||!!n.receipt)&&!urgent&&!hail&&!sig&&!chain&&!near&&!overdue&&!showClue&&!n.job&&!n.approach&&!v.instrument&&!v.photo&&!v.panel&&!n.report&&!v.paused&&n.anchor==='up'&&(!guide||['log','retake','passage'].includes(guide.q.id)));
  if(remark)title='小满的见闻';
- const candidate=v.instrument||meal?null:intro?v.helmGreeting:remark|| (guide?guide.q:first&&!overdue&&(near?.kind!=='cache'||free(c))?mateAtSea(c,{target:goal?.key,near:near?.key,auto,still:stopped,anchor:n.anchor,sail,
+ const candidate=v.instrument||meal?null:remark|| (guide?guide.q:first&&!overdue&&(near?.kind!=='cache'||free(c))?mateAtSea(c,{target:goal?.key,near:near?.key,auto,still:stopped,anchor:n.anchor,sail,
   headwind:convoy.sailSpeed&&Math.abs(windAngle(l.h,convoy.wind))<49*D,
   range,rate:v.rate,lift:liftVerbs[lift],turn:goal?angle(course-l.h)/D:0,
   tie:near?.key==='p1'&&stopped&&approachPier(c,1,hull).tie,
@@ -462,7 +459,7 @@ export function status(v){
   card.classList.toggle('holdOnly',quiet&&n.hold!=null&&title==='罗经保向 '+heading(n.hold));
  }
  u('lessonTitle',title);
- u('lessonHide',showClue?iconBtn('nav:clearHint','x','收起传闻，保留当前航向','ghost',18):first?iconBtn('nav:skip','x','收起首航提示 · L 打开手记','ghost',18):'');
+ u('lessonHide',showClue?iconBtn('nav:clearHint','x','收起传闻','ghost',18):first?iconBtn('nav:skip','x','收起首航提示','ghost',18):'');
  u('lessonSpeech',q?aside(q):note?`<span>${note}</span>`:'');
  u('lessonAction',q?cueLine(q,n.lessonLight!==false):'');
  const seen=observedLocally(n,goal,dim);
@@ -493,6 +490,6 @@ export function status(v){
  const task=n.detail,wait=task?Math.max(0,task.at+task.delay-n.time):0;
  u('seaSignal',task?(task.go==null?
   btn('nav:lower',detailNames[task.kind]+(wait?' · 等回旗 '+Math.ceil(wait)+' 秒':' · 已回旗　C 落旗'),wait?'':'primary','',!!wait)+btn('nav:withdraw','撤回','sml'):
-  btn('nav:flags',detailNames[task.kind]+' · 查看指令','sml')):sig?btn('nav:lower',pennant(sig.form)+formations[sig.form]+' · '+(sig.execute?'全队回旗　C 落旗':'回旗 '+sig.ready+'/'+sig.total+'　'+Math.ceil(sig.left)+' 秒'),sig.execute?'primary':'','落旗后按新阵位行动',!sig.execute)+btn('nav:recall','撤回','sml'):'');
+  btn('nav:flags',detailNames[task.kind]+' · 查看指令','sml')):sig?btn('nav:lower',pennant(sig.form)+formations[sig.form]+' · '+(sig.execute?'全队回旗　C 落旗':'回旗 '+sig.ready+'/'+sig.total+'　'+Math.ceil(sig.left)+' 秒'),sig.execute?'primary':'','',!sig.execute)+btn('nav:recall','撤回','sml'):'');
  drawWatch(document.getElementById('navMini'),v);
 }

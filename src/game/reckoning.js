@@ -60,14 +60,14 @@ export function trainNavigator(n){
 }
 export function beginSight(v){
  const n=v.n;
- if(n.ember)return '按 R 举起烬镜。两次读角用一张烬膜。';
+ if(n.ember)return '烬镜 · 双角 / 1 张烬膜';
  if(n.sight>0)return '航海士正在观测';
  const tower=inSight(n,poorVisibility(v.weather));
  if(!tower){
   const sky=skyPosition(n,n.fleet[0]);
   if(!skyIsClear(sky,v.weather))return hiddenSky(v.weather,sky);
  }
- if(!canHandOff(n))return '先亲手量完三次，再交给航海士。已量 '+(n.sights?.count||0)+' / '+requiredSights+'。';
+ if(!canHandOff(n))return '手测 '+(n.sights?.count||0)+' / '+requiredSights;
  if(tower){n.sight=2.5;n.sightingLight=tower.number;return ''}
  n.sight=4;
  return '';
@@ -89,7 +89,7 @@ export function traverse(v,dt){
  if(n.sight<=0)return;
  if(n.sightingLight!=null){
   if(!inSight(n,poorVisibility(v.weather),n.sightingLight)){
-   n.sight=0;delete n.sightingLight;v.hail='灯塔被挡住了，暂时无法校位。';return;
+   n.sight=0;delete n.sightingLight;v.hail='灯塔被遮挡';return;
   }
  }else{
   const sky=skyPosition(n,lead);

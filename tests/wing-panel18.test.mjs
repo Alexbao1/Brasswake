@@ -72,7 +72,7 @@ test('Tab 细分旗令和手册保留',()=>{
  const html=watchViews.signals({d});
  assert.match(html,/楔阵.*待传达　纵列/s);
  assert.match(html,/pennant:send:focus/);assert.match(html,/pennant:ship:2/);
- assert.match(handbook({},'battle'),/旗舰委任.*按常令.*分队旗令.*全舰手动/s);
+ assert.match(handbook({d},'battle'),/Tab.*旗令.*Ctrl \+ A.*全选.*分队/s);
 });
 test('窄屏按 CSS 尺寸核算两档共用的边界',()=>{
  const css=readFileSync(new URL('../src/ui/bridge.css',import.meta.url),'utf8');

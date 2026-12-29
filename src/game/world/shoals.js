@@ -78,18 +78,17 @@ export function bottomWatch(v,i=0){
  let title,hint;
  if(grounded){
   title=reef?'龙骨触礁':'船底搁浅';
-  hint=p.warp>0?'小艇正在往深水拉。':v.n.anchor!=='up'?'先按 Z 起锚，再放艇拉离。':
-   v.n.job?'等甲板收工，再按 U 放艇。':'按 X 收速，停稳后按 U 放艇拉离。';
+  hint=p.warp>0?'深水拖带中':v.n.anchor!=='up'?'未起锚':
+   v.n.job?'甲板作业中':'U 拖离 · ≤ 0.8 节';
  }else if(shallow){
   title=reef?'礁石贴底':'水底渐浅';
-  hint=p.warp>0?'等小艇把船拉出浅水。':'减速，往深色水面转。';
+  hint=p.warp>0?'深水拖带中':'搁浅风险';
  }else{
   const c=Math.cos(p.h),s=Math.sin(p.h);
   const forward=p.vx*c+p.vz*s,across=p.vz*c-p.vx*s;
   const side=Math.abs(across)>Math.abs(forward)?across<0?'左舷':'右舷':forward<0?'船尾':'前方';
   title=side+(reef?'有暗礁':'有浅滩');
-  hint=hit.marked?'绕开红黑双球标，标下有礁。':hit.knuckle?'避开碎白浪，趁有船速转向。':
-   reef?'离岩岸远些，趁有船速转向。':'绕开浅色水带，提早减速。';
+  hint=hit.marked?'红黑双球标':hit.knuckle?'碎白浪':reef?'岩岸':'浅色水带';
  }
  // A lookout can call the water ahead, never its unmeasured depth.
  return {stage,kind:hit.kind,title,hint,draft,depth:here?.depth??null};

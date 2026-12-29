@@ -28,17 +28,17 @@ export function validDetail(n){
 export function dispatch(c,kind,worker=0,fog=false){
  const n=c.cruise;
  if(!n?.underway||n.detail||n.job||n.signal||n.report||n.fleet.length<2||c.battle||c.encounter||
-    !Object.hasOwn(detailNames,kind)||!Number.isInteger(worker)||worker<0||worker>=n.fleet.length)return '先收回正在用的信号旗。';
+    !Object.hasOwn(detailNames,kind)||!Number.isInteger(worker)||worker<0||worker>=n.fleet.length)return '已有旗令';
  const lifting=kind==='lift',p=lifting&&detailTarget(c);
- if(lifting&&!p)return '先把旗舰停在浮货旁，抛锚，留出空舱。';
+ if(lifting&&!p)return '打捞 · 近货 / 抛锚 / 有空舱';
  if(lifting&&!worker)return startSalvage(c,p.id,0);
- if(!lifting&&n.anchor!=='up')return '起锚后再发航行令。';
+ if(!lifting&&n.anchor!=='up')return '未起锚';
  const ships=group(c),selected=lifting?[worker]:ships.slice(1).map((_,i)=>i+1);
  const reach=fog?480:1450;
  let delay=0;
  for(const i of selected){
   const u=n.fleet[i],d=dist(n.fleet[0],u);
-  if(d>reach||!clear(n.fleet[0],u,1))return ships[i].name+'看不清旗号。先靠近些。';
+  if(d>reach||!clear(n.fleet[0],u,1))return ships[i].name+' · 旗号不可见';
   const officer=captainOf(watchAt(c,ships[i].id).captain);
   delay=Math.max(delay,(1.4+officer.reply+d/156+(fog?1.8:0))*replyTime(ships[0],ships[i]));
  }
@@ -63,16 +63,16 @@ export function detailStep(v){
   withdrawDetail(n);return;
  }
  if(q.go==null){
-  if(n.time>=q.at+q.delay&&!q.replied){q.replied=true;v.hail='回旗了！按 C 落旗。';v.alert=true}
+  if(n.time>=q.at+q.delay&&!q.replied){q.replied=true;v.hail='已回旗';v.alert=true}
   return;
  }
  if(n.job)return;
  if(n.time-q.go>(lifting?200:90)){
-  withdrawDetail(n);v.hail=lifting?'驶近不了，先让出一条水道吧。':'船队恢复原来的队形。';return;
+  withdrawDetail(n);v.hail=lifting?'航道受阻':'已归队';return;
  }
  if(!lifting)return;
  const p=cacheAt(n,q.id),o=n.fleet[q.worker];
- if(salvageError(v.c,q.id)){withdrawDetail(n);v.hail='浮货离旗舰太远了，先把船挪近些。';return}
+ if(salvageError(v.c,q.id)){withdrawDetail(n);v.hail='浮货过远';return}
  if(dist(p,o)<=72&&o.anchored&&Math.hypot(o.vx,o.vz)<.32&&Math.abs(o.speed)<.42){
   const error=startSalvage(v.c,q.id,q.worker);
   if(error)withdrawDetail(n);

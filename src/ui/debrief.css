@@ -53,7 +53,8 @@
 .debriefDelta span{display:flex;gap:10px;align-items:center;justify-content:center;font:17px var(--title);color:var(--gold)}
 .debriefDelta span:before,.debriefDelta span:after{content:"";display:block;flex:1;height:1px;background:var(--edge)}
 .debriefDelta b{display:block;font-size:15px;margin-top:6px;font-weight:500;color:var(--text)}
-.debriefQuiet{display:flex;align-items:center;gap:9px;padding:12px 26px;border-bottom:1px solid var(--line);color:var(--debriefDim)}
+.debriefOpening{display:flex;align-items:center;gap:18px;padding:10px 26px;border-bottom:1px solid var(--line)}
+.debriefOpening .debriefOpenSide{min-width:0}
 .debriefMain{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);padding:18px 26px 16px;gap:22px}
 .debriefBattery table{width:100%;margin:9px 0;border-collapse:collapse;white-space:nowrap}
 .debriefBattery td,.debriefBattery th{padding:4px 0;border-bottom:1px solid var(--line);font-weight:400;text-align:right;font-size:15px;line-height:1.37}
@@ -73,7 +74,6 @@
 .debriefCell text{fill:#b7ced5;font-size:13px}
 .debriefCell.debriefCut path{stroke:#d7b074;fill:#695137}
 .debriefCell.debriefCut text{fill:#fff0c8}
-.debriefDetail p,.debriefFoot p{font-size:13px;line-height:1.6;color:var(--debriefDim)}
 .debriefActions{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin:13px 0 11px;padding-block:12px;border-block:1px solid var(--line);font-size:14px}
 .debriefActions b{color:var(--light);font-weight:500}
 .debriefDetail p.debriefFact{font-size:15px;overflow-wrap:anywhere;color:var(--text)}
@@ -88,7 +88,6 @@
 .debriefService .debriefText{margin-left:auto;color:var(--debriefDim)}
 .debriefSector h3 b{margin-left:auto;color:var(--gold);font:15px var(--sans)}
 .debriefSector>svg{display:block;width:100%;height:114px;font-size:15px;margin-block:4px}
-.debriefSector p{color:var(--debriefDim);font-size:13px;line-height:1.45}
 .debriefFold summary{cursor:pointer;justify-content:space-between;border-bottom:none;border-top:1px solid var(--line);padding-block:10px}
 .debriefPanel:has(.debriefBowEnemy) .debriefFold summary{padding-block:7px}
 .debriefFold summary span:after{content:"＋";margin-left:7px}
@@ -118,7 +117,7 @@
  .debriefMission,.debriefMain{grid-template-columns:minmax(0,1fr);gap:14px}
  .debriefForces,.debriefDetail{padding:0;border-left:none}
  .debriefBow{grid-template-columns:minmax(0,1fr);gap:5px}
- .debriefMain,.debriefMission,.debriefFirst,.debriefQuiet,.debriefBow{padding-inline:18px}
+ .debriefMain,.debriefMission,.debriefFirst,.debriefOpening,.debriefBow{padding-inline:18px}
  .debriefFirst{grid-template-columns:1fr 135px 1fr;gap:8px}
  .debriefOpenSide>div{flex-wrap:wrap;gap:4px}
  .debriefOpenSide strong{font-size:16px}
@@ -133,7 +132,6 @@
  .debriefDelta{grid-column:1/3;grid-row:1;display:flex;gap:12px;justify-content:center;align-items:center}
  .debriefDelta b{margin:0}
  .debriefFoot{flex-wrap:wrap;gap:7px;padding:10px 0}
- .debriefFoot p{font-size:12px}
  .debriefBowCount{gap:10px;flex-wrap:wrap;font-size:13px}
  .debriefBowCount b{font-size:17px}
  .debriefBattery td,.debriefBattery th{font-size:13px}

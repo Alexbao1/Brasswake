@@ -33,7 +33,7 @@ test('白鲸湾出发、目击、起货、返航，不强制接敌或送货',()=
  n.anchor='up';assert.doesNotMatch(book(),/Z 起锚/);
  assert.match(mateOnPaper(c).text,/爹.*碰了礁/);
  assert.doesNotMatch(mateOnPaper(c,'chat').text,wrong);
- n.survey.finds=[0];assert.match(book(),/停稳再按 F/);
+ n.survey.finds=[0];assert.match(book(),/捞起白布箱.*已目击/s);
  n.job={kind:'lift',id:0};assert.match(book(),/正在起货/);n.job=null;
  t.lifted=true;n.collected=[0];assert.equal(firstRoute(c),'p0');
  assert.match(book(),/带航海日志回白鲸湾.*可选.*桥柱/s);
@@ -45,7 +45,7 @@ test('白鲸湾出发、目击、起货、返航，不强制接敌或送货',()=
 });
 test('发现册一条传闻，未见不点名、不输出坐标，只记实见',()=>{
  const {t,book}=setup();
- assert.match(book(),/details class="bayBook".*岸上听来的.*退潮/s);
+ assert.match(book(),/details class="bayBook".*传闻.*退潮/s);
  assert.doesNotMatch(book(),/穹顶|玻璃|木叶反转|1432|999|白顶/);
  t.sites=['dome','dome','unknown'];t.solved=['dome'];
  const before=structuredClone(t),html=book();
@@ -59,13 +59,13 @@ test('港内结清和分岔，观察额外报酬与远航只在相应状态出�
  t.lifted=t.paid=true;t.sight='yellow';
  assert.match(book(),/340.*继续剧情/s);assert.doesNotMatch(book()+manual(),/120 银铢|2,400|已成交/);
  t.sight='white';assert.match(book(),/120 银铢/);
- c.story.done=true;assert.match(book(),/公文 · 可选.*2,400/s);assert.match(manual(),/可选远航/);
+ c.story.done=true;assert.match(book(),/公文 · 可选.*2,400/s);assert.doesNotMatch(manual(),/可选远航|2,400/);
  t.courier=true;c.at=1;
  assert.match(book(),/公文已送达/);assert.doesNotMatch(book()+manual(),/可选远航|首次送达|继续剧情|已成交/);
  assert.equal(firstOffer(c),null);assert.equal(firstRoute(c),'');
 });
 test('无 tide 的原生涯保留麦粮和旧单，战时及步行键不变',()=>{
  const {c,book,manual,a}=setup();delete c.tide;c.story={pack:'lowtide-v1'};
- assert.match(manual(),/按旧单保向/);assert.match(book(),/赤炉港/);
- assert.match(handbook(a,'look'),/离舵/);assert.match(handbook(a,'battle'),/旗舰委任/);
+ assert.doesNotMatch(manual(),/按旧单保向/);assert.match(book(),/赤炉港/);
+ assert.match(handbook(a,'look'),/离舵/);assert.match(handbook(a,'battle'),/旗令海图/);
 });

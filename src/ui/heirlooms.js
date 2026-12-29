@@ -69,7 +69,8 @@ function changes(before,after){
  };
  const banks=p.starboard?[['arc','右舷半射界','°'],['reload','右舷装填',' 秒']].map(r=>line(r,s.starboard,p.starboard)).join(''):'';
  const other=[['split','分轴操舵'],['bulkhead','水密隔断']].map(([k,n])=>!!s[k]===!!p[k]?'':`<div><span>${n}</span><b>${p[k]?'启用':'撤下'}</b></div>`).join('');
- return `<div class="relicDeltas">${rows.map(r=>line(r)).join('')}${banks}${other}</div>`;
+ const body=rows.map(r=>line(r)).join('')+banks+other;
+ return body?`<div class="relicDeltas">${body}</div>`:'';
 }
 function cooperation(c,q,verbose=false){
  const notes=fittingLinks(c,q);
@@ -78,9 +79,9 @@ function cooperation(c,q,verbose=false){
  return notes.map(({key,from,to,status,pair})=>{
   const b=BONDS[key],native=key==='echo'&&RESONANT.includes(q.v.type);
   const lost=from&&!to;
-  const note=pair+(native?'。本舰天生共鸣，传令不叠加':'')+(c.watch?.manual?'。切回旗舰委任后生效':'');
+  const note=pair+(native?' · 天生共鸣不叠加':'')+(c.watch?.manual?' · 需旗舰委任':'');
   const text=verbose?note:native&&!lost?'本舰天生共鸣':c.watch?.manual?'全舰手动中':'';
-  return `<div class="relicBond${lost?' lost':''}"${hint(note+'。'+b.hint)}>${ico('fleet',17)}<span><strong>${b.name} · ${when}${status}</strong>${text?'　'+esc(text):''}</span></div>`;
+  return `<div class="relicBond${lost?' lost':''}"${hint(verbose?'':note)}>${ico('fleet',17)}<span><strong>${b.name} · ${when}${status}</strong>${text?'　'+esc(text):''}</span></div>`;
  }).join('');
 }
 function slots(v,t,core){
@@ -91,29 +92,28 @@ function slots(v,t,core){
    ${sigil(k)}<span><small>${swap?on?'将换下':'改换这件':'在舰'}</small><b>${RELICS[k].name}</b></span></button>`;
  });
  if(core)buttons.unshift(`<button type="button" ${act('relic:core')} class="relicSlot relicFixed" aria-pressed="${!!t?.core}">${lock}<span><small>原装 · 固定</small><b>${esc(core.name)}</b></span></button>`);
- while(buttons.length<RELIC_BUDGET)buttons.push(`<div class="relicVacant"><span>＋</span>空位</div>`);
- return `<div class="relicHeading"><b>${swap?'选择要换下的配件':'本舰配件'}</b><span>${r.length+Number(!!core)} / ${RELIC_BUDGET}　${core?'典藏原装占一处':'可自由搭配'}</span></div><div class="relicGrid relicSlots">${buttons.join('')}</div>`;
+ return `<div class="relicHeading"><b>${swap?'换下配件':'本舰配件'}</b><span>${r.length+Number(!!core)} / ${RELIC_BUDGET}</span></div>${buttons.length?`<div class="relicGrid relicSlots">${buttons.join('')}</div>`:''}`;
 }
 function cabinet(c,v,t){
  const rows=RELIC_KEYS.map(key=>{
   const part=RELICS[key],owner=relicOwner(c,key),ready=part.earned(c);
   const status=owner?(v===owner?'本舰':'他舰'):ready?'可装':'';
   const tag=ready?`<i>${status}</i>`:lock;
-  const tip=part.role+' · '+(owner?'在「'+owner.name+'」上':part.source);
+  const tip=owner?'「'+owner.name+'」':ready?'':part.source;
   return `<button type="button" ${act('relic:pick:'+key)} ${hint(tip)} class="relicTile ${ready?'':'relicAwait'}" aria-pressed="${t?.key===key}">
     ${sigil(key)}<span><b>${part.name}</b><small>${part.role}</small></span>${tag}</button>`;
  });
- return `<div class="relicHeading"><b>商会珍藏</b><span>${RELIC_KEYS.filter(k=>RELICS[k].earned(c)).length} / ${RELIC_KEYS.length}　每件仅有一份</span></div><div class="relicGrid">${rows.join('')}</div>`;
+ return `<div class="relicHeading"><b>商会珍藏</b><span>${RELIC_KEYS.filter(k=>RELICS[k].earned(c)).length} / ${RELIC_KEYS.length}　各限 1 件</span></div><div class="relicGrid">${rows.join('')}</div>`;
 }
 function detail(a,v,t,core){
  if(!t){
   const note=receipts.get(a);
   if(note?.ship===v&&note.plan===a.plan)return `<p class="relicHelp" role="status">${ico('check',18)} ${esc(note.text)}</p>`;
-  return `<p class="relicHelp">点选珍藏在实舰上试装。未入藏的也能预览，确认后才会更换。</p>`;
+  return '';
  }
  const back=btn('relic:reset','收起','sml ghost');
  if(t.core)return `<div class="relicInfo"><div class="relicHeading"><b>${esc(core.name)} · 原装</b>${back}</div>
-  <p>${esc(core.action)}　${esc(core.text)}</p><small>随船入籍，占用一处位置，不可拆卸。</small></div>`;
+  <p>${esc(core.action)} · 固定占位 1 · 不可拆卸</p></div>`;
  const c=a.c,q=choice(a,v,t),p=RELICS[t.key],b=BONDS[p.bond];
  if(!q?.preview)return `<div class="relicInfo">${esc(q?.error)} ${back}</div>`;
  const own=!q.key,locked=!p.earned(c);
@@ -121,16 +121,25 @@ function detail(a,v,t,core){
  const action=own?'拆回':q.donor?q.replace?'移交并替换':'移交本舰':q.replace?'更换配件':'装上本舰';
  const inspect=a.anchor?.relicCamera?btn('relic:zoom',t.close?'看全舰':'看细部','sml'):'';
  const commit=q.error?'':btn('relic:apply:'+t.key+(t.replace?':'+t.replace:''),action,'primary sml');
- const extra=b?`<p>${esc(b.text)} ${esc(b.hint)}</p>`:'';
+ const limits={
+  echo:'共鸣船 ×2 · 360 米 · 可穿烟中转 1 次 · 礁石阻断',
+  lamp:'引航灯 + 观测舰 · 可同舰 · 失联保留灯号 7 秒 · 追击上限 +40 米',
+  wheel:'低速操舵与分轴舵机重合',
+  locker:'浮舱不可装甲板机械',
+  launch:'可叠加工兵舱',
+  still:'引航灯另计',
+  scale:'贯穿最多 2 舱 · 与水密横舱壁不叠加',
+  dial:'仅舷炮'
+ };
  return `<section class="relicInfo">
-  <div class="relicHeading"><b>${p.name}</b><span>${own?'已装本舰':locked?'图鉴预览':'试装中 · 尚未更换'}</span></div>
+  <div class="relicHeading"><b>${p.name}</b><span>${own?'已装本舰':locked?'图鉴预览':'试装中'}</span></div>
   <p>${p.effect}</p>
   ${cooperation(c,q)}
   ${where?`<small class="relicWhere">${where}</small>`:''}
   ${q.error&&!locked?`<small class="relicWarn">${esc(q.error)}</small>`:''}
   <div class="relicActions">${back}${inspect}${commit}</div>
-  <details><summary data-act="relic:explain">${b?'战场协作与':'用途与'}${own?'拆回':'试装'}变化</summary>
-    ${extra}<p>${esc(p.use)}</p>${changes(v,q.preview)}
+  <details><summary data-act="relic:explain">${b?'战场协作与':''}${own?'拆回':'试装'}变化</summary>
+    ${changes(v,q.preview)}${limits[t.key]?`<p>${limits[t.key]}</p>`:''}
     ${!locked?`<small>来历　${esc(p.source)}</small>`:''}
   </details>
  </section>`;
@@ -148,17 +157,17 @@ function resetView(a){
 function confirmFit(a,v,t,q){
  if(q.error)return a.say(q.error,true);
  const c=a.c,name=RELICS[t.key].name;
- const dest='「'+esc(v.name)+'」',source=q.donor?'从「'+esc(q.donor.name)+'」移交':'从藏柜取出';
- const lead=q.key?source+'「'+name+'」，装上'+dest+'。':'从'+dest+'拆回「'+name+'」，可再装到其他船。';
- const ret=q.key&&q.replace?'「'+RELICS[q.replace].name+'」将回到藏柜。':'';
+ const dest='「'+esc(v.name)+'」',source=q.donor?'「'+esc(q.donor.name)+'」':'藏柜';
+ const lead=q.key?source+' → '+dest:dest+' → 藏柜';
+ const ret=q.key&&q.replace?'　·　「'+RELICS[q.replace].name+'」 → 藏柜':'';
  const other=q.donor?`<p class="dialogText">移交舰　${esc(q.donor.name)}</p>${changes(q.donor,q.other)}`:'';
  const label=q.key?q.donor?'确认移交':q.replace?'确认更换':'确认装上':'确认拆回';
- const body=`<div class="relicConfirm"><p class="dialogText">${lead}${ret}</p>${cooperation(c,q,true)}${changes(v,q.preview)}${other}<small>靠港可免费拆装。常规配装方案不受影响。</small></div>`;
+ const body=`<div class="relicConfirm"><p class="dialogText">${lead}${ret}</p>${cooperation(c,q,true)}${changes(v,q.preview)}${other}<small>拆装免费</small></div>`;
  a.confirm(label+' · '+name,body,()=>{
-  if(a.c!==c||a.page!=='dock'||a.tab.dock!=='relics'||a.focus!==v.id||selected(a,v)!==t)return a.say('所选舰船有变，请重新试装',true);
+  if(a.c!==c||a.page!=='dock'||a.tab.dock!=='relics'||a.focus!==v.id||selected(a,v)!==t)return a.say('试装已失效',true);
   a.run(current=>changeRelic(current,v.id,q.key,q.replace,q.seal),'',()=>{
    resetView(a);
-   const text=q.key?'本舰已装上「'+name+'」。'+(q.replace?'换下的配件已回到藏柜。':'可在上方查看或拆回。'):'「'+name+'」已拆回，其他舰船也能使用。';
+   const text=q.key?'已装上「'+name+'」'+(q.replace?' · 原件已入柜':''):'「'+name+'」已入柜';
    receipts.set(a,{ship:v,plan:a.plan,text});
    a.render();
   });

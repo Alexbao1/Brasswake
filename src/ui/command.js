@@ -21,7 +21,7 @@ import {OceanHUD} from './oceanHUD.js';
 import {atGuns,pressAim,releaseAim,keyedShot,reserveCard,reserveId} from './battleAim.js';
 import {pointing,togglePointAim,sightOnWater,releasePoint} from './pointGuns.js';
 import {intelLevel,located} from '../sim/battleIntel.js';
-import {publicMessage,contactPoint} from './battleIntel.js';
+import {battleStatus,contactPoint} from './battleIntel.js';
 
 const hot={Space:'play',KeyQ:'fire',KeyZ:'auto',KeyE:'attack',KeyR:'sail',KeyB:'board',KeyT:'repair',
  KeyG:'skill',KeyU:'aux',KeyH:'hold',KeyV:'arcs',KeyM:'m',KeyF:'follow',KeyX:'smoke',KeyC:'toggle',F9:'photo',
@@ -42,7 +42,7 @@ export class Command{
   this.acc=0;this.refresh=0;this.lastEffect=0;this.lastClick=0;
   this.rate=a.options.slow?.25:w.rules>=6?.5:1;this.paused=true;this.photo=false;
   this.form=FORMS[spec.form]?spec.form:unit(w,w.flag)?.form||'wake';this.spacing=1;
-  this.forms=false;this.arcs=a.options.arc;this.showTip=a.options.tips;this.advice=w.tip?0:1;this.inspectSkill=false;
+  this.forms=false;this.arcs=a.options.arc;this.showTip=a.options.tips;this.advice=1;this.inspectSkill=false;
   this.lessonDismissed=!!a.c?.battle?.record;
   this.pointer={x:-1,y:-1};this.drag=null;this.pressed=new Set();
   this.pointAim=false;this.pointOwner=0;
@@ -139,7 +139,7 @@ export class Command{
   const pulse=!reset&&!value&&this.wheelStart!=null&&w.tick-this.wheelStart<4;
   const args=pulse?{value:u.helm,pulse:true}:{value};
   const error=order(w,[u.id],'helm',args);
-  if(error){if(start)this.a.say(error,true);return}
+  if(error){if(start)this.a.say(battleStatus(w,error),true);return}
   if(value&&start){this.paused=false;this.a.audio.play('order')}
   this.wheelStart=value?w.tick:null;
   this.refresh=0;
@@ -297,7 +297,7 @@ export class Command{
    this.alignCaptain();
   }
   const err=order(this.w,this.selection,kind,args);
-  if(err){this.a.say(publicMessage(this.w,err),true);return false}
+  if(err){this.a.say(battleStatus(this.w,err),true);return false}
   if(this.bridge&&(immediate.has(kind)||kind==='gear'||kind==='helm')||
    this.w.rules>=6&&kind==='retreat'&&!args.cancel)this.paused=false;
   if(this.w.rules>=6&&['course','hold','sail','attack','ram','board','turn','auto','retreat'].includes(kind)){
@@ -343,7 +343,7 @@ export class Command{
   const form=['wake','abreast','wedge'].includes(action);
   if(!form&&!['strike','guard','resume'].includes(action))return;
   const sent=form?this.send('fleetForm',{form:action}):this.send('pennant',{tactic:action});
-  if(sent&&this.paused)this.a.say('旗挂好了，按空格继续。');
+  if(sent&&this.paused)this.a.say('旗令待传达 · 暂停');
  }
  command([key,param],e={}){
   if(key==='skipLesson'){
@@ -384,11 +384,11 @@ export class Command{
    }
    case 'group':{
     if(e.ctrlKey||e.metaKey){
-     if(!u)return this.a.say('请选择要编组的舰船',true);
+    if(!u)return this.a.say('未选舰船',true);
      this.send('division',{n:id});this.a.say('已编入第 '+id+' 分队');break;
     }
     const ids=active(w,0).filter(t=>t.division===id).map(t=>t.id);
-    if(!ids.length)return this.a.say('第 '+id+' 分队为空，选舰后按 Ctrl + '+id+' 编入',true);
+    if(!ids.length)return this.a.say('第 '+id+' 分队为空',true);
     this.select(ids,e.shiftKey);if(e.detail>1)this.centerOn(this.leader);break;
    }
    case 'play':this.paused=!this.paused;break;
@@ -399,7 +399,7 @@ export class Command{
     if(w.rules>=6)this.resetInput();
     this.closeMap();this.photo=!this.photo;this.forms=false;this.drag=null;this.ordersOpen=false;this.toolMenu=false;
     if(!this.photo&&this.bridge){this.opening=null;this.lookHold=0;v.pitch=HELM_PITCH}
-    if(this.photo)this.a.say('镜头模式　·　拖动旋转，空格暂停，F9 或 Esc 返回');
+    if(this.photo)this.a.say('摄影 · F9 / Esc 返回');
     break;
    case 'tip':this.showTip=!this.showTip;if(this.showTip&&this.target)this.aim(0);break;
    case 'advice':this.advice=id;break;
@@ -410,7 +410,7 @@ export class Command{
      resetBearing(this);this.centerOn(u,true);
      this.a.say('镜头跟随舰首');
     }else if(this.follow){this.follow=0;this.a.say('自由镜头')}
-    else if(u){this.centerOn(u,true);this.a.say('正在跟随「'+u.name+'」')}
+    else if(u){this.centerOn(u,true);this.a.say('跟随 · '+u.name)}
     break;
    case 'm':
     if(this.wide)this.closeMap();
@@ -428,7 +428,7 @@ export class Command{
    case 'forms':this.forms=!this.forms;break;
    case 'form':
     this.form=param;this.forms=false;
-    if(this.selection.length===1)this.a.say('选中两艘以上的友舰来结阵');
+    if(this.selection.length===1)this.a.say('结阵需 2 艘以上');
     this.send('form',{form:param,spacing:this.spacing});break;
    case 'speed':this.send('throttle',{value:id});break;
    case 'gear':case 'stop':
@@ -443,7 +443,7 @@ export class Command{
    case 'ammo':this.send('ammo',{ammo:param});break;
    case 'toggle':
     if(this.send('toggle',{value:!u?.fireAtWill})&&this.bridge&&!this.a.options.fullHUD&&!this.ordersOpen){
-     this.a.say(u.fireAtWill?'舷炮已交由炮手自动开火':w.rules>=13?'已交回手动，按 Q 瞄准':'舷炮已切换为手动，按 Q 齐射');
+     this.a.say(u.fireAtWill?'自动炮击':'手动炮击');
     }
     break;
    case 'turn':this.send('turn',{amount:id});break;
@@ -459,7 +459,7 @@ export class Command{
    }
    case 'skill':
     if(w.rules>=12&&u?.device==='hive'&&this.targetId&&!aim){
-     this.a.say(w.rules>=13?'已失去目击，请重新点选敌舰。':'已失去目击，右键重新选舰。',true);break;
+     this.a.say('目标丢失',true);break;
     }
     this.send(key,{target:aim?.id||0,right:!!e.shiftKey});break;
    case 'aux':this.send(key,{target:aim?.id||0,right:!!e.shiftKey});break;
@@ -472,14 +472,14 @@ export class Command{
     const leavesRoute=this.selection.some(id=>live(w,id)?.path.length);
     if(this.send(key,{target:t?.id||0})){
      this.targetId=t.id;
-     if(leavesRoute)this.a.say('已转为追击，所选舰原航点已取消');
+     if(leavesRoute)this.a.say('追击 · 航点已取消');
     }
     break;
    }
    case 'retreat':{
     const cancel=!!w.withdrawal;
     if(this.send('retreat',cancel?{cancel:true}:{})&&w.rules>=6){
-     this.a.say(cancel?'已取消撤离':'已发撤离令，自动领航。操舵可接管，菜单可撤销。');
+     this.a.say(cancel?'撤离已取消':'撤离 · 自动领航');
     }
     break;
    }
@@ -579,7 +579,7 @@ export class Command{
     this.send('course',{p:d.world,form:this.form,spacing:this.spacing});
    }else if(t){
     if(this.w.officers){if(t.id===this.w.officers.flag)this.centerOn(t);else this.showSignals(t)}
-    else this.a.say('战术指挥 · 按 Tab 选中单舰或编队');
+    else this.a.say('Tab 战术指挥');
    }
    return;
   }
@@ -602,7 +602,7 @@ export class Command{
     this.aim(t.id);this.a.audio.play('order');return;
    }
    const to=d.world,end=this.worldPoint(p);
-   if(!to)return this.a.say('请将镜头转向海面',true);
+   if(!to)return this.a.say('航点不在海面',true);
    if(dragging&&end)to.h=direction(to,end);
    if(this.leader?.path.length>=24&&e.shiftKey)return this.a.say('最多设置 24 个航点',true);
    this.send('course',{p:to,form:this.form,spacing:this.spacing,append:!!e.shiftKey});
@@ -645,7 +645,7 @@ export class Command{
    // Asking for either instrument must never spend smoke or change course.
    if(this.w.rules>=10&&!e.shiftKey&&!e.altKey&&(code==='KeyN'||code==='KeyR')){
     e.preventDefault();
-    if(!e.repeat)this.a.say(code==='KeyN'?'生涯航行时可记笔记。Shift + N 放烟。':'生涯航行时可测位。Shift + R 直航。');
+    if(!e.repeat)this.a.say(code==='KeyN'?'笔记仅限生涯 · ⇧N 烟幕':'测位仅限生涯 · ⇧R 直航');
     return;
    }
    if(code==='KeyV'&&!e.shiftKey&&!e.altKey){
@@ -789,7 +789,7 @@ export class Command{
   if(w.officers&&!w.outcome)this.alignCaptain();
   else if(this.bridge&&!this.leader&&!w.outcome&&active(w,0).length){
    if(w.rules>=6)this.resetInput();
-   this.setBridgeCamera();this.a.say('旗舰失去动力，转移指挥至「'+this.leader.name+'」');
+   this.setBridgeCamera();this.a.say('旗舰失能 · 接管「'+this.leader.name+'」');
   }
   if(!live(w,this.targetId))this.targetId=0;
   if(this.pointAim&&!pointing(this))this.cancelPointAim();

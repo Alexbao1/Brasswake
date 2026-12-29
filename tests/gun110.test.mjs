@@ -193,11 +193,12 @@ test('白鲸湾六组真实接战 · 见射界后每轮等三秒，实中两轮�
   const spec={...contact,rules:13},w=createBattle(spec),[u,t]=w.ships;
   assert.equal(u.s.drive,'sail');assert.equal(u.s.guns,3);
   assert.equal(w.bayRun.skiff,t.id);assert.equal(u.fireAtWill,false);
-  assert.match(firstFight(w,u,t).text,/空格.*船侧/);
+  assert.equal(pointWindow(w,u,t).ready,0);
+  assert.equal(firstFight(w,u,t).text,(sideOf(u,t)<0?'左舷':'右舷')+'射界外 · 可撤离');
   for(let i=0;i<2;i++){
    while(!w.outcome&&w.time<55&&(!pointWindow(w,u,t).ready||bankOpening(w,u,sideOf(u,t))))tick(w);
    assert.match(firstFight(w,u,t).text,/Q 瞄准/);
-   assert.match(firstFight(w,u,t,true).text,/左键/);
+   assert.equal(firstFight(w,u,t,true).text,'左键 开火 · 右键 / Esc 取消');
    assert.equal(w.bayRun.rounds,i);
    step(w,Math.round(3/STEP));
    const p=xy(t,4);

@@ -33,7 +33,7 @@ export function approachPanel(c,p){
  if(!line)return '';
  const row=(v,us)=>`<div>${us?'我':'敌'} · ${esc(v.name)}
   <em class="${v.guns.length?(us?'good':'bad'):''}">${esc(v.guns.length?v.guns.join(' / '):v.note)}</em></div>`;
- return `<div class="approachPanel" data-tip="按当前方位估计双方旗舰可下令的武器。炮架就位后重新校射，实际命中还取决于时机和弹道。按空格可暂停航行。">
-  <div>按航向接战 · 旗舰相距 ${line.metres} 米</div>
+ return `<div class="approachPanel">
+  <div>旗舰间距 ${line.metres} 米</div>
   ${row(line.own,true)+row(line.enemy,false)}</div>`;
 }

@@ -5,8 +5,8 @@ import {pointWindow} from '../sim/pointGunnery.js';
 import {bankOpening} from '../sim/navalBattery.js';
 import {intelLevel,located} from '../sim/battleIntel.js';
 import {aceOf,aceRun,checkAce} from '../sim/ultimate.js';
-import {publicMessage} from './battleIntel.js';
-import {friendlyPlan} from './signalPlans.js';
+import {battleStatus} from './battleIntel.js';
+import {planFields} from './signalPlans.js';
 import {observing} from './battleCamera.js';
 
 // Only the helm changes the meaning of a click. The chart, the scope and
@@ -97,7 +97,7 @@ export function releaseAim(d,press,t,p,selectOnly){
   d.send('fire',{target:t.id,trim:press.trim});
  }else{
   d.a.audio.play('order');
-  if(!selectOnly&&bank?.error)d.a.say('已选定 · '+publicMessage(d.w,bank.error));
+  if(!selectOnly&&bank?.error)d.a.say('已选定 · '+battleStatus(d.w,bank.error));
  }
  d.refresh=0;
 }
@@ -166,17 +166,35 @@ export function bombing(w,u,t){
  if(!line)return null;
  return {line,active:false,risk:strikeRisk(w,u,line)};
 }
+// Enemy range comes from the combat card. Only the cost, commitment
+// and collateral risk belong on the control, not the whole ability manual.
+const limits={
+ hive:'攻击机 ×3',lance:'舰艏 ±12° · 友伤风险',manta:'舰艏 ±24°',
+ crown:'消耗另一舷装药',regent:'三轮 · 2 秒',clock:'应射 360 米 · 本舰暴露',citadel:'拔桩 · 水雷延时 3 秒',
+ dawn:'双方暴露',organ:'双方视线受阻',forge:'回火风险',weaver:'减速 5 秒',revel:'本舰暴露',diver:'水雷延时 2 秒',
+ leviathan:'舰尾 165 米 · 推及友舰 · 暴露',dredge:'240 米 · 友伤风险',choir:'445 米 · 暴露',
+ abbey:'友舰 340 米',prism:'敌我致盲',vigil:'消耗烟幕 ×1',mirror:'消耗已展开的镜帆艇',mint:'弃货 · 暴露 8 秒',
+ nautilus:'开壳 · 蒸汽遮挡',crab:'舷侧 · 碰撞风险',gyro:'消耗满轮',ray:'掠水 4 秒 · 推及友舰',
+ auger:'破障 7 秒 · 随后减速 4 秒',cyclone:'202 米 · 碰撞风险',furnace:'泄油 6 秒 · 自燃风险',
+ osprey:'水雷延时 2 秒',skiff:'友伤风险',raft:'友舰起火风险',ark:'310 米 · 消耗抢修件',
+ gull:'650 米 · 双方视线受阻',roost:'友舰 550 米',dock:'舰艏 ±45° · 335 米 · 双向牵引'
+};
+export function reserveLimit(u,card){
+ const range=card?.range?(card.near?card.near+'–':'')+card.range+' 米':'';
+ return [range,limits[u?.device]].filter(Boolean).join(' · ');
+}
 export function reserveState(d){
  const {w,leader:u,target:t}=d,card=reserveCard(w,u);
  if(!card)return null;
  const id=reserveId(card,t);
- const error=d.selection?.length!==1?'请单选一艘船':publicMessage(w,checkAce(w,u,id));
+ const error=d.selection?.length!==1?'仅限单舰':battleStatus(w,checkAce(w,u,id));
  const strike=bombing(w,u,t);
  const risk=strike?.risk;
- const warning=risk?'「'+risk.name+'」可能进入投弹带':u.device==='hive'?'投弹也会伤到友舰':'';
- const status=strike?.active?(strike.line?'攻击机在途':'炸弹下落中'):u.aceUsed?'本战已用':error||'本战可用一次';
- const tip=[status,card.hint,warning,card.aim==='enemy'?(w.rules>=13?'退出瞄准后点选敌舰。':'右键选定敌舰。'):''].filter(Boolean).join('\n');
- return {card,id,error,warning,status,tip,risk,strip:!!strike,used:!!u.aceUsed};
+ const warning=risk?'「'+risk.name+'」可能进入投弹带':u.device==='hive'?'投弹 · 友舰误伤风险':'';
+ const status=strike?.active?(strike.line?'攻击机在途':'炸弹下落中'):u.aceUsed?'本战已用':error||'本战一次';
+ const limit=reserveLimit(u,card);
+ const tip=[status,limit,warning].filter(Boolean).join('\n');
+ return {card,id,error,warning,status,limit,tip,risk,strip:!!strike,used:!!u.aceUsed};
 }
 
 // Keep the existing movable lookout card, with its title, captain and
@@ -185,24 +203,20 @@ export function decorateSight(d,note,u,item){
  const {w}=d;
  if(!note||w.rules<12)return;
  if(note.ally){
-  const parts=friendlyPlan(w,u).split(' · ');
-  const nav=parts.find(v=>/^(距阵位|下个航点|艏向)/.test(v));
-  const waiting=parts.find(v=>v.startsWith('待传达'));
-  if(u.watch){
-   const task=parts.filter(v=>v!==nav&&v!==waiting);
-   note.order=waiting?task[0]+' · '+waiting:task.join(' · ');
-  }
-  if(nav)note.hull+=' · '+nav;
+  const {courseText,orders,task,pending}=planFields(w,u);
+  if(u.watch)note.order=pending?[task,pending].filter(Boolean).join(' · '):orders;
+  if(courseText)note.hull+=' · '+courseText;
   return;
  }
  if(!atGuns(d)||!located(item.level))return;
  const s=item.solution||item.bank;
  if(!s)return;
  if(w.rules>=13){
-  note.order=s.ready?'点击选舰 · Q 瞄准海面':'点击选定敌舰';
+  note.order=s.ready?(s.side<0?'左舷':'右舷')+' '+s.ready+' 门'+(s.opening?'备炮中':'可射'):
+   battleStatus(w,s.error)||note.order;
   return;
  }
- const shot=s.ready?(s.opening?'左键预令':'左键开炮'):'';
- note.order=(shot||'')+(shot?' · ':'')+'右键选舰';
+ const shot=s.ready?(s.opening?'左键 预令':'左键 开火'):'';
+ note.order=shot?shot+' · 右键 选舰':battleStatus(w,s.error)||note.order;
  if(s.trim)note.order=(s.trim>0?'向前 ':'向后 ')+Math.abs(s.trim)+' 米 · '+(shot||'炮线受阻');
 }

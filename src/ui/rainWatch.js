@@ -5,11 +5,11 @@ import {cloudCourse,roundCourse,weatherField,fronts} from '../game/weather.js';
 
 const side=a=>Math.abs(a)<10*D?'正前方':Math.abs(a)>156*D?'船尾':(a<0?'左':'右')+(Math.abs(a)>110*D?'后方':Math.abs(a)<65*D?'前方':'舷');
 export const weatherTitle=b=>b.kind==='fog'?'雾墙':'雷雨云';
-export const cloudWarning=(b,l)=>side(angle(b.bearing-l.h))+(b.kind==='fog'?'起雾了，留神别丢了后船。':'云底下挂着一道雨帘！要绕就得趁早。');
+export const cloudWarning=(b,l)=>side(angle(b.bearing-l.h))+' · '+weatherTitle(b);
 
 export function scanWeather(v){
  const {cloud:b}=v.convoy,ship=v.lead;
- if(!b||v.n.job||v.n.report||v.panel)return v.a.say('四下还看不见成片的乌云或雾墙。');
+ if(!b||v.n.job||v.n.report||v.panel)return v.a.say('未见雨雾');
  const home=v.weatherPeek;
  if(home){
   v.weatherPeek=null;
@@ -64,17 +64,17 @@ export function cloudReport(v){
   const pressed=sail&&l.canvas>.71;
   const risk=n.path.length&&sail?'领航减帆':pressed?'S 收一挡':sail?'半帆以下':'减速';
   return {title:storm?'暴雨过甲板':'雾中航行',kind:b.kind,
-   text:storm?risk:'减速 · 留意桅灯',
-   detail:storm?'低能见度 · 旗号延迟':'日月遮蔽 · 灯塔可测位'};
+   text:storm?risk:'低能见度',
+   detail:storm?'低能见度 · 旗号延迟':'日月遮蔽'};
  }
  const title=side(q.offset)+' · '+weatherTitle(b);
  if(run?.ready&&!q.across)return {title,kind:b.kind,text:'R 校位',detail:'全队已绕过'};
- const text=!q.across?'从侧面绕过':!watching?'航路穿过'+(storm?'雨区':'雾区'):b.range<500?(storm&&sail?'收帆':'减速'):'绕行方位';
+ const text=!q.across?'航路外':!watching?'航路穿过'+(storm?'雨区':'雾区'):b.range<500?(storm&&sail?'收帆':'减速'):'绕行方位';
  // Angular estimates deliberately rounded. No world centre, boundary
  // or guaranteed-safe route is ever written into the chart.
  const routes=watching&&b.range>=500&&q.across?[heading(roundCourse(q.left)),heading(roundCourse(q.right))]:null;
  const detail=routes?'左绕约 '+routes[0]+'　右绕约 '+routes[1]:
-  !q.across&&watching&&b.range>=500?(n.fleet.length>1?'等待后船通过':'保持间距'):
+  !q.across&&watching&&b.range>=500?(n.fleet.length>1?'等待后船通过':'侧方'):
   (b.range>2900?'远处':b.range>900?'接近中':'近在眼前')+(n.path.length?' · A / D 接手':'');
  return {title,text,detail,routes,kind:b.kind};
 }

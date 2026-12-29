@@ -38,20 +38,21 @@ export function boardBell(d){
  d.lookHold=12;d.advice=1;d.refresh=0;
  d.paused=true;
 }
-// Preserve the same interactive shot throughout. The hint goes away when
-// the player acts. Hint lifetime is measured in simulation time.
+// The order and hotkeys already live on the bridge. A hit is confirmed by the simulation.
 export function bellBanner(a){
  const d=a.d;
  if(!d?.w.bell||!a.preWatch)return;
- let el=a.screen.querySelector('.bellOrders');
+ const root=a.screen.querySelector('.bridgeView');
+ if(!root)return;
  const state=d.photo||d.tools?.active||a.modal||d.finished||d.w.time>10?'':
   d.w.time===0?'wait':d.w.bell.nets?'clear':'running';
- if(!state){el?.remove();return}
- if(!el){
-  el=document.createElement('div');el.className='bellOrders';a.screen.append(el);
+ if((root.dataset.bellState??'')===state)return;
+ if(state)root.dataset.bellState=state;
+ else delete root.dataset.bellState;
+ root.querySelector('.bellOrders')?.remove();
+ if(state==='clear'){
+  const el=document.createElement('div');
+  el.className='bellOrders';el.setAttribute('role','status');el.textContent='拦截舰已中网';
+  root.append(el);
  }
- if(el.dataset.state===state)return;
- el.dataset.state=state;
- el.innerHTML=state==='wait'?'护送「满仓」驶出东口　<kbd>G</kbd> 放网拦船　<kbd>空格</kbd> 开始':
-  state==='clear'?'拦截舰已中网　·　掩护「满仓」撤离':'护送「满仓」驶出东口';
 }

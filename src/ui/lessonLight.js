@@ -6,7 +6,7 @@ import {ico,keycap} from './kit.js';
 export function cueLine({cue,id},light){
  if(!cue)return '';
  const canPoint=!!cue.target;
- const tip=light?'关闭操作高亮，保留小满的提示':'点亮下一步要用的按键';
+ const tip=light?'关闭高亮':'开启高亮';
  return `<div class="mateCue" data-beat="${id}" role="status" aria-live="polite">
   ${cue.key?keycap(cue.key):ico('compass',20)}<strong>${esc(cue.label)}</strong>
   ${canPoint?`<button data-act="nav:light" aria-pressed="${light}" aria-label="${tip}" data-tip="${tip}">${ico('lighthouse',19)}</button>`:''}

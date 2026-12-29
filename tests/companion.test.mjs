@@ -70,7 +70,7 @@ test('小满 · 讲话与操作分开，船还没动时不催打舵，有险情�
  assert.equal(mateAtSea(c,first).cue.key,'Z');
  n.lessonLight=[];assert.equal(checkCruise(c),false);
 });
-test('小满 · 六种动力分别提示；带帆船的机动旗舰另有逆风说明',()=>{
+test('小满 · 六种动力的实时键令独立于闲谈，闲谈不夹带教程',()=>{
  for(const [drive,type,motor] of [['sail','kite',0],['paddle','swift',1],['twin','kite',1],['screw','winch',1],['living','dawn',0],['vector','gyro',0]]){
   const {c,n}=start();
   const v=c.ships[0];v.type=type;v.fit[1]=motor;
@@ -78,11 +78,10 @@ test('小满 · 六种动力分别提示；带帆船的机动旗舰另有逆风�
   const k=mateAtSea(c,{...first,anchor:'weigh'});
   assert.equal(k.cue.key,'W');assert.equal(k.cue.label,helmKeys(drive).more);
   const answer=mateOnPaper(c,'wind');
-  assert.ok(!answer.text.includes('按 W'));assert.ok(answer.cue.label.includes('K'));
-  assert.ok(answer.cue.label.includes(helmKeys(drive).more));
-  if(drive!=='sail'){
-   c.fleet.length=1;assert.ok(!mateOnPaper(c,'wind').cue.label.includes('K'));
-  }
+  assert.ok(answer.text.length>0);assert.doesNotMatch(answer.text,/按 [AWDK]|展帆|操作/);
+  assert.equal(answer.cue,undefined);
+  c.fleet.length=1;
+  assert.equal(mateOnPaper(c,'wind').text,answer.text);
  }
 });
 test('对话不会编造剧情信件，改名只作为文字插入，结账后的闲聊不会持续到下一趟',()=>{
@@ -163,7 +162,7 @@ test('接战不会说成无损练习，交了一部分订单时小满只报本�
  const {n,c}=start();
  const near={near:'e0',target:'e0',auto:false,anchor:'up'};
  const before=mateAtSea(c,near);
- assert.match(before.text,/修船/);assert.match(before.cue.label,/F 带指引开战/);assert.doesNotMatch(before.cue.label,/练习/);
+ assert.match(before.text,/黑旗.*实战/);assert.match(before.cue.label,/F 带指引开战/);assert.doesNotMatch(before.cue.label,/练习/);
  n.lessonUsed=true;
  assert.doesNotMatch(mateAtSea(c,near).cue.label,/指引|练习|H/);
  c.at=1;n.underway=false;n.receipt={source:'contract',at:1,item:'grain',n:1,value:72,day:c.day};
@@ -175,7 +174,7 @@ test('小满 · 停船后顶风先展一档帆再换舷，动力旗舰要顾及�
  const {c,n,lead}=start();n.sailed=200;n.gear=0;lead.speed=0;
  const args={...first,anchor:'up',still:false,near:'',headwind:true};
  let q=mateAtSea(c,args);assert.equal(q.cue.key,'W');assert.match(q.cue.label,/K/);
- assert.match(q.text,/船头/);assert.doesNotMatch(q.text,/风来了/);
+ assert.match(q.text,/顶风/);assert.doesNotMatch(q.text,/风来了/);
  lead.drive='paddle';q=mateAtSea(c,args);
  assert.ok(q.text.includes('帆船')&&q.cue.label.includes('加轮速'));
  n.gear=1;assert.equal(mateAtSea(c,args),null);

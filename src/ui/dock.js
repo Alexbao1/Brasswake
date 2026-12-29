@@ -7,21 +7,22 @@ import {sister,original,berth} from '../game/shipyard.js';
 import {sailOrder,SAIL_SLIP} from '../game/yardAccess.js';
 import {REELS,supports} from '../game/auxiliary.js';
 import {planOf,trial,partAt,swap,invoice,savePlan,fitSpec} from '../game/loadout.js';
-import {driveNames,driveOf,canPivot} from '../game/propulsion.js';
+import {driveNames,driveOf} from '../game/propulsion.js';
 import {BROADSIDES,viewBank} from '../game/battery.js';
 import {esc,clamp,mod,sum,comma,percent} from '../math.js';
 import {HULLS,PAINTS,SLOTS,SLOT_NAMES,FITS,vessel,stats,TYPES} from '../game/hulls.js';
 import {LIVERIES,frameOf} from '../game/structure.js';
 import {isWorkboat} from '../game/workboat.js';
-import {shipSize,responseHint} from '../game/shipSize.js';
+import {shipSize} from '../game/shipSize.js';
 import {hullCanvas} from './hullCanvas.js';
 import {hullHeritage,nativeType} from '../game/heritage.js';
 import {typeName} from '../game/shipNames.js';
 import {FAMILIES,SOURCES,TRAITS} from '../game/registry.js';
+import {skillLine,jobLine} from './shipFacts.js';
 import {NOTES} from '../game/notes.js';
 import {WEATHER_NAME} from '../sim/world.js';
 import {nameOf} from '../game/atlas.js';
-import {ship,group,capacity,weight,upkeep,assigned,knows,repairPrice,service,fitPrice,checkRefit,refit,shortage,roster,repaint,stamp,blueprint,hullQuote,commission,materials,bulkPrice} from '../game/company.js';
+import {MAX_FLEET,ship,group,capacity,weight,upkeep,assigned,knows,repairPrice,service,fitPrice,checkRefit,refit,shortage,roster,repaint,stamp,blueprint,hullQuote,commission,materials,bulkPrice} from '../game/company.js';
 import {PERMITS,claimable,claim,trackHull,auctionList,lotPaper} from '../game/collection.js';
 import {quoteRelic,RELICS} from '../game/heirlooms.js';
 import {handsSummary} from '../game/deckCrew.js';
@@ -38,7 +39,7 @@ import {shipmateLine} from '../game/shipmates.js';
 const colors=k=>'#'+k.toString(16).padStart(6,'0');
 import {relicRoom,relicPreview} from './heirlooms.js';
 export const dockTabs=[['status','编队'],['fit','改装'],['relics','珍藏'],['looks','外观'],['record','舰历']];
-export const displayTitle=(s,category=editionOf(s).name)=>`<div class="eyebrow">N°　${pad2(s.index+1)}　·　${esc(category)}</div><h1>${nativeType(s)} <small>${s.role}</small></h1>`;
+export const displayTitle=(s,category=editionOf(s).name)=>`<div class="eyebrow">舰型 ${pad2(s.index+1)}　·　${esc(category)}</div><h1>${nativeType(s)} <small>${s.role}</small></h1>`;
 const sailNotes={
  swift:'试航那天，引水师把茶壶留在了岸上。船长借一阵横风兜了个圈，回到栈桥时，壶里的茶还烫着。',
  kite:'帆上的两块补丁是同一条旧围裙裁的。缝帆的师傅说，布料再薄，补得对地方也能替你多挡一季风。'
@@ -46,9 +47,7 @@ const sailNotes={
 const shipNote=s=>s.drive==='sail'&&sailNotes[s.key]||NOTES[s.key];
 export const note=s=>`<div class="shipwright">${ribbon('船匠手记','lore')}<p>${shipNote(s)}</p></div>`;
 function driveBrief(s){
- const tip=s.drive==='sail'?'逆风要换舷，左右交替斜着走。':
-  canPivot(s.drive)?'能倒船，慢速也能靠两侧推力转弯。':'能倒船，停稳了打舵就没用。';
- return `<p class="sub mb" ${hint(s.info)}>${driveNames[s.drive]} · ${responseHint(s)}。${tip} <span style="white-space:nowrap">${keycap('G')} ${s.trait.action}</span></p>`;
+ return `<p class="sub mb">${driveNames[s.drive]}　${keycap('G')} ${s.trait.action}</p>`;
 }
 const one=v=>Number(v.toFixed(1));
 export function statGrid(s,old=s){
@@ -67,29 +66,32 @@ export function statGrid(s,old=s){
   const different=sail!==fromSail&&(k==='speed'||k==='sail');
   const delta=different?0:one(value-oldValue),up=['wage','reload','radius','coast'].includes(k)?delta<0:delta>0;
   const titleOld=k==='speed'&&different?(fromSail?'原标称帆速':'原静风航速'):'原值';
-  const tip=different||delta?titleOld+' '+oldValue+unit:sail&&k==='speed'?'横风时把帆全部展开，能跑到这个速度。':k==='arc'?'射界是炮口能瞄准的范围。这里显示从正侧方向前或向后各能转多少度。':'';
+  const tip=different||delta?titleOld+' '+oldValue+unit:sail&&k==='speed'?'横风满帆':'';
   const note=k==='radius'?turnTip:k==='coast'?coastTip:'';
   return `<div ${hint([tip,note].filter(Boolean).join('\n'))}><small>${title}</small><strong class="${delta?up?'good':'bad':''}">${value}<i>${unit}</i>${delta?delta>0?' ↑':' ↓':''}</strong></div>`
  }).join('')}</div>`;
 }
+
+const trainingByPost={seamanship:'航程 · 拖带除外',gunnery:'实射 / 命中 · 试射上限 10%',repair:'实战抢修 · 锚泊抢修上限 10%',signals:'跟队航行 / 战时旗令'};
+const reelFacts=['','侧锚转向 · 失速风险 · U 左 / Shift+U 右 · 二次脱缆','烟幕约 118 米 · 随风漂移 · 双方视线受阻 · U 左 / Shift+U 右','双艇清雷 / 拦网 · 接触生效 · 最多 3 处'];
 const seaAction={
- winch:'抛锚后按 F 开始打捞，再按 G，绞盘收索速度翻倍，持续 9 秒。',
- freight:'按 G 抛出浮桶，将追兵引向浮桶 8 秒。敌船贴近时仍会接战。'
+ winch:'锚泊 · F 打捞 · G 收索 ×2 / 9 秒',
+ freight:'浮桶诱敌 8 秒 · 近身仍会接战'
 };
 function battleLink(v,c){
  if(originOf(v).id==='common')return '';
  let note='';
  if(c){
   const lead=c.fleet[0]===v.id;
-  if(watchBook(c).manual)note='先在「旗舰与船长」中把僚舰交给船长。';
+  if(watchBook(c).manual)note='需委任船长';
   else if(lead){
    const escorts=group(c).slice(1).filter(u=>u.faction===v.faction&&watchAt(c,u.id).tactic==='guard');
-   note=escorts.length?'同势力护卫　'+escorts.map(u=>'「'+esc(u.name)+'」').join('、'):'主队暂无同势力僚舰担任护卫。';
+   note=escorts.length?'同势力护卫　'+escorts.map(u=>'「'+esc(u.name)+'」').join('、'):'无同势力护卫';
   }
  }
  return `<details class="shipSpec mt"><summary>战斗联动 · 掩护旗舰冲撞</summary>
- <p>由船长指挥僚舰时，旗舰选定敌舰并按 Shift + E 下达冲撞令。360 米内的同势力护卫须看得见旗舰和目标，读完旗号后分路让出航道，换链弹牵制敌舰。</p>
- <p>改接其他命令或失去目标，护卫换回原来的弹种。</p>
+ <p>Shift + E · 360 米内同势力护卫 · 旗舰与目标均可见</p>
+ <p>接令让路、换链弹 · 改令或失去目标恢复原弹种</p>
  ${note?'<p class="sailPartners">'+note+'</p>':''}</details>`;
 }
 function sailFlag(v,c,action){
@@ -100,35 +102,35 @@ function sailFlag(v,c,action){
  const moving=main.some(u=>u.id===v.id)&&canFollowSail(flagship,v);
  const list=peers.map(u=>'「'+esc(u.name)+'」').join('、');
  return ribbon('旗舰技能 · 认旗跟帆','flag',flag('仅航行','gold'))+
-  '<p>担任旗舰时发动「'+action+'」，350 米内跟队的同势力、同帆技僚舰看清旗号后跟做。各船须已展帆、风向合适，冷却单独计算。</p>'+
-  (c?'<p class="sailPartners">'+(moving?'跟随旗舰「'+esc(flagship.name)+'」时可响应旗令。':
-   list?(leads?'可响应的僚舰':'换作旗舰可带动')+'　'+list:'主队暂无其他'+yard.name+'船只会用「'+action+'」。')+'</p>':'');
+  '<p>同势力、同帆技 · 350 米内可见 · 已展帆、风向合适 · 独立冷却</p>'+
+  (c?'<p class="sailPartners">'+(moving?'旗舰「'+esc(flagship.name)+'」 · 可响应旗令':
+   list?(leads?'响应僚舰':'任旗舰时')+'　'+list:'无匹配僚舰')+'</p>':'');
 }
 export function traits(s,compact=false,v=null,c=null){
  const t=s.trait,skill=sailSkill(v),sea=seaAction[t.device];
  return `<div class="shipTalent ${compact?'compact':''}">
  ${ribbon('普通技能 · '+t.action,'bolt',keycap('G')+flag('冷却 '+t.cool+' 秒','gold'))}
  ${sea?'<p><b>航行</b>　'+sea+'</p>':''}
- <p>${sea?'<b>战斗</b>　':''}${t.combat}</p>
- ${skill?`<p class="sailPartners">航行和战斗中，先起锚展帆，再按 G。</p>${sailFlag(v,c,t.action)}`:''}
- ${ribbon('航务技能 · '+t.job,'home')}<p>${t.peace}</p>
+ <p>${sea?'<b>战斗</b>　':''}${esc(skillLine(t))}</p>
+ ${skill?`<p class="sailPartners">需起锚、展帆</p>${sailFlag(v,c,t.action)}`:''}
+ ${ribbon('航务技能 · '+t.job,'home')}<p>${jobLine(t)}</p>
  ${battleLink(v,c)}</div>`;
 }
 function deckHands(v,full=false){
  const {total,rows}=handsSummary(v);
- const list=rows.map(r=>`<div class="watchRow" ${hint(r.practice+'\n'+r.effect)}>
+ const list=rows.map(r=>`<div class="watchRow" ${full?'':hint(r.effect)}>
   <div class="row"><span>${r.post}　${r.count} 人</span><b>${r.label}　${r.xp} / ${r.cap}</b></div>
   ${gauge(r.xp/r.cap)}
-  ${full?`<p>${r.effect}　·　${r.practice}</p>`:''}
+  ${full?`<p>${r.effect}　·　${trainingByPost[r.key]||r.practice}</p>`:''}
  </div>`).join('');
  return `<div class="crewExperience">${ribbon('船员经验','person',flag('全船 '+total+' 人','good'))}
- ${list}${full?'<small>船员随船留任，更换船长保留经验。</small>':btn('dockTab:record','训练与效果','sml ghost gold')}`
+ ${list}${full?'':btn('dockTab:record','训练记录','sml ghost gold')}`
  +'</div>';
 }
 export function hullCard(k,owned,info,action='viewType',mark='',offer=null){
  const s=offer?stats(offer):HULLS[k];
  const locked=!owned&&!offer;
- return `<button ${act(action+':'+k)} class="albumHull ${owned?'ownedHull':locked?'unknownHull':''}" ${hint(locked?'尚未入籍 · 查看获取线索':typeName(s)+' · '+s.role+'\n'+s.trait.combat)}>
+ return `<button ${act(action+':'+k)} class="albumHull ${owned?'ownedHull':locked?'unknownHull':''}">
   <span class="plateIndex">N° ${pad2(s.index+1)}</span>
   ${mark|| (owned?ico('check',18):'')}
   ${offer?likeness(offer):locked?silhouette(k):pic(k,'',typeName(k))}
@@ -185,7 +187,7 @@ export function showHullLead(a,k){
  if(!c||!TYPES.includes(k))return;
  a.confirm(typeName(k)+' · 获取线索',leadCard(c,k),
    ()=>{if(c===a.c)a.run(()=>trackHull(c,k),c.track===k?'已取消追踪':'已追踪 · '+typeName(k))},
-   c.track===k?'取消追踪':'追踪这艘船');
+   c.track===k?'取消追踪':'追踪');
 }
 function cycleList(a){
  return TYPES.filter(k=>canExhibit(a,k));
@@ -195,7 +197,7 @@ export function tintPick(a,showroom=false){
  const v=showroom?a.demo:a.trialShip();
  const n=a.c?.collection.length||0;
  const swatches=PAINTS.map((_,paint)=>previewPaint(v,paint));
- return `<div class="paints">${swatches.map((p,i)=>`<button ${act('tryPaint:'+i)} class="${i===v.paint?'on':''}" ${hint(p.yard?'船厂原漆 · '+p.name:p.name)}>
+ return `<div class="paints">${swatches.map((p,i)=>`<button ${act('tryPaint:'+i)} aria-label="${esc(p.name)}" class="${i===v.paint?'on':''}" ${hint(p.yard?'船厂原漆 · '+p.name:p.name)}>
  <i style="background:${p.fill}">${p.yard?ico('hull',16):''}</i></button>`).join('')}</div>
  <div class="lookCaption">${paintSample(v).name}　·　${finishName(v,LIVERIES[v.skin])}</div>
  <div class="skinStrip">${LIVERIES.map(l=>`<button ${act('trySkin:'+l.id)} class="${l.id===v.skin?'on':''}">
@@ -210,28 +212,28 @@ export function provision(a,v){
  const joined=i>=0,repairTotal=sum(group(c),u=>repairPrice(c,u));
  return `<div class="vitalRow hflex gap">
   <div class="grow">${row('船体状况',percent(v.health))+gauge(v.health,v.health<.45?'low':'')}</div>
-  ${btn('service:'+v.id,price?'修船 '+count(price):'完好','sml',busy?'请先召回这艘船':'修好这艘船',!!busy||!price)}
+  ${btn('service:'+v.id,price?'修船 '+count(price):'完好','sml',busy?'需召回':'',!!busy||!price)}
   </div>${wearRow(v)}
-  ${busy?`<div class="tint mt">这艘船正在跑商。${btn('go:routes:list','查看商队','sml ghost gold')}</div>`:`
+  ${busy?`<div class="tint mt">跑商中　${btn('go:routes:list','查看商队','sml ghost gold')}</div>`:`
    <div class="actions mt">
     ${btn('roster:'+v.id+':flag',i===0?'商会旗舰':'设为旗舰','sml',i<0?'同时编入主队':'',i===0)}
     ${btn('roster:'+v.id+(joined?':reserve':':join'),joined?'移入预备队':'编入主队','sml '+(!joined?'aqua':''))}
     ${joined?iconBtn('roster:'+v.id+':up','up','前移一位','sml')+iconBtn('roster:'+v.id+':down','down','后移一位','sml'):''}
    </div>
-   <div class="row mt"><span>战斗分队</span><div class="actions">${[1,2,3,4].map(i=>btn('division:'+i,i,'sml '+(v.division===i?'active':''),'开战时跟哪一队')).join('')}</div></div>`}
+   <div class="row mt"><span>战斗分队</span><div class="actions">${[1,2,3,4].map(i=>btn('division:'+i,i,'sml '+(v.division===i?'active':''))).join('')}</div></div>`}
   <div class="rosterBrief">
-   <span ${hint(responseHint(s))}>动力<b>${driveNames[s.drive]}</b></span>
+   <span>动力<b>${driveNames[s.drive]}</b></span>
    <span>${s.drive==='sail'?'标称帆速':'静风航速'}<b>${one(s.speed*1.943844)} 节</b></span>
    <span ${hint(turnTip)}>转弯半径<b>${turnRadius(s)} 米</b></span>
    <span>货舱容量<b>${s.cargo} 箱</b></span><span>日养护<b>${s.wage} 银铢</b></span>
    <span ${hint(coastTip)}>半速滑行<b>${stopping(s)} 米</b></span>
   </div>
-  ${s.mount?`<div class="tint mt"><strong>${REELS[s.mount].name}</strong>　${keycap('U')}<p class="sub mt">${REELS[s.mount].summary}</p></div>`:''}
+  ${s.mount?`<div class="tint mt"><strong>${REELS[s.mount].name}</strong>　${s.mount===3?keycap('U'):''}<p class="sub mt">${reelFacts[s.mount]}</p></div>`:''}
   ${traits(s,true,v,c)}
-  ${TRAITS[v.type].jobs.includes('smelt')?btn('autoForge','靠港自动用铁矿炼钢　'+(c.autoForge?'开':'关'),'wide sml mt '+(c.autoForge?'aqua':'')):''}
-  <div class="actions mt">${btn('rename',bn('改名','lore',16),'sml')+btn('viewType:'+v.type,'查阅舰谱','sml')+btn('trial','单舰试航','sml aqua','用现在的配件打一场演练，不花时间，也不伤船。')}</div>
+  ${TRAITS[v.type].jobs.includes('smelt')?btn('autoForge','靠港自动炼钢　'+(c.autoForge?'开':'关'),'wide sml mt '+(c.autoForge?'aqua':'')):''}
+  <div class="actions mt">${btn('rename',bn('改名','lore',16),'sml')+btn('viewType:'+v.type,'查阅舰谱','sml')+btn('trial','单舰试航','sml aqua')}</div>
   ${deckHands(v)}
-  <details class="shipSpec mt"><summary>船体与火炮参数</summary>${v.drivetrain==='sail'?driveBrief(s):''}${statGrid(s)}${s.starboard?gunSummary(s):''}</details>`;
+  <details class="shipSpec mt"><summary>船体与火炮参数</summary>${statGrid(s)}${s.starboard?gunSummary(s):''}</details>`;
 }
 export function resetTrial(a,v=atShip(a)){
  a.focus=v.id;a.fitSlot=0;a.planIndex=0;a.fullHull=false;a.sightBay=0;
@@ -320,13 +322,13 @@ function instruments(v,plan,s){
   const {owned}=fitPrice(v,5,p.id);
   return `<button ${act('fitWork:'+(p.id||'standard'))} class="${idx===p.id?'on':''}">
     <div class="hflex gap"><strong>${p.name}</strong>${p.id===(v.work||'')?flag('已装','good'):owned?flag('船上已有'):''}<small class="push">${p.cool} 秒</small></div>
-    <small>${p.combat}</small>
+    <small>${esc(p.id?p.combat:skillLine(s.trait))}</small>
     <div class="row coreCost"><span>${i?'占用 '+p.cargo+' 箱':'原装'}</span><span>${i?'专用配件':'保留货舱'}</span></div>
    </button>`;
  }).join('')}</div>
  <div class="coreNote"><div class="hflex between">${keycap('G')}<strong class="grow">普通技能 · ${selected.action}</strong>${flag('货舱 '+s.cargo+' 箱',s.cargo<stats(v).cargo?'gold':'good')}</div>
- <p class="sub">${selected.note}</p></div>
- ${ribbon('航务技能 · '+s.trait.job,'home')}<p class="sub mt">${s.trait.peace}</p>`;
+ </div>
+ ${ribbon('航务技能 · '+s.trait.job,'home')}<p class="sub mt">${jobLine(s.trait)}</p>`;
 }
 function fitting(a,v){
  const slot=a.fitSlot,idx=a.fitOption,side=slot?0:a.fitSide;
@@ -336,32 +338,32 @@ function fitting(a,v){
  if(slot===5&&instrumentList(HULLS[v.type]).length>1)return nav+instruments(v,plan,s);
  if(slot===5)return nav+`<div class="coreDisplay">
    ${traits(s,true,plan,a.c)}
-   <div class="mt" data-tip="机座空闲时可装侧锚、烟臼或切索艇。">${flag(supports(s)?'可加装机座配件':'专用机座',supports(s)?'good':'gold')}</div>
-   ${note(s)}
+   <div class="mt">${flag(supports(s)?'可加装机座配件':'专用机座',supports(s)?'good':'gold')}</div>
  </div>`;
- const list=kit?REELS.map(m=>[m.name,m.summary]):FITS[SLOTS[slot]].map((_,i)=>fitSpec(v,slot,i));
+ const list=kit?REELS.map((m,i)=>[m.name,reelFacts[i]]):FITS[SLOTS[slot]].map((_,i)=>fitSpec(v,slot,i));
  return nav+`${slot?'':`<div class="actions stretch chooseBank">${BROADSIDES.map((n,i)=>btn('fitSide:'+(i-1),n,'sml '+(side===i-1?'active':''))).join('')}</div>`}
  ${slot===1&&v.drivetrain==='sail'?driveBrief(s):''}
  <div class="fitList stack ${slot?'':'fittedGuns'} ${kit?'fittedReels':''}">${list.map(([name,desc],i)=>{
  const owned=fitPrice(v,slot,i).owned;
  const label=slot||v.starFit==null?i===now?'已装':'':i===v.starFit?'右舷':i===v.fit[0]?'左舷':'';
  const on=i===idx&&(slot||side||plan.starFit==null);
- return `<button ${act('fitOption:'+i)} class="${on?'on':''}">${slot?'':`<i class="gunIcon"><img src="assets/batteries.png" alt="" style="left:${i%2*-100}%;top:${i>1?-100:0}%"></i>`}<div><div class="hflex gap"><strong>${name}</strong>${label?flag(label,'good'):owned?flag('船上已有'):''}${kit&&i?`<small class="push">−${REELS[i].cargo} 箱</small>`:''}</div><small>${desc}</small></div></button>`;
+ return `<button ${act('fitOption:'+i)} class="${on?'on':''}">${slot?'':`<i class="gunIcon"><img src="assets/batteries.png" alt="" style="left:${i%2*-100}%;top:${i>1?-100:0}%"></i>`}<div><div class="hflex gap"><strong>${name}</strong>${label?flag(label,'good'):owned?flag('船上已有'):''}${kit&&i?`<small class="push">−${REELS[i].cargo} 箱</small>`:''}</div>${i&&desc?`<small>${desc}</small>`:slot===3?'<small>抢修艇 · 烟幕罐</small>':''}</div></button>`;
  }).join('')}</div>
- ${kit?`<p class="sub">${REELS[idx].notes}</p>`:slot?statGrid(s,base):gunSummary(s,base,side)}
+ ${kit?'':slot?statGrid(s,base):gunSummary(s,base,side)}
  ${slot&&!kit?'':`<div class="row bankCost"><span>${!slot?'共用备件　·　两舷各自装填':idx?'冷却 '+REELS[idx].cool+' 秒　·　手动':'不占货舱'}</span><span class="${s.cargo<base.cargo?'bad':''}">货舱 ${s.cargo} 箱</span></div>`}`;
 }
+
 function fitControls(a,v){
  const p=a.trialShip(),r=invoice(v,p),is=!r.changed,index=a.planIndex;
  const problem=checkRefit(a.c,v,p,r);
  const caption=r.changes.map(i=>slotNames[i]).concat(r.color?['涂装']:[]).join(' · ');
  return `<div class="orderForm">
  <div class="fitConfirm hflex between">${is?'<span class="sub">当前配装</span>':price(r,a.c)}
- ${btn('equip',is?'已安装':r.owned?'换上这套':'买下并装上','sml primary',problem||'一次装好刚选的配件。买过的配件留在这艘船上，以后能免费换回。\n'+planText(v,p),is||!!problem)}</div>
+ ${btn('equip',is?'已安装':r.owned?'换上这套':'买下并装上','sml primary',is?problem:'',is||!!problem)}</div>
  ${is?'':`<div class="row fitDiff"><small class="${problem?'bad':'gold'}" ${hint(planText(v,p))}>${problem||'待装　'+caption}</small>${btn('resetPlan','撤回改动','sml ghost')}</div>`}
  <div class="planRow hflex gapSm">
   ${select('planIndex',planNames.map((name,i)=>[i,name+(v.plans?.[i]?'':' · 空')]),index)}
-  ${btn('loadPlan','预览','sml',v.plans?.[index]?planText(v,v.plans[index]):'还没存过配装图',!v.plans?.[index])+btn('savePlan','存图','sml','把选好的配件和船漆记在图纸上。只存图，不花钱。')+btn('original','原装','sml','看看刚下水时的配件和船漆。')}
+  ${btn('loadPlan','预览','sml',v.plans?.[index]?planText(v,v.plans[index]):'',!v.plans?.[index])+btn('savePlan','存图','sml')+btn('original','原装','sml')}
  </div></div>`;
 }
 const hands=v=>Object.entries(v.shipmates||{}).sort(([,a],[,b])=>b.last-a.last||b.trips-a.trips);
@@ -373,12 +375,12 @@ function serviceBook(v){
  ${s.trips>=3?`<q>${shipmateLine(key)}</q>`:''}</article>`).join('');
 }
 const logBook=(v)=>`<div class="shipHistory">
- <div class="hflex gap mb">${stat('接船日','D'+pad2(v.commission))+stat('折算航程',comma(v.miles)+' 海里')+stat('出战',v.battles+' 次')+stat('战果',v.kills+' 艘')}</div>
+ <div class="hflex gap mb">${stat('接船日','第 '+v.commission+' 天')+stat('折算航程',comma(v.miles)+' 海里')+stat('出战',v.battles+' 次')+stat('战果',v.kills+' 艘')}</div>
  ${v.awards.length?`<div class="actions mb">${v.awards.map(s=>flag(ico('renown',14)+esc(s),'gold')).join('')}</div>`:''}
  ${row('船的来历',esc(v.origin))+row('随队收入',count(v.profit))+row('累计造成伤害',comma(v.dmg))}
  ${deckHands(v,true)}
  ${bill(v,true)}
- <div data-tip="到港可修复磨损和战损，原有漆面成色不变">${row('出海磨损',stateOf(v))+row('养护费加成','+'+percent(fouling(v)))}</div>
+ <div>${row('出海磨损',stateOf(v))+row('养护费加成','+'+percent(fouling(v)))}</div>
  ${note(stats(v))}
  ${serviceBook(v)}
  ${ribbon('随舰记录','book')}
@@ -401,22 +403,21 @@ export function dock(a){
  return `<div class="dockRoom fill">
  <aside class="wharfShips panel stack solid">
   <div class="hflex gap between mb"><h3>我的舰队</h3>${select('filterDock',[[-1,'全部 '+c.ships.length+' 艘'],[0,'主队'],[1,'预备队'],[2,'商运中']],filter)}</div>
-  <div class="actions mb">${btn('crew:open:'+v.id,bn('旗舰与船长','person',17),'wide aqua','挑旗舰和船长，约好出海后各船怎么行动')}</div>
-  <div class="deckManifest scroll grow" data-scroll="manifest">${cards||empty('这里还没有船','ship')}</div>
+  <div class="actions mb">${btn('crew:open:'+v.id,bn('旗舰与船长','person',17),'wide aqua')}</div>
+  <div class="deckManifest scroll grow" data-scroll="manifest">${cards||empty('无舰船','ship')}</div>
   <div class="dockCharges">${row('主队　'+c.fleet.length+' / 12','日养护 '+comma(upkeep(c)))+row('已用舱位',weight(c.cargo)+' / '+capacity(c))}
-   <div class="actions">${btn('service:all',repairTotal?'修全队 '+count(repairTotal):'主队完好','sml grow','修好主队里所有的船',!repairTotal)+btn('go:album:yard','造舰','sml gold')}</div>
+   <div class="actions">${btn('service:all',repairTotal?'修全队 '+count(repairTotal):'主队完好','sml grow','',!repairTotal)+btn('go:album:yard','造舰','sml gold')}</div>
   </div>
  </aside>
- <div class="berthCenter ${guns||reel?'bench':''}"><div class="dockTitle"><div class="eyebrow">HULL　·　${String(v.id).padStart(4,'0')}</div><h1 class="ellipsis">${esc(v.name)}</h1><span>${shipSize(s)} · ${nativeType(v)} · ${s.role} · ${s.length} 米</span></div>
+ <div class="berthCenter ${guns||reel?'bench':''}"><div class="dockTitle"><div class="eyebrow">舷号 ${String(v.id).padStart(4,'0')}</div><h1 class="ellipsis">${esc(v.name)}</h1><span>${shipSize(s)} · ${nativeType(v)} · ${s.role} · ${s.length} 米</span></div>
  ${right==='status'&&!a.inspectSection?hullCanvas(a,v,'yard'):''}
- ${right==='fit'?`<div class="benchTools actions center">${reel?btn('gunInspect',a.fullHull?'机件近景':'全舰预览','sml')+btn('flipReel','看另一侧','sml'):guns?btn('gunInspect',a.fullHull?'炮位近景':'全舰预览','sml')+(a.fullHull?'':iconBtn('sight:-1','prev','上一炮位','sml')+iconBtn('sight:1','next','下一炮位','sml')):''}${btn('trial','试航此方案','aqua sml','不花钱，也不耽误行程')}</div>`:''}
+ ${right==='fit'?`<div class="benchTools actions center">${reel?btn('gunInspect',a.fullHull?'机件近景':'全舰预览','sml')+btn('flipReel','看另一侧','sml'):guns?btn('gunInspect',a.fullHull?'炮位近景':'全舰预览','sml')+(a.fullHull?'':iconBtn('sight:-1','prev','上一炮位','sml')+iconBtn('sight:1','next','下一炮位','sml')):''}${btn('trial','试航此方案','aqua sml')}</div>`:''}
  ${cameraKeys(a)}</div>
  <aside class="wharfDetails solid panel stack">
  <div class="hflex gap between mb"><h3>${typeName(s)}</h3>${realBuilder(v,s)}</div>
  ${tabs('dockTab',dockTabs,right)}
  <div class="scroll grow" data-scroll="dock-${right}-${v.id}">
  ${right==='status'?provision(a,v):right==='relics'?relicRoom(a,v):right==='record'?logBook(v):right==='fit'?fitting(a,v):`
-  <p class="sub mb">${isWorkboat(a.trialShip())?'给船舷、帆和主旗挑颜色，保留船身的木纹。':'船身、帆和机件会一起换色。试色不会改变船的性能。'}</p>
   ${tintPick(a)}
   <div class="actions mt">${btn('resetPaint','恢复预览','grow')+btn('applyPaint',condition?'尚未解锁':'应用外观','grow primary','',condition)}</div>`}
  </div>${right==='fit'?fitControls(a,v):''}</aside></div>`;
@@ -426,13 +427,13 @@ function cameraKeys(a){
  const v=a.page==='dock'?trialShip(a):a.demo;
  const detail=a.page==='dock'&&(a.tab.dock==='relics'||a.tab.dock==='fit'&&[0,4].includes(a.fitSlot));
  const section=detail?'':sectionControl(a,v);
- return `<div class="cameraKeys">${detail?'':sectionLegend(a,v)}<div class="actions center">${iconBtn('camReset','restart','双击复位 · 拖动旋转 · 右键升降 · 滚轮缩放')+iconBtn('orbit','compass','自动环绕',anch.spin?'active':'')+iconBtn('photo','photo','隐藏界面 · F9')+section+btn('actionPreview',bn(gun?'齐射演示':reel?'机件演示':'机构演示','bolt',18),(gun?anch.drill:reel?anch.reel:anch.active)?'active':'',gun?'看看两侧火炮怎么瞄准、轮流开火和退回复位。':reel?'看看甲板上的装置怎样展开和收起。':'看看船上的装置如何运转。')}</div>
+ return `<div class="cameraKeys">${detail?'':sectionLegend(a,v)}<div class="actions center">${iconBtn('camReset','restart','镜头复位')+iconBtn('orbit','compass','自动环绕',anch.spin?'active':'')+iconBtn('photo','photo','隐藏界面 · F9')+section+btn('actionPreview',bn(gun?'齐射演示':reel?'机件演示':'机构演示','bolt',18),(gun?anch.drill:reel?anch.reel:anch.active)?'active':'')}</div>
  </div>`;
 }
 export function showcaseAction(c,k,names=c&&portNames(c)){
  if(!c)return '';
  if(claimable(c,k))return btn('claim:'+k,k in PERMITS?'领取造舰许可':'接收赠舰','primary grow');
- if(!blueprint(c,k))return btn('viewBerth:'+k,sailOrder(c,k)?'看纯帆船':edition(HULLS[k])==='line'?'去船台挑船':'看船价和配件','primary grow');
+ if(!blueprint(c,k))return btn('viewBerth:'+k,sailOrder(c,k)?'看纯帆船':edition(HULLS[k])==='line'?'船台':'验船','primary grow');
  if(knows(c,k))return btn('go:album:all','返回舰谱','grow');
  const t=TRAITS[k];
  const location=leadPort(k);
@@ -463,7 +464,7 @@ function showcaseOffer(a){
    ${statGrid(s,stats(vessel(s.key,0)))}
    ${s.starboard?gunSummary(s):''}
    </details>
-   <div class="tint mt">${isWorkboat(v)?'往后想加装轮机，带这艘船去船坞就行。':editionOf(s).stock}</div>
+    ${edition(s)==='heritage'?'<div class="tint mt">唯一船契</div>':edition(s)==='capital'?'<div class="tint mt">姊妹舰需大型船台</div>':''}
    </div>
    ${offerTerms(a)}
   </aside>
@@ -486,7 +487,7 @@ function stampOf(id){
 }
 function realBuilder(v,s){
  const {id,name}=originOf(v);
- return `<span class="realBuilder" ${hint('建造来历 · '+name+'\n舰型系列 · '+FAMILIES[s.trait.family])}>${stampOf(id)}${name}</span>`;
+ return `<span class="realBuilder" ${hint(FAMILIES[s.trait.family])}>${stampOf(id)}${name}</span>`;
 }
 function builder(v,browse,arrows=browse){
  const {id,name,trade}=originOf(v),i=ORIGIN_KEYS.indexOf(id);
@@ -498,15 +499,15 @@ function comparisonRig(s,source,sisters){
  if(!source)return '';
  const rig=`<span class="rigLabel">试航配置</span><b class="ellipsis">${esc(source.name)}</b><span>${driveNames[s.drive]}</span>`;
  if(sisters.length===1)return `<div class="galleryRig"><div class="rigName">${rig}</div></div>`;
- const list=sisters.map(v=>`<button ${act('galleryHull:'+v.id)} ${hint('按「'+v.name+'」的实际来历和配件重新预览')} ${v.id===source.id?'aria-current="true"':''}>
+ const list=sisters.map(v=>`<button ${act('galleryHull:'+v.id)} ${v.id===source.id?'aria-current="true"':''}>
   <b class="ellipsis">${esc(v.name)}</b><span>${originOf(v).name}</span><strong>${driveNames[driveOf(v,HULLS[v.type])]}</strong>
  </button>`).join('');
  return `<details class="galleryRig"><summary class="rigName">${rig}<small>换船 ${ico('down',14)}</small></summary>
- <div class="rigList scroll" aria-label="选同型实船作为试航配置">${list}</div></details>`;
+ <div class="rigList scroll" aria-label="同型实船">${list}</div></details>`;
 }
 function compareYards(v,s){
  const o=originOf(v);
- return `<p class="rigNote">只换建造来历，保留动力和配件。</p><div class="yardCompare">
+ return `<div class="yardCompare">
  <div><span>建造来历</span><span>${s.drive==='sail'?'帆速':'航速'} / 节</span><span>货舱</span><span>耐久</span></div>
  ${ORIGIN_KEYS.map(id=>{
    const r=stats({...v,faction:id});
@@ -529,7 +530,7 @@ export function showroom(a){
  const source=sisters.find(d=>d.id===v.id);
  const own=matches.find(d=>d.id===v.id)||matches.find(d=>d.id===a.focus)||matches[0];
  const separate=!!(source&&own&&source.id!==own.id);
- const others=!own&&sisters.length?`<div class="actions mt">${[...new Set(sisters.map(d=>originOf(d).id))].map(key=>btn('showOrigin:'+key,ORIGINS[key].name,'sml','预览已有来历')).join('')}</div>`:'';
+ const others=!own&&sisters.length?`<div class="actions mt">${[...new Set(sisters.map(d=>originOf(d).id))].map(key=>btn('showOrigin:'+key,ORIGINS[key].name,'sml')).join('')}</div>`:'';
  return `<div class="showroom gallery fill">
  <div class="showroomHead hflex gapLg">${iconBtn('back','left','返回 · Esc','round',26)}${displayTitle(s,shipSize(s))}</div>
  <aside class="showroomSheet stack paper solid">
@@ -539,20 +540,19 @@ export function showroom(a){
   <div class="scroll grow" data-scroll="show-${k}-${a.showTab}">
    ${a.showTab==='colors'?tintPick(a,true):a.showTab==='compare'?compareYards(v,s):a.showTab==='memo'?`
      ${row('设计地',hullHeritage(v)?.coast+' · '+hullHeritage(v)?.port)}<p class="sub">${esc(hullHeritage(v)?.story)}</p>
-     ${row("舰型系列",FAMILIES[n.family])}${note(s)}${traits(s,true,v,c)}
+     ${row("舰型系列",FAMILIES[n.family])}${note(s)}${marks[id][2]?ribbon('船厂轶事','lore')+'<p>'+marks[id][2]+'</p>':''}
      ${ribbon('舰身与舷炮','hull')}${row('全长 / 船宽',s.length+' m　·　'+s.beam+' m')+row('炮廊',s.rows+' 层　双舷各 '+s.guns+' 门')+row('抢修 / 烟幕',s.kits+'　/　'+s.smokes)}
-     ${s.info===n.combat?'':`<p class="sub mt">${s.info}</p>`}
      ${own?btn('manage:'+own.id,'查看「'+esc(own.name)+'」','wide aqua mt'):others?'<small>同型实舰</small>'+others:''}`:`
-    <div class="yardStory"><small>${id==='common'?'船匠手记':'船厂轶事'}</small><p>${marks[id][2]||shipNote(s)}</p></div>
+    <div class="yardStory">${hullHeritage(v)?.coast||FAMILIES[n.family]} · ${driveNames[s.drive]}</div>
     <div class="yardStats">${keyNumbers(s)}</div>
     ${traits(s,true,v,c)}
     <div class="yardLead"><small>${editionOf(s).name} · ${separate?'同来历实船':own?'已拥有':others?'仅有其他来历':owned?'舰型已收录 · 暂无实船':'获取途径'}</small>${others||'<p>'+(own?'「'+esc(own.name)+'」 · '+originOf(own).name+' · '+driveNames[stats(own).drive]:esc(how))+'</p>'}
-     ${separate?btn('galleryHull:'+own.id,'换看这艘实船','sml mt','改用「'+own.name+'」的实际配装试航'):''}</div>
+     ${separate?btn('galleryHull:'+own.id,'换看这艘实船','sml mt'):''}</div>
     ${c&&!sisters.length&&!blueprint(c,k)?`<div class="row mt"><span class="sub">${sailOrder(c,k)?'纯帆船价':'新造参考价'}</span>${price(hullQuote(c,k),c)}</div>`:''}`}
   </div>
   <div class="showAction actions">
-   ${c?(own?btn('manage:'+own.id,'船坞','',source?'在船坞查看「'+own.name+'」 · '+driveNames[stats(own).drive]:''):owned?'':btn('track:'+k,c.track===k?'取消追踪':'追踪',c.track===k?'active':''))+showcaseAction(c,k,names):btn('back',a.fromShow==='scenario'?'返回演练':'返回','grow')}
-   ${btn('trial','试航','aqua',source?'采用「'+source.name+'」的'+driveNames[s.drive]+'配装 · '+originOf(v).name:'试打一场，不会损伤你自己的船。')}
+   ${c?(own?btn('manage:'+own.id,'船坞','',source?'「'+own.name+'」 · '+driveNames[stats(own).drive]:''):owned?'':btn('track:'+k,c.track===k?'取消追踪':'追踪',c.track===k?'active':''))+showcaseAction(c,k,names):btn('back',a.fromShow==='scenario'?'返回演练':'返回','grow')}
+   ${btn('trial','试航','aqua',source?'「'+source.name+'」 · '+driveNames[s.drive]+'配装 · '+originOf(v).name:'')}
   </div>
  </aside>
  ${choices.length>1?`<div class="exhibitScroll hflex gap">${iconBtn('cycleType:-1','prev','上一型 · ←','round')}<span>${pad2(choices.indexOf(k)+1)}　/　${choices.length}</span>${iconBtn('cycleType:1','next','下一型 · →','round')}</div>`:''}
@@ -564,13 +564,13 @@ function counterQuote(c,k,ports){
  if(ports.size<2)return '';
  const offers=Array.from(ports,([at,name])=>({name,price:bulkPrice({at},k)}));
  const best=Math.min(...offers.map(v=>v.price)),low=offers.filter(v=>v.price===best);
- if(low.length===offers.length)return '<p class="sub">图上各港同价。</p>';
- const gap=price===best?'':'，比本港每份便宜 '+comma(price-best)+' 银铢';
+ if(low.length===offers.length)return '<p class="sub">已知港口同价</p>';
+ const gap=price===best?'':' · 每份省 '+comma(price-best)+' 银铢';
  return `<p class="sub">已知港口最低价　${low.map(v=>v.name).join('、')} · ${comma(best)} 银铢${gap}</p>`;
 }
 export function materialsCard(a){
  const c=a.c,names=portNames(c);
- return `<h2>船材柜台</h2><p class="sub">${names.get(c.at)}现货　·　备齐原料也能在工坊制作。</p>
+ return `<h2>船材柜台</h2><p class="sub">${names.get(c.at)}现货</p>
  ${['steel','cores'].map(k=>`${ribbon(nameOf(k),'workspace',flag('持有 '+c[k]))}
  ${counterQuote(c,k,names)}
  <div class="row"><span>${count(bulkPrice(c,k),'credits',true)} / 份</span><div class="actions" style="margin:0">${[1,3,5,10].map(n=>btn('matBuy:'+k+':'+n,'购 '+n,'sml','合计 '+comma(bulkPrice(c,k)*n)+' 银铢',c.credits<n*bulkPrice(c,k))).join('')}</div></div>`).join('')}
@@ -581,10 +581,10 @@ export function welcomeCard(a,v){
  const fresh=a.c.ships.filter(q=>q.type===v.type).length===1;
  return `<div class="welcomeHead center">
  <div class="eyebrow">${realBuilder(v,s)}　·　${a.c.collection.length} / ${TYPES.length}</div>
- <h1>${v.origin==='海事拍卖'?'落槌入藏':fresh?'新船到港':'又一艘新船下水'}　·　${typeName(s)}</h1>
+ <h1>${v.origin==='海事拍卖'?'落槌入藏':fresh?'新船到港':'同型新舰'}　·　${typeName(s)}</h1>
  </div><div class="welcomePic">${likeness(v,true)}</div>
  <div class="hflex center gap">${flag(v.origin,'gold')}<h3>「${esc(v.name)}」</h3>${flag(inFleet?'已编入主队':'预备队待命','good')}</div>
- ${saleTag(v)}<p class="sub mt center">${esc(shipNote(s))}</p>
+ ${saleTag(v)}
  <div class="actions stretch">${btn('back','收下舰契')+btn('manage:'+v.id,bn('查看新舰','eye'),'primary')}</div>`;
 }
 
@@ -672,7 +672,7 @@ export function dockAction(a,key,value,t){
   case 'savePlan':{
    const index=a.planIndex,old=v.plans?.[index],p=a.trialShip();
    const store=()=>a.run(()=>savePlan(v,index,p),'已保存「'+planNames[index]+'」配装图');
-   if(old)a.confirm('覆盖「'+planNames[index]+'」配装图',`<p class="dialogText">只改这张图纸，不会动船上的配件。</p><div class="tint mt">${planText(v,p).split('\n').join('　·　')}</div>`,store,'覆盖');
+   if(old)a.confirm('覆盖「'+planNames[index]+'」配装图',`<div class="tint mt">${planText(v,p).split('\n').join('　·　')}</div>`,store,'覆盖');
    else store();
    break;
   }
@@ -703,12 +703,12 @@ export function dockAction(a,key,value,t){
   case 'autoForge':a.run(()=>{c.autoForge=!c.autoForge});break;
   case 'orderHull':{
    const k=value,offer=a.offer;
-   if(offer?.kind!=='berth'||offer.v?.type!==k)return a.say('请先去船台验船。',true);
+   if(offer?.kind!=='berth'||offer.v?.type!==k)return a.say('需验船',true);
    const {slot,v}=offer,seal=v.keel.stamp,err=blueprint(c,k,slot);
    if(err)return a.say(err,true);
    const p=hullQuote(c,k,slot),s=stats(v),short=shortage(c,p),build=slot===0||slot===SAIL_SLIP;
    a.confirm((build?'建造':'买下')+'「'+typeName(s)+'」',`<div class="shipOrder hflex gapLg">${likeness(v,true)}<div class="grow"><h3>${s.role}</h3><p class="sub mt mb">${esc(v.name)+' · '+v.keel.monogram}</p>${price(p,c)}</div></div>
-     ${short?`<div class="tint mt bad">还缺 ${short}　${btn('material','采购船材','sml')}</div>`:'<div class="sub mt">船造好就能接走。主队满了，新船会留在预备队。</div>'}`,
+     ${short?`<div class="tint mt bad">还缺 ${short}　${btn('material','采购船材','sml')}</div>`:c.fleet.length>=MAX_FLEET?'<div class="sub mt">主队已满 · 转入预备队</div>':''}`,
      ()=>a.run(()=>commission(c,k,slot,seal),'',()=>{a.offer=null;a.go('album','yard')}),short?'物资不足':build?'确认建造':'确认接收',!!short);break;
   }
   case 'material':a.show('materials');break;

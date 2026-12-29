@@ -160,7 +160,7 @@ test('望塔校位 · 能续接测量中的读档，只在真实视距内完成�
  Object.assign(n.fleet[0],t.where);v.weather='';
  assert.equal(inSight(n),t);
  n.plot.x=t.where.x-120;n.plot.z=t.where.z+50;
- assert.match(beginSight(v),/亲手/);n.sights={count:3,at:n.time};
+ assert.match(beginSight(v),/手测 0 \/ 3/);n.sights={count:3,at:n.time};
  assert.equal(beginSight(v),'');assert.equal(n.sightingLight,0);
  traverse(v,.5);assert.equal(n.sight,2);assert.ok(checkCruise(c));
  const old=cloned(c),next=new Convoy(old);

@@ -31,21 +31,19 @@ export function wingReading(ships){
  return '<b>僚舰 '+ships.length+'</b>'+channel(ships,false)+channel(ships,true);
 }
 
-const send=(action,text,tip,attrs='')=>btn('b:wing:'+action,text,'',tip,false,attrs);
+const send=(action,text,attrs='')=>btn('b:wing:'+action,text,'','',false,attrs);
 function controls(ships,leaving,open){
- const retreat=leaving?send('cancel','取消撤退','收回撤退令，继续战斗'):
-  send('retreat','撤退','全队收拢，旗舰驶离交火区。可接舵或取消撤退');
+ const retreat=leaving?send('cancel','取消撤退'):send('retreat','撤退');
  if(!ships.length)return retreat;
  return `<div class="wingReading">${wingReading(ships)}</div>
  <div class="wingKeys">
- ${send('strike',ico('battle',17)+'进攻','僚舰主动截击，旗舰仍由你掌舵')}
- ${send('guard',ico('shield',17)+'护航','跟随旗舰，拦截近敌')}
- ${send('form','布阵'+ico('down',14),'选择僚舰阵型','aria-controls="wingForms" aria-expanded="'+open+'"')}
- ${send('resume','按常令','各船恢复出港时的战术')}${retreat}
+ ${send('strike',ico('battle',17)+'进攻')}
+ ${send('guard',ico('shield',17)+'护航')}
+ ${send('form','布阵'+ico('down',14),'aria-controls="wingForms" aria-expanded="'+open+'"')}
+ ${send('resume','按常令')}${retreat}
  </div><div id="wingForms" ${open?'':'hidden'}>
  ${Object.entries(layouts).map(([key,[name,path]])=>send(key,
-  '<svg viewBox="0 0 34 26" width="30" height="23" aria-hidden="true"><path fill="currentColor" d="'+path+'"/></svg>'+name,
-  '传令改为'+name)).join('')}
+  '<svg viewBox="0 0 34 26" width="30" height="23" aria-hidden="true"><path fill="currentColor" d="'+path+'"/></svg>'+name)).join('')}
  </div>`;
 }
 export function wingPanel(d){

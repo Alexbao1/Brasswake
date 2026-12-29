@@ -67,7 +67,7 @@ test('市集与同一份海图同步。新档和刚回港时不把未见的港�
   const before=structuredClone(c);
   assert.deepEqual(portPaper(c).ports.map(p=>p.id),[0]);
   const fresh=market(a);
-  assert.match(fresh,/本港行情/);assert.match(fresh,/装完还能装/);
+  assert.match(fresh,/本港行情/);assert.match(fresh,/购后余舱/);
   a.click('cargoLedger:1');const quoted=market(a);
   a.click('toCompare:6');assert.equal(a.to,1);a.click('cargoUse:meal');const meal=market(a);
   a.go('market','inventory');const stores=market(a);

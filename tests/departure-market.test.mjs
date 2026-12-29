@@ -101,7 +101,7 @@ test('实船航行卡按航法报价，纯帆不提示耗煤，商约到期日�
   for(const style of Object.keys(SAIL_STYLE)){
    const r=legInfo(c,0,1,c.fleet,style);
    const card=voyagePlan(a,r);
-   assert.match(card,/海上航速看风和船况/);
+   assert.doesNotMatch(card,/海上航速看风和船况/);
    assert.doesNotMatch(card,/拦截风险|截击风险|多花一天|缩短一天/);
    assert.ok(card.includes('第 17 天到期'));
    assert.equal(card.includes('燃煤 '),r.fuel>0);

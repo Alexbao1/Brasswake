@@ -24,15 +24,15 @@ export function optionsMenu(a){
  <div class="scroll" data-scroll="settings">
  ${dynamic('远航','<div class="actions">'+toggle('autoCruise','直航自动加速')+toggle('shorterSea','远海缩距')+'</div>')}
  ${ribbon('画面','eye')}
- ${dynamic('海面与模型细节',select('quality',[[0,'轻量　·　关闭反射与后期'],[1,'均衡　·　低分辨率反射'],[2,'精细　·　推荐'],[3,'极致　·　高分辨率反射']],o.quality))}
+ ${dynamic('画质',select('quality',[[0,'轻量'],[1,'均衡'],[2,'精细'],[3,'极致']],o.quality))}
  ${adjust('sensitivity','镜头灵敏度',.35,2)}
- ${dynamic('驾驶台、船首和望远镜',`<div class="actions">${toggle('invertLookX','反转左右拖动')+toggle('invertLookY','反转上下拖动')}</div>`)}
+ ${dynamic('视角',`<div class="actions">${toggle('invertLookX','反转左右拖动')+toggle('invertLookY','反转上下拖动')}</div>`)}
  <div class="actions stretch">${toggle('shake','炮击震动')+toggle('reduced','减少过渡动画')+btn('fullscreen',bn(document.fullscreenElement?'退出全屏':'进入全屏','expand',18))}</div>
  ${ribbon('声音','sound',btn('sound',o.mute?'取消静音':'静音','sml '+(o.mute?'active':'')))}
- ${adjust('music','背景音乐')+adjust('sfx','火炮、船号和操作声')+adjust('ambience','海风、海鸥和港口声')}
+ ${adjust('music','背景音乐')+adjust('sfx','音效')+adjust('ambience','环境音')}
   ${ribbon('战场','battle',toggle('fullHUD','完整操控栏'))}
  <div class="actions stretch">${toggle('arc','默认射界')+toggle('showNames','舰名')+toggle('tips','战术提示')+toggle('slow','慢速开局')}</div>
- <p class="sub mt">精简模式按 Shift+O 展开舰令。手动与委任在港内的「旗舰与船长」另行切换。</p>
+
  </div>
  <div class="actions">${btn('defaultOptions','恢复默认','ghost')+btn('back','完成','primary')}</div>`;
 }
@@ -41,10 +41,10 @@ function pauseScreen(a){
  return `<div class="pauseMenu stack gap">
   ${emblem(68)}
   <h2>${battle?'指挥室':career?esc(a.c.company):'航海菜单'}</h2>
-  <p class="sub">${battle?esc(battle.w.name)+'　·　'+timer(battle.w.time):career?'第 '+a.c.day+' 天　·　'+(a.nav?'断瓷海':portName(a.c.at)):'BRASSWAKE'}</p>
+  ${battle||career?`<p class="sub">${battle?esc(battle.w.name)+'　·　'+timer(battle.w.time):'第 '+a.c.day+' 天　·　'+(a.nav?'断瓷海':portName(a.c.at))}</p>`:''}
   ${btn('back',bn('继续','play'),'wide primary')}
   ${career?btn('archive',bn('航海档案','book'),'wide'):''}
-  ${btn('guide',bn('船长手册','info'),'wide')+btn('options',bn('设置','gear'),'wide')}
+  ${btn('guide',bn('按键表','info'),'wide')+btn('options',bn('设置','gear'),'wide')}
   ${battle?.w?.bell?btn('restart',bn('重来一遍','restart'),'wide')+btn('bellSkip',bn('跳过序章','left'),'wide'):battle&&!sortie?btn('practiceReport',bn('查看当前战报','chart'),'wide')+btn('restart',bn('重新演练','restart'),'wide')+btn('leavePractice',bn('退出试航','left'),'wide'):''}
   ${sortie?btn('retreat',bn(battle?.w.rules>=6?battle.w.withdrawal?'取消撤离':'下令撤离':'撤出战斗','flag'),'wide danger'):''}
   ${!battle||sortie?btn('mainMenu',bn('返回标题','home'),'wide ghost'):''}
@@ -54,7 +54,7 @@ function pauseScreen(a){
 function archives(a){
  const c=a.c;
  return `<h2>航海档案</h2>
- <p class="sub mb">自动存档会在操作后更新。手动存档可长期保留，导出的文件可在另一台电脑上读取。</p>
+
  <div class="scroll" data-scroll="archive">
  ${slots.map(i=>{
   const info=summary(i),valid=info&&!info.corrupt;
@@ -68,8 +68,8 @@ function archives(a){
    <div class="slotActions">
    ${i&&c?btn('save:'+i,'存入','sml'):''}
    ${btn('load:'+i,'读档','sml '+(valid?'aqua':''),'',!valid)}
-   ${btn('export:'+i,ico('download',18),'sml iconOnly','导出此档',!valid)}
-   ${i?btn('delete:'+i,ico('trash',17),'sml ghost iconOnly','删除此档',!info):''}
+   ${btn('export:'+i,ico('download',18),'sml iconOnly','导出',!valid,'aria-label="导出'+slotName(i)+'"')}
+   ${i?btn('delete:'+i,ico('trash',17),'sml ghost iconOnly','删除',!info,'aria-label="删除'+slotName(i)+'"'):''}
    </div>
    </div>`
  }).join('')}
@@ -97,25 +97,25 @@ function report(a,q,old=false){
   return Array.isArray(v?.fit)?likeness(v):'';
  };
  return `<div class="reportHead hflex gapLg">${emblem(66)}
-  <div><div class="eyebrow">${q.preview?'DRILL':old?'AFTER ACTION REPORT':isCareer?'CAMPAIGN':'DRILL'}　/　${timer(q.time)}</div>
+  <div><div class="eyebrow">${timer(q.time)}</div>
    <h2>${esc(q.name)}　<span class="${q.preview||q.won?'gold':'bad'}">${q.preview?'演练中':q.won?'胜利':'撤退'}</span></h2></div>
-  <div class="push"><h3>${esc(q.reason)}</h3></div>
+  ${!q.preview&&q.reason?`<div class="push"><h3>${esc(q.reason)}</h3></div>`:''}
  </div>
  <div class="hflex between reportStrip">
   ${stat('造成伤害',comma(sum(total,v=>v.damage)))+stat('承受伤害',comma(sum(total,v=>v.taken)))+stat('俘获',sum(total,v=>v.boarded)+' 艘')+stat('修复',comma(sum(total,v=>v.repairs)))}
   ${isCareer?stat('银铢',money(q.income))+stat('钢材','+'+q.steel)+stat('机芯','+'+q.cores):''}
  </div>
  <div class="scroll grow" data-scroll="result">
-  ${captainOf(q.meeting).key?`<div class="hflex gap tint good mb">${likenessOf(captainOf(q.meeting))}<p>相遇 · ${captainOf(q.meeting).name}　靠港后在船长名册听取「${captainOf(q.meeting).story?.title||'来信'}」。</p></div>`:''}
+  ${captainOf(q.meeting).key?`<div class="hflex gap tint good mb">${likenessOf(captainOf(q.meeting))}<p>相遇 · ${captainOf(q.meeting).name}　·　「${captainOf(q.meeting).story?.title||'来信'}」</p></div>`:''}
   ${Array.isArray(q.links)&&q.links.length?`<p class="tint mb">本战协作　${q.links.filter(l=>Object.hasOwn(BONDS,l?.key)).map(l=>BONDS[l.key].name+' × '+(Number(l.count)||0)).join('　')}</p>`:''}
   ${q.reinstate?.length?`<p class="tint good mb">${q.reinstate.map(esc).join('　')}</p>`:''}
   ${q.damages?.length?`<p class="tint mb">拖回修复　${q.damages.map(esc).join('、')}</p>`:''}
   <div class="resultGrid resultLabels">
    <div>舰名</div><div>舰况</div><div>剩余舰体</div><div>发射</div><div>命中</div><div>伤害</div>
-   <div ${hint('对敌目标造成多舱贯穿的次数')}>贯穿</div><div>装置</div><div>修复</div><div>击败 / 俘获</div>
+   <div>贯穿</div><div>装置</div><div>修复</div><div>击败 / 俘获</div>
   </div>
   ${ribbon('我方舰队','fleet')+dataRows(total,portrait)}
-  ${q.preview?'<p class="tint">演练中只列我方记录。交战结束后可对照敌舰。</p>':ribbon('敌舰','battle')+dataRows(q.log.filter(l=>l.team))}
+  ${q.preview?'':ribbon('敌舰','battle')+dataRows(q.log.filter(l=>l.team))}
  </div>
  <div class="actions">
   ${q.debrief?.version===1?btn('debrief',bn('战术复盘','chart')):''}
@@ -139,8 +139,8 @@ export function modalBody(a){
   case 'confirm':return `<h2>${esc(arg.title)}</h2><div class="scroll">${arg.body}</div><div class="actions">${btn('back','返回')+btn('confirm',esc(arg.label||'确定'),arg.danger?'danger':'primary','',!!arg.off)}</div>`;
   case 'materials':return materialsCard(a);
   case 'welcome':return welcomeCard(a,arg);
-  case 'rename':return `<h2>更改舰名</h2><p class="sub mb">舰名会记入舰历，舷号保持不变。</p><input type="text" data-input="rename" maxlength="14" value="${esc(a.rename)}" autofocus><div class="actions">${btn('back','取消')+btn('named','登记舰名','primary')}</div>`;
-  case 'fund':return `<h2>预留周转金</h2><p class="dialogText">商队和驻港工头不会主动动用预留的钱款。仍可亲自购买材料或出航。</p><div class="hflex gap mt"><input type="number" data-input="fund" min="0" max="9999999" value="${a.fund}"> 银铢</div><div class="actions">${btn('back','取消')+btn('funded','应用','primary')}</div>`;
+  case 'rename':return `<h2>更改舰名</h2><input aria-label="舰名" type="text" data-input="rename" maxlength="14" value="${esc(a.rename)}" autofocus><div class="actions">${btn('back','取消')+btn('named','登记舰名','primary')}</div>`;
+  case 'fund':return `<h2>预留周转金</h2><div class="hflex gap mt"><input aria-label="预留银铢" type="number" data-input="fund" min="0" max="9999999" value="${a.fund}"> 银铢</div><div class="actions">${btn('back','取消')+btn('funded','应用','primary')}</div>`;
   case 'wait':return waitCard(a);
   case 'portInfo':return portInfo(a);
   case 'portServices':return services(a);

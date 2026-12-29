@@ -16,7 +16,7 @@ export function lowerGuns(v){
 }
 export function chooseGuns(v,side=0){
  if(v.gunAim&&(!side||v.gunAim.side===side)){lowerGuns(v);return}
- if(!mayAim(v))return v.a.say('先回到舵位，等甲板腾出来。');
+ if(!mayAim(v))return v.a.say('暂不可瞄准');
  v.releaseMark();v.drag=null;v.pendingPoint=null;v.rate=1;v.openDeck=false;v.refresh=0;
  v.gunAim={side};
  if(v.view.canvas)v.view.canvas.style.cursor='crosshair';
@@ -38,7 +38,7 @@ export function gunRelease(v,e,commit){
  if(!d||!e||d.id!=null&&e.pointerId!=null&&d.id!==e.pointerId)return true;
  orbit(v,e);v.drag=null;
  if(!d.salvo||d.moved||d.button!==0||e.button!==0||!bare(e)||!mayAim(v)||v.view.cameraMoving)return true;
- if(!d.salvo.ready||d.salvo.error)v.a.say(d.salvo.error||'请瞄准海面',true);
+ if(!d.salvo.ready||d.salvo.error)v.a.say(d.salvo.error||'超出射界',true);
  else commit(v,d.salvo);
  return true;
 }

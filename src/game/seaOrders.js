@@ -93,7 +93,7 @@ export function stationAt(n,i,front=n.fleet[0]){
 export function hoist(c,form,fog=false){
  const n=c.cruise;
  if(!n?.underway||!Object.hasOwn(formations,form)||n.fleet.length<2||c.battle)return '现在不能挂旗';
- if(n.detail)return '先收回正在用的信号旗。';
+ if(n.detail)return '已有旗令';
  if(n.form===form)return '已在执行这套阵位';
  const lead=c.ships.find(s=>s.id===c.fleet[0]);
  const replies=n.fleet.slice(1).map(p=>{
@@ -113,7 +113,7 @@ export function flagState(n){
 export function lowerFlag(n){
  const state=flagState(n);
  if(!state)return '尚未挂旗';
- if(!state.execute)return '等各舰回旗后再落旗';
+ if(!state.execute)return '回旗未齐';
  n.form=state.form;n.signal=null;return '';
 }
 export const cancelFlag=n=>{n.signal=null};

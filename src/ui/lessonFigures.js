@@ -12,7 +12,7 @@ const sun=(x,y,r=7)=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill=
 
 export function mirrorDiagram(q){
  const error=q?sightError(q.line,q.index):2,flat=inTolerance(error),y=flat?78:78-clamp(error*8.8,-25,33);
- return ink('测量太阳离海平线的夹角。转动镜面，让镜里的太阳碰到海平线。',`
+ return ink('太阳高度角',`
  <path d="M0 78H312V100Q248 119 192 98T80 104T0 96Z" fill="#246168" opacity=".44"/>
  <path d="M0 78H312" stroke="#80ded3" stroke-width="1.8"/>
  <path d="M31 78L127 21 M81 78A50 50 0 0 0 74 53" stroke="#f2cb7b" fill="none" stroke-width="1.8"/>
@@ -26,7 +26,7 @@ export function mirrorDiagram(q){
 
 export function bearingDiagram(q){
  const theta=clamp(-offsetError(q)*2.6,-65,65);
- return ink('金线是木箱的大致方向，青针是拟定航向。',`
+ return ink('木箱方位与拟定航向',`
  <path d="M104 103V9" stroke="#ebc779" stroke-width="2" stroke-dasharray="4 4"/>
  <circle cx="104" cy="14" r="5" fill="#ebc779"/>
  <g transform="translate(104 103) rotate(${theta})"><path d="M0 0V-78l-4 8M0 -78l4 8" stroke="#74e5d5" stroke-width="2.5" fill="none"/>${hull}</g>
@@ -39,12 +39,12 @@ export function bearingDiagram(q){
 
 export function tackDiagram(t){
  const kick=t.first||Math.sign(t.degrees)||1,k=-kick*54;
- return ink('风从上方来。船头正对风时帆不受力。先斜着走，换舷，走一个之字。',`
+ return ink('迎风换舷',`
  <path fill="#a85044" opacity=".4" d="M83 92L23 0H143Z"/>
  <g stroke="#a7d3c2" fill="none" stroke-width="1.6">${[12,42,83,124,154].map(x=>`<path d="M${x} 4v20l-4 -6m4 6l4 -6"/>`).join('')}</g>
  <path d="M83 92L16 42M83 92L150 42" stroke="#c4d3b4" stroke-dasharray="3 5" fill="none"/>
  <g transform="translate(83 92) rotate(${t.degrees})">${hull}<path d="M0 -19V-50" stroke="#7de0cf" stroke-width="2.8" stroke-dasharray="${t.drive?50:3} 3"/></g>
- <text x="190" y="22">${t.drive>.56?'帆吃上风了':t.drive?'还差一点':'顶风，帆瘪了'}</text>
+ <text x="190" y="22">${t.drive>.56?'受风':t.drive?'弱风':'顶风'}</text>
  <g transform="translate(231 107)"> <path d="M0 0l${k*-1} -35l${k} -35" fill="none" stroke="#adcaba" opacity=".63" stroke-width="2.2" stroke-dasharray="4 4"/>
  ${t.first?`<path d="M0 0l${-k} -35${t.done?'l'+k+' -35':''}" stroke="#ffd584" fill="none" stroke-width="3"/>`:''}
  <path d="M0 -65V-77H17L13 -73L17 -69H0" stroke="#f7d682" fill="#f8c375"/> </g>`);

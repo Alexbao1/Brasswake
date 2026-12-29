@@ -32,34 +32,33 @@ function dial(drive,turn){
 }
 export function helmHandles(drive,combat=false,layout=null,ember=false){
  const q=helmKeys(drive);
- const key=(nav,battle,k,label,tip,move)=>btn(combat?'b:'+battle:'nav:'+nav,keycap(k)+label,'handGrip '+move,tip);
- const turnTip=q.rudder+(!combat&&drive==='vector'?'按住 Shift 和 A 或 D 横移。':'');
+ const key=(nav,battle,k,label,move)=>btn(combat?'b:'+battle:'nav:'+nav,keycap(k)+label,'handGrip '+move);
  if(layout){
   const socket=(id,component)=>{
    const [x,y,r]=layout.stations[id];
    return `<div class="socket bay-${id}" style="--sx:${x}px;--sy:${y}px;--sr:${r}px">${component}</div>`;
   };
   const actions={A:'rudder:-1',D:'rudder:1',W:'gear:1',S:'gear:-1'};
-  const grip=(id,cmd,word,hint,css)=>socket(id,key(cmd,actions[id],id,word,hint,css));
+  const grip=(id,cmd,word,css)=>socket(id,key(cmd,actions[id],id,word,css));
   const split=!combat&&(drive==='paddle'||drive==='twin');
   const levers=[['port','左',1],['starboard','右',3]].map(([side,name,n])=>
    `<div class="shaftLever ${side}">${btn('nav:shaft:'+side+'-down',keycap(n)+' −','leverDown',name+'侧减一挡')}<span data-shaft="${side}">${name}停</span>${btn('nav:shaft:'+side+'-up',keycap(n+1)+' +','leverUp',name+'侧加一挡')}</div>`).join('');
   return socket('wheel',engineLog(combat))+
-   socket('rose',combat?windRose():`<button type="button" data-act="nav:sight" aria-label="取${ember?'烬镜':'六分仪'}" data-tip="R ${ember?'取烬镜 · 两个角合印一张，望灯不耗烬膜':'取六分仪 · 练熟后可用 Shift + R 请航海士代测'}">${windRose()}</button>`)+
+   socket('rose',combat?windRose():`<button type="button" data-act="nav:sight" aria-label="取${ember?'烬镜':'六分仪'}" data-tip="${ember?'烬镜':'六分仪'} · R">${windRose()}</button>`)+
    socket('helm',dial(drive,true))+socket('power',dial(drive,false))+
-   `<div class="gripArm steeringArm">${grip('A','port','左舵',turnTip,'pushLeft')}${grip('D','starboard','右舵',turnTip,'pushRight')}</div>`+
-   `<div class="gripArm driveArm">${grip('S','astern',q.less,q.down,'easeOff')}${grip('W','ahead',q.more,q.up,'giveWay')}</div>`+
+   `<div class="gripArm steeringArm">${grip('A','port','左舵','pushLeft')}${grip('D','starboard','右舵','pushRight')}</div>`+
+   `<div class="gripArm driveArm">${grip('S','astern',q.less,'easeOff')}${grip('W','ahead',q.more,'giveWay')}</div>`+
    (split?`<div class="splitLevers">${levers}</div>`:'');
  }
  return `<div class="gripArm steeringArm">
-  ${key('port','rudder:-1','A','左舵',turnTip,'pushLeft')}
+  ${key('port','rudder:-1','A','左舵','pushLeft')}
   ${dial(drive,true)}
-  ${key('starboard','rudder:1','D','右舵',turnTip,'pushRight')}
+  ${key('starboard','rudder:1','D','右舵','pushRight')}
  </div>${engineLog(combat)}
  <div class="gripArm driveArm">
-  ${key('astern','gear:-1','S',q.less,q.down,'easeOff')}
+  ${key('astern','gear:-1','S',q.less,'easeOff')}
   ${dial(drive,false)}
-  ${key('ahead','gear:1','W',q.more,q.up,'giveWay')}
+  ${key('ahead','gear:1','W',q.more,'giveWay')}
  </div>`;
 }
 const update=(el,text)=>{if(el&&el.textContent!==text)el.textContent=text};

@@ -147,7 +147,9 @@ test('六种动力 · 舵令、手动航行和悬停采用实舰叫法，松动�
  for(const [drive,type] of [['sail','swift'],['paddle','swift'],['twin','kite'],['screw','winch'],['living','dawn'],['vector','gyro']]){
   const v=vessel(type,1);if(drive==='sail')v.drivetrain='sail';
   const {w,u}=stage(300,{friends:[v,vessel('freight',4)],officers:null});
-  assert.equal(u.s.drive,drive);assert.deepEqual(helmLabels(w,u),helmKeys(drive));
+  assert.equal(u.s.drive,drive);
+  const {more,less,stop}=helmKeys(drive);
+  assert.deepEqual(helmLabels(w,u),{more,less,stop,up:more,down:less,neutral:stop,rudder:'转舵'});
   for(const gear of drive==='sail'?[0,1,2,3]:[-1,0,1,2,3]){
    assert.equal(order(w,[1],'gear',{value:gear}),'');
    assert.equal(handGoal(w,u).intent,commandName(drive,gear));

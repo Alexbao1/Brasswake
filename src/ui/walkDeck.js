@@ -63,7 +63,7 @@ export function walkAction(v,key){
  if(key==='walk'){
   if(v.foot)findWheel(v);
   else if(!beginWalk(v)&&helmOf(v)?.walk&&!v.panel&&!v.instrument&&!v.scope){
-   v.a.say(lessonLocksHelm(v)?'先把这步练完，再上甲板。':'现在走不开，先看着舵。');
+   v.a.say(lessonLocksHelm(v)?'练习中':'暂不可离舵');
   }
   return true;
  }

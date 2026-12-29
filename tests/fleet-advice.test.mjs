@@ -46,7 +46,7 @@ test('协作名册 · 选对人仍需改护卫，待命招募与实际任职分�
  ship(c,2).name='<a>换班</a>';
  const html=watchViews.bonds({c});
  assert.match(html,/米拉 · &lt;a&gt;换班&lt;\/a&gt;/);assert.doesNotMatch(html,/<a>换班/);
- assert.match(html,/拉锚 · 等待旗舰下令接舷/);
+ assert.match(html,/拉锚 · 接舷待命/);
 });
 
 function fight(){

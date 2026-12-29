@@ -1,10 +1,10 @@
 import {esc,comma,dist} from '../math.js';
 import {seaward,titles} from '../game/coastJournal.js';
 import {bargeSearch} from '../game/bargeRumour.js';
-import {driveOf,helmKeys} from '../game/propulsion.js';
+
 import {canName,unknownFurnace,lookingForCrates} from '../game/openingPassage.js';
 import {activeGuide,firstRoute,firstSteps,firstOffer,sellFirst,emptyArrival,bayRun,bayTask} from '../game/journey.js';
-import {bayBook,bayRecord,bayKeys,hasEmber} from './bayBook.js';
+import {bayBook,bayRecord,hasEmber} from './bayBook.js';
 import {captainOf,watchBook,nextCaptain} from '../game/captains.js';
 import {handleFreight} from './cargoHandling.js';
 import {currentScene} from '../game/campaign.js';
@@ -18,7 +18,7 @@ import {notebook,paperSpeech} from './companion.js';
 import {safeToTeach,suggestReentry,learnPhase} from '../game/sailLesson.js';
 
 export function taskPin(){
- return `<button class="journeyPin" data-act="journey:tasks" data-tip="任务与手记 · L" aria-keyshortcuts="L">${ico('quest',18)}任务<kbd>L</kbd></button>`;
+ return `<button class="journeyPin" data-act="journey:tasks" aria-keyshortcuts="L">${ico('quest',18)}任务<kbd>L</kbd></button>`;
 }
 
 function taskBoard(a){
@@ -49,17 +49,17 @@ export function harborCourse(c){
   return {key:'journey:tasks',mate:'warm',title,note};
  }
  const offer=firstOffer(c),p=portMeeting(c);
- if(c.contracts.some(o=>o.at===c.at))return {key:'go:market:requests',icon:'quest',title:'核对到港商约',note:'先留足交付数量，再处理余货。'};
+ if(c.contracts.some(o=>o.at===c.at))return {key:'go:market:requests',icon:'quest',title:'核对到港商约',note:'待交付'};
  if(activeGuide(c)){
-  if(offer)return {key:'journey:quote',mate:'happy',title:'问问麦粮的价钱',note:'还有 '+offer.n+' 箱能卖。先听听他们怎么说？'};
+  if(offer)return {key:'journey:quote',mate:'happy',title:'问问麦粮的价钱',note:'可售 '+offer.n+' 箱'};
   const empty=emptyArrival(c);
-  if(empty==='recover')return {key:'journey:open',mate:'warm',title:'回白鲸湾捞货',note:'船舱空着呢。港外那批箱子还在，回去看看？'};
-  if(empty)return {key:'loadCargo',mate:'warm',title:'装点货再走',note:'这趟没带货来。看看回程能捎些什么？'};
-  if(c.at===1)return {key:'go:market:spot',mate:'warm',title:'去市集',note:'我去码头那边问价。要一起去吗？'};
+  if(empty==='recover')return {key:'journey:open',mate:'warm',title:'回白鲸湾捞货',note:'港外有货箱'};
+  if(empty)return {key:'loadCargo',mate:'warm',title:'装点货再走',note:'空舱'};
+  if(c.at===1)return {key:'go:market:spot',mate:'warm',title:'去市集',note:'赤炉港'};
   const k=firstRoute(c);
-  if(k==='c0')return {key:'castOff',mate:'warm',title:'出海找货箱',note:'港外那几只箱子还在。咱们去看看？'};
-  if(k==='e0')return {key:'journey:open',mate:'calm',title:'商量怎么过盐滩',note:'有人说看见了黑旗。咱们先挑条路吧。'};
-  return {key:'journey:open',mate:'warm',title:'去赤炉港',note:unknownFurnace(c)?'去赤炉港的货单，我夹进航次日志了。':'我来找领航员，还是你自己开？'};
+  if(k==='c0')return {key:'castOff',mate:'warm',title:'出海找货箱',note:'白鲸湾外锚地'};
+  if(k==='e0')return {key:'journey:open',mate:'calm',title:'商量怎么过盐滩',note:'黑旗出没'};
+  return {key:'journey:open',mate:'warm',title:'去赤炉港',note:unknownFurnace(c)?'去赤炉港的货单，我夹进航次日志了。':'航线已知'};
  }
  if(p)return {key:'journey:meet:'+p.key,icon:'person',title:'见'+captainLabel(p),note:captainIntro(p)};
  return null;
@@ -89,7 +89,7 @@ function coastPages(a){
  ${pages.length?pages.map((p,i)=>`<article><b>${esc(titles[p.key]||'航海杂记')}</b><small>第 ${p.day} 天</small>
  ${i?`<p>${esc(p.text)}</p>`:paperSpeech({id:'shore-'+p.key,text:p.text,mood:'calm'})}
  ${p.key==='bargeTip'&&canSketch(a)?btn('journey:barge',`<svg width="32" height="24" viewBox="0 0 32 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2 5L11 2L21 5L30 2L29 19L21 22L11 19L2 22Z M11 2L10 19M21 5V22"/><path stroke-dasharray="3 2" d="M5 17Q17 18 16 11T26 8"/><circle cx="25" cy="8" r="3.5"/></svg>摊开草图`,'sml mt aqua'):''}</article>`).join(''):
- paperSpeech({id:'shore-blank',mood:'warm',text:'这几页先空着。要是在路上瞧见什么稀奇的，我就记在这儿。'})}
+ paperSpeech({id:'shore-blank',mood:'warm',text:'暂无见闻'})}
  </div><div class="actions">${btn('back',a.nav?'回到海面':'返回港湾','primary')}</div>`;
 }
 function practiceLink({nav:v,c}){
@@ -107,14 +107,14 @@ function bayCard(a){
  const intro=!t.paid&&!c.story.done&&c.story.at!=='t_bill';
  const atPort=!a.nav&&!n?.underway;
  const story=atPort&&!c.story.done&&(intro||t.paid&&c.at===0);
- const [title,note]=intro?['和小满见面','在港内继续剧情。']:bayTask(c);
+ const [title,note]=intro?['和小满见面','白鲸湾']:bayTask(c);
  const toggle=!t.paid&&n&&!intro&&(book||activeGuide(c))?btn('journey:toggle',activeGuide(c)?'关闭提示':'恢复提示','ghost'):'';
  const action=story?btn('story','继续剧情','primary'):atPort&&!t.paid?btn('castOff','掌舵出海','primary'):'';
  return `<header class="mateHeading"><h2>${book?'任务':'和小满聊聊'}</h2>
  <div class="hflex gap">${book?practiceLink(a):''}${btn('journey:coast','沿岸见闻','sml')}${btn('journey:book',book?'找小满':'任务','sml')}</div></header>
  <div class="scroll" data-scroll="${book?'bay-tasks':'mate-conversation'}">
  ${book?`<section class="bayTask"><h3>${esc(title)}</h3><p>${esc(note)}</p></section>
- ${intro?'':bayRecord(t)+bayBook(c)}${taskBoard(a)}${intro?'':bayKeys(a)}`:notebook(a,note)}
+ ${intro?'':bayRecord(t)+bayBook(c)}${taskBoard(a)}`:notebook(a)}
  </div><div class="actions">${toggle}${btn('back',a.nav?'回到海面':'返回港湾',action?'':'primary')}${action}</div>`;
 }
 export function journeyCard(a){
@@ -131,18 +131,9 @@ export function journeyCard(a){
  const labels={e0:'盐滩',c0:'漂流货箱',p1:'赤炉港'};
  const key=Object.hasOwn(labels,next)?next:firstRoute(c);
  const nearby=a.nav&&targetOf(c,key),ready=nearby&&dist(a.nav.lead,nearby)<=radius(nearby);
- const cue=a.nav?.lessonCue;
- const step=n?.report?'查看瞭望报告':n?.job?'等甲板上的活儿干完':n?.underway&&n.approach?'先把船靠稳':!guide?'':
-  empty==='recover'?'可以请人领航，回来后再卖货':empty?'下回带货到赤炉港，卖给市集或交订单':
-  atEnd?offer?'先看看麦粮的报价':'去市集卖货或交订单':!a.nav?'点「掌舵出海」，再起锚':cue?(cue.key?cue.key+'　':'')+cue.label:rows[index]?.[0];
  const hidden=!canName(c,key);
  const paper=!!a.nav&&(a.nav.review||learnPhase(c)==='wind');
- const hold=book&&n?.underway&&n.hold!=null&&!receipt&&!stuck&&hidden&&(lookingForCrates(c)||key==='p1'&&n.passage?.pin);
- const power=hold&&helmKeys(driveOf(c.ships.find(s=>s.id===c.fleet[0]))).more;
- const underwayTip=hold&&(n.anchor==='down'&&!n.gear?'Z 起锚，锚收好后按 W '+power+'。保向只管方向。':
-  n.anchor==='weigh'?'等锚收好。'+(!n.gear?'再按 W '+power+'。':''):
-  n.gear>0?'保向只管方向，海流会把船带偏。'+(key==='p1'?'按 M 打开海图，在航次日志里核对船位。':'留意海面上的货箱。'):'');
- const currentTip=stuck?step:paper?'先练纸船。A / D 转纸船，K 换舷。真船还在原处。':!n?'在港湾点「掌舵出海」。':underwayTip;
+ const currentTip=stuck?(n.report?'瞭望报告':n.job?.label||'靠泊中'):paper?'纸船':book&&n?.underway&&n.hold!=null&&!receipt&&hidden&&n.anchor==='down'?'保向 · 锚泊':'';
  const action=receipt||stuck||paper?'':!n?btn('castOff','掌舵出海','primary'):hidden?btn('journey:read',lookingForCrates(c)?(hasEmber(a)?'烬镜观测':'六分仪校位'):'航次日志',lookingForCrates(c)?'ghost':'primary'):empty==='recover'?btn('journey:plot:c0','领航至白鲸湾外的货箱','primary'):empty?btn('loadCargo','看看回程货','primary'):atEnd?offer?btn('journey:quote','查看麦粮报价','primary'):btn('go:market:spot','去市集','primary'):
   ready?'':btn('journey:plot:'+key,'领航至'+labels[key],'primary');
  return `<header class="mateHeading"><h2>${book?'任务':'和小满聊聊'}</h2>
@@ -151,8 +142,8 @@ export function journeyCard(a){
  ${book?`${taskBoard(a)}
  ${receipt?'<details class="firstHistory"><summary>首航手记　·　已成交</summary>':'<h3 class="taskHeading">首航手记</h3>'}
  <ol class="routeSteps">${rows.map(([title,tip,done],i)=>`<li class="${done?'complete':index===i?'here':''}">
- <b>${done?ico('check',19):i+1}</b>${done||index===i?`<div><strong>${title}</strong><small>${esc(index===i&&currentTip||tip)}</small></div>`:`<details><summary>${title}</summary><small>${esc(tip)}</small></details>`}</li>`).join('')}</ol>${receipt?'</details>':''}${bayKeys(a)}
- ${q&&!a.nav?btn('journey:meet:'+q.key,bn('靠港相见 · '+captainLabel(q),'person'),'wide aqua'):''}`:notebook(a,step)}
+ <b>${done?ico('check',19):i+1}</b>${done||index===i?`<div><strong>${title}</strong><small>${esc(index===i&&currentTip||tip)}</small></div>`:`<details><summary>${title}</summary><small>${esc(tip)}</small></details>`}</li>`).join('')}</ol>${receipt?'</details>':''}
+ ${q&&!a.nav?btn('journey:meet:'+q.key,bn('靠港相见 · '+captainLabel(q),'person'),'wide aqua'):''}`:notebook(a)}
  </div>
  <div class="actions">${!receipt&&n&&(book||guide)?btn('journey:toggle',guide?'关闭提示':'恢复提示','ghost'):''}
  ${btn('back',a.nav?'回到海面':'返回港湾',action&&!lookingForCrates(c)?'':'primary')}
@@ -165,7 +156,7 @@ export function saleCard(a,offer){
  ${paperSpeech({id:'quote',mood:'warm',text:'他们肯全收。船长，这价钱成吗？'+(offer.reserved?'订单那 '+offer.reserved+' 箱我另留了。':'')})}
  <div class="firstReceipt">${row('本次卖出','麦粮 × '+offer.n)}${row('货物账面成本',comma(offer.book)+' 银铢')}
  ${row('预计实收','+'+comma(offer.value)+' 银铢','good')}${row('成交后余额',comma(c.credits+offer.value)+' 银铢')}</div>
- <p class="sub">航费已另结</p>
+
  <div class="actions">${btn('back','暂不出售')+btn('go:market:spot','市集改量')+btn('journey:sell','确认卖出 '+offer.n+' 箱','primary')}</div>`;
 }
 export function receiptCard(a){
@@ -200,7 +191,7 @@ export function journeyAction(a,verb,key){
   // Only an explicit opt-in from the logbook may restore a dismissed guide.
   if(n.receipt||(!n.guide&&(a.modal?.kind!=='journey'||!a.modal.arg?.book)))return;
   n.guide=!n.guide;
-  a.persist();a.back();a.say(n.guide?'已恢复首航提示':'已收起提示 · 按 L 可恢复');return;
+  a.persist();a.back();a.say(n.guide?'已恢复首航提示':'已收起提示');return;
  }
  if(verb==='read'){
   if(n?.underway&&(n.job||n.report||n.approach))return;
@@ -214,14 +205,14 @@ export function journeyAction(a,verb,key){
   if(!a.nav)a.castOff();
   else a.back();
   const q=targetOf(c,key);
-  if(!q)return a.say('该目标已经离开，打开海图选择航向');
+  if(!q)return a.say('目标已离开');
   if(dist(a.nav.lead,q)>radius(q))a.nav.plot(q);
   else {a.nav.n.route=key;a.nav.refresh=0;a.persist()}
   return;
  }
  if(verb==='quote'){
   const offer=firstOffer(c);
-  if(!offer)return a.say('请查看当前货舱',true);
+  if(!offer)return a.say('暂无报价',true);
   a.show('firstSale',offer);return;
  }
  if(verb==='sell'&&a.modal?.kind==='firstSale'){

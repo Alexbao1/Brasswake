@@ -109,7 +109,7 @@ test('量灯 · 追踪保留边缘余量，目标丢失后拒绝校位并取消�
  const t=lights[0],v=offshore(t.where),{n,lead}=v,away=direction(t,t.where);
  v.weather='fog';lead.speed=0;
  assert.equal(sightLine(n,'fog',t.key),null);
- n.survey.lights={[t.number]:1};assert.match(beginSight(v),/亲手/);
+ n.survey.lights={[t.number]:1};assert.match(beginSight(v),/手测 0 \/ 3/);
  n.sights={count:3,at:n.time};assert.equal(beginSight(v),'');
  Object.assign(lead,xy(t,650,0,away));
  assert.equal(inSight(n,true),null);assert.equal(inSight(n,true,t.number),t);traverse(v,.2);

@@ -144,7 +144,7 @@ test('舰桥区分僚舰报告与本舰目视，冲刺中按实船舵机提示�
  w.reefs=[];w.zones=[{...mid,kind:'smoke',life:5}];
  assert.equal(intelLevel(w,t),'identified');
  assert.match(order(w,[f.id],'ram',{target:t.id}),/本舰看不清/);
- assert.match(bridgeSolution(w,f,t,t).advice.text,/本舰看不清/);
+ assert.match(bridgeSolution(w,f,t,t).advice.text,/本舰视线受阻/);
  w.zones=[];assert.equal(order(w,[1],'ram',{target:t.id}),'');
  assert.equal(order(w,[1],'skill'),'');
  step(w,26);
@@ -155,7 +155,7 @@ test('舰桥区分僚舰报告与本舰目视，冲刺中按实船舵机提示�
  const b=createBattle(drill('auger')),[a,,,q]=b.ships;
  assert.equal(order(b,[1],'ram',{target:q.id}),'');
  assert.equal(order(b,[1],'skill'),'');
- assert.match(bridgeSolution(b,a,q,q).advice.text,/接管/);
+ assert.match(bridgeSolution(b,a,q,q).advice.text,/拦撞中/);
  assert.equal(order(b,[1],'helm',{value:1}),'');step(b,3);
  assert.ok(!a.charge&&a.effect>0&&a.rudder>0);
 });
@@ -240,5 +240,5 @@ test('主动回旋接管冲撞，G 操作失败不取消原令，帆船的普通
  assert.equal(order(w,[1],'ram',{target:t.id}),'');
  assert.equal(order(w,[1],'skill'),'');
  assert.ok(u.charge&&u.effect>0);
- assert.match(bridgeSolution(w,u,t,t).advice.text,/收帆/);
+ assert.match(bridgeSolution(w,u,t,t).advice.text,/拦撞中/);
 });

@@ -1,5 +1,5 @@
 import {heading,clamp,esc,dist,percent,comma,cardinal,direction} from '../math.js';
-import {legInfo,SAIL_STYLE} from '../game/routes.js';
+import {legInfo} from '../game/routes.js';
 import {rivalAt,TACTICS,watchAt,watchBook,captainOf} from '../game/captains.js';
 import {likenessOf} from './marinerArt.js';
 import {HULLS} from '../game/hulls.js';
@@ -8,7 +8,7 @@ import {chartSightings,readContact} from '../game/sightings.js';
 import {coasts} from '../game/world/coasts.js';
 import {seaWash,printBank,printNames,watchFill} from './meridianMap.js';
 import {charted,percentMapped} from '../game/survey.js';
-import {lampPassage} from '../game/lampPassage.js';
+import {lampPassage,offing} from '../game/lampPassage.js';
 import {bargeSearch} from '../game/bargeRumour.js';
 import {handChart,sheetOrigin,markOrigin,sheetSource,paperLog,logRange,approximateRange,gridOffset,gridWords,gridCross,paperSession,departureBuoy} from '../game/paperLog.js';
 import {drawPaperMark,plotNote,rulerStart,receiptCard,handCaption} from './paperPosition.js';
@@ -22,10 +22,11 @@ import {typeName} from '../game/shipNames.js';
 import {shipSize} from '../game/shipSize.js';
 import {likeness} from './portraits.js';
 import {group,capacity,weight} from '../game/company.js';
-import {PORTS,nameOf,windAt} from '../game/atlas.js';
+import {nameOf,windAt} from '../game/atlas.js';
 import {berths,bounds,islands,formations} from '../game/voyage.js';
 import {stationAt,flagState} from '../game/seaOrders.js';
 import {canName,unknownFurnace,onPencil} from '../game/openingPassage.js';
+import {originButtons,originPen} from './plotLetter.js';
 import {passagePaper,mountRulers,logTools} from './routeLetter.js';
 import {localFrame} from './bowView.js';
 import {plotSpace,sheetGrid,zoomSheet,paperPixel,paperUnder,zoomCenter,panSheet} from './paperScale.js';
@@ -45,20 +46,27 @@ export function contactMotion(brief){
 }
 export function contactReading(p){
  if(p.kind==='trace'){
-  if(p.lastId==null)return p.note;
-  return (p.note||'上次目击')+' · 船可能已驶离';
+  if(p.beacon!=null)return p.note?.split('。')[0]||p.name;
+  if(p.key?.startsWith('tip'))return '巡航传闻';
+  if(p.key?.startsWith('shoal'))return '漂流物线索';
+  return p.lastId==null?p.note:(p.note||'上次目击')+' · 非实时';
  }
  const b=p.intel;
  if(!b?.tier)return '失去目视';
  const motion=contactMotion(b);
- return [b.title,motion,b.tier===3&&b.origin,b.detail].filter(Boolean).join(' · ');
+ return [b.title,motion,b.tier===3&&b.origin,b.tier===1?'数量不明':b.detail].filter(Boolean).join(' · ');
 }
 export function passageText(c,p){
  if(p.kind==='barge')return c.cruise?.mess?.packed?'已接过热饭':'缺口饭驳 · 热饭';
  if(p.kind==='trace')return contactReading(p);
  if(p.kind==='enemy'){
   const info=p.intel||readContact(c,p);
-  return info.tier?info.detail+' · '+info.signal:'已经看不见了';
+  if(!info.tier)return '失去目视';
+  if(info.tier===1)return '数量不明';
+  // Only a fully recognised patrol carries a risk rating. The trailing
+  // lookout's advice is not a chart reading.
+  const risk=info.tier===3?info.signal?.split(' · ',1)[0]:'';
+  return [info.detail,risk].filter(Boolean).join(' · ');
  }
  if(p.kind==='cache')return nameOf(p.k)+' × '+p.n;
  if(p.id===c.at)return '出发港 · 免费靠岸';
@@ -79,8 +87,8 @@ export function manifest(c){
  <div class="seaRoster scroll">${group(c).map((v,i)=>`<div>${likeness(v)}<div class="grow"><h3>${esc(v.name)}</h3>${shipSize(HULLS[v.type])} · ${typeName(v)} · ${driveNames[n.fleet[i].drive]}　${flag(!i?'旗舰':'距阵位 '+Math.round(dist(n.fleet[i],stationAt(n,i)))+' 米',!i?'gold':'')}</div>
  <div class="seaOfficer">${i?likenessOf(captainOf(watchAt(c,v.id).captain))+`<span>${captainOf(watchAt(c,v.id).captain).name}<small>${v.division} 队 · ${TACTICS[watchAt(c,v.id).tactic].short}</small></span>`:'你掌舵'}</div>
  <div class="seaCondition">船体　${percent(v.health)}${gauge(v.health)}</div></div>`).join('')}</div>
- <div class="cargoLine">${ico('cargo')}货舱　${weight(c.cargo)} / ${capacity(c)}　　${Object.entries(c.cargo).map(([k,v])=>nameOf(k)+' × '+v.q).join('　')||'暂无货物'}</div>
- <footer><span class="fleetPace" data-tip="靠港后可调整船长和配件">${ico('fleet')} ${n.fleet.length} 艘　·　${pace}</span>${btn('nav:close','继续掌舵','primary')}</footer>`,'logPanel');
+ <div class="cargoLine">${ico('cargo')}货舱　${weight(c.cargo)} / ${capacity(c)}　　${Object.entries(c.cargo).map(([k,v])=>nameOf(k)+' × '+v.q).join('　')}</div>
+ <footer><span class="fleetPace">${ico('fleet')} ${n.fleet.length} 艘　·　${pace}</span>${btn('nav:close','继续掌舵','primary')}</footer>`,'logPanel');
 }
 // Legacy campaigns already own a printed gazetteer. On a fresh voyage
 // only the home port, confirmed surveys and landfalls are actionable.
@@ -96,15 +104,17 @@ export function publicHint(c,i){
  return Number.isInteger(i)&&lights[i]&&printedPort(c,berths[lights[i].origin]);
 }
 function lightPages(c,from,manual,selected){
- const n=c.cruise;
- return lights.map((t,i)=>{
+ const n=c.cruise,unmapped=[];
+ const rows=lights.map((t,i)=>{
   const known=knownLight(n,t.key);
-  if(!known&&!publicHint(c,i))return `<div class="unseenLamp" style="padding:9px 12px;opacity:.67">${t.tale}<small style="display:block">起算的海岸尚未测绘</small></div>`;
-  if(!known)return `<button ${act('nav:lightHint:'+i)} aria-pressed="${selected===i}" class="unseenLamp ${selected===i?'station':''}" data-tip="在全图圈出大概位置">${ico('lighthouse')}<span>传闻 · ${t.tale}<small>${t.clue}</small></span></button>`;
+  if(!known&&!publicHint(c,i)){unmapped.push(t.tale);return ''}
+  if(!known)return `<button ${act('nav:lightHint:'+i)} aria-pressed="${selected===i}" class="unseenLamp ${selected===i?'station':''}">${ico('lighthouse')}<span>传闻 · ${t.tale}<small>${t.clue}</small></span></button>`;
   return `<button class="station filedLamp" ${act((manual?'nav:bearingTo:':'nav:plot:')+t.key)}>
    ${ico('lighthouse')}<span>${t.name}<small>第 ${n.survey.lights[i]} 天 · ${distance(from,known)}</small></span>
    <b>${heading(direction(from,known))}</b>${ico('next',18)}</button>`;
  }).join('');
+ return rows+(unmapped.length?`<aside class="unseenLamp"><small>海岸未测绘</small>
+  ${unmapped.map(tale=>'<div>'+esc(tale)+'</div>').join('')}</aside>`:'');
 }
 // A page kept by the crew. It carries no action, bearing, or map coordinate.
 export function fishersNote(c,count){
@@ -133,33 +143,40 @@ export function fishersNote(c,count){
  <div style="font-size:16px;letter-spacing:.14em;color:#c1ad82;margin:12px 0 7px">湾口旧画　·　小满</div>
  <p style="margin:0;color:#ede2c4;font-size:18px;line-height:1.6;text-align:left">“${caption}”</p></aside>`;
 }
-function mouseKey(right,label,tip){
- return `<span class="chartKey" data-tip="${tip}"><svg width="20" height="26" viewBox="0 0 20 26" fill="none" aria-hidden="true">
+function mouseKey(right,label){
+ return `<span class="chartKey" role="img" aria-label="${right?'右键':'左键'} ${label}"><svg width="20" height="26" viewBox="0 0 20 26" fill="none" aria-hidden="true">
  <rect x="1" y="1" width="18" height="24" rx="9" stroke="currentColor" stroke-width="1.6"/>
  <path d="M10 1V12H1V10Q1 1 10 1" fill="currentColor" transform="${right?'translate(20 0) scale(-1 1)':''}"/>
  <path d="M1 12H19" stroke="currentColor"/></svg>${label}</span>`;
 }
 function seaTools(sketch=false){
- return `${sketch?btn('nav:forgetBarge','青白棚　×','sml aqua','收起饭驳草图'):''}<output id="scaleReading" aria-live="off"></output><div class="paperTools">
-  ${btn('nav:zoom:out','−','sml','缩小 · 滚轮向下')+btn('nav:zoom:all','全图','sml','返回群岛全图')+btn('nav:zoom:region','海区','sml','查看图心附近的海区')+btn('nav:zoom:local','纸位','sml','回到纸面基准点')+btn('nav:zoom:in','＋','sml','放大一步 · 滚轮向上')}</div>`;
+ return `${sketch?btn('nav:forgetBarge','青白棚　×','sml aqua','',false,'aria-label="收起饭驳草图"'):''}<output id="scaleReading" aria-live="off"></output><div class="paperTools">
+  ${btn('nav:zoom:out','−','sml','缩小 · −')+btn('nav:zoom:all','全图','sml','0')+btn('nav:zoom:region','海区','sml')+btn('nav:zoom:local','纸位','sml')+btn('nav:zoom:in','＋','sml','放大 · ＋')}</div>`;
 }
-const logButton=n=>btn('nav:letter',ico('story',19)+'航次日志','aqua',n.ember?'翻阅观测，标纸位或量航向':handChart(n)?
- '看测位读数，对格手标和量航向':'从纸位量到任意目标或按旧货单取向');
+const logButton=()=>btn('nav:letter',ico('story',19)+'航次日志','aqua');
+function lampLeg(clue){
+ switch(clue.stage){
+  case 'out':return (clue.pinched?'拖带 · ':'')+'出港 '+offing/1000+' 千米';
+  case 'cape':return '绕岬　'+heading(clue.course);
+  case 'tack':return (clue.inside?'传闻海域':'逆风')+'　'+(clue.change?keycap('K')+'换舷 ':'')+heading(clue.course);
+  case 'search':return '传闻海域';
+  default:return keycap('B')+'保向';
+ }
+}
 function battleSheet(c,foot){
  const n=c.cruise,hand=handChart(n);
  const {source,radius,run}=hand?{}:paperLog(n);
  const measured=!!c.battle?.observation;
  return frame('断瓷海','chart',`<div class="seaMapGrid"><div>
-  <canvas width="1530" height="1200" id="navMap" class="interactive" data-method="measure" aria-label="只读海图，拖动移图，滚轮缩放，右键落尺"></canvas>
-  <div class="navLegend"><span>纸面基准</span><span>● 已识港</span><span>浅滩　✣ 暗礁</span><span>已绘 ${percentMapped(n.survey)}</span></div>
+  <canvas width="1530" height="1200" id="navMap" class="interactive" data-method="measure" aria-label="战时海图"></canvas>
+  <div class="navLegend"><span>● 已识港</span><span>浅滩　✣ 暗礁</span><span>已绘 ${percentMapped(n.survey)}</span></div>
  </div><aside class="paperSlip voyageLog">
-  ${hand?receiptCard(n,true)+'<p class="handOrigin">'+handCaption(n)+'</p><p class="runHint">战时只读。战后再落笔。</p>':`<section class="paperBearing"><b>${measured?'战时测位记录':'接战前的航行记录'}</b>
+  ${hand?receiptCard(n,true)+'<p class="handOrigin">'+handCaption(n)+'</p>':`<section class="paperBearing"><b>${measured?'战时测位记录':'接战前的航行记录'}</b>
    <p>${measured?'最近实测':source}　·　计程 ${run.toFixed(1)} 海里</p><p>推算误差约 ${logRange(radius)}</p>
-   <p class="runHint">可以量图。战斗结束后再下航令。</p>
   </section>`}${fishersNote(c,berths.filter(p=>printedPort(c,p)).length)}
  </aside></div>
- <footer><span class="chartKeys">${mouseKey(true,foot?'收尺':'落尺','右键选尺脚，再按一次收尺')} 移动鼠标量距</span>
- ${logButton(n)}${btn('nav:close','回到战斗')}</footer>`,'mapPanel',seaTools(),true);
+ <footer><span class="chartKeys">${mouseKey(true,foot?'收尺':'落尺')}</span>
+ ${logButton()}${btn('nav:close','回到战斗')}</footer>`,'mapPanel',seaTools(),true);
 }
 export function seaMap(c,method='course',estimated=false,book=false,selected=null,letter=false,foot=null,mealSketch=false,readOnly=false){
  readOnly=!!(readOnly||c.battle);
@@ -167,19 +184,19 @@ export function seaMap(c,method='course',estimated=false,book=false,selected=nul
  if(letter)return frame('航次日志','story',passagePaper(c.cruise,{readOnly,oldNote:!hand&&unknownFurnace(c)}),'mapPanel',logTools(),readOnly);
  if(readOnly)return battleSheet(c,foot);
  const p0=foot||sheetOrigin(c.cruise);
- const manual=method==='course',precise=method==='pilot',start=hand?'手标或出发锚地':'推算处';
+ const manual=method==='course',precise=method==='pilot';
  const sketch=mealSketch&&manual&&!book&&!letter&&bargeSearch(c);
  const publicPorts=berths.filter(p=>printedPort(c,p));
  const ports=publicPorts.map(p=>`<button ${act((manual?'nav:bearingTo:':precise?'nav:pilot:':'nav:plot:')+p.key)} class="${p.id===c.at?'station':''}">${ico('home',20)}<span>${p.name}<small>${passageText(c,p)}</small></span>
  <b>${manual?'定向':precise?'精靠':'领航'}</b>${ico('next',18)}</button>`).join('');
  const lamps=Object.keys(c.cruise.survey?.lights||{}).length;
  const clue=book&&publicHint(c,selected)&&lampPassage(c.cruise,selected,true,p0);
- return frame(book?'灯塔簿':'断瓷海',book?'lighthouse':'chart',`<div class="seaMapGrid"><div><canvas width="1530" height="1200" id="navMap" class="interactive" data-method="${manual?'course':precise?'pilot':'auto'}" aria-label="滚轮缩放，拖动移图，右键落尺，点选海面或港口设定航程"></canvas>
- <div class="navLegend"><span style="color:#ffda87">Shift＋左键 标纸位</span><button type="button" data-clear-origin>擦除</button><span>● 港口</span><span>■ 货箱</span><span>▲ 目视</span><span>◌ 线索</span><span data-tip="认港后才可叫领航员">○ 印刷港名</span><span data-tip="近岸浅色水带留意吃水，碎白浪下有礁">浅滩　✣ 暗礁</span><span>已绘 ${percentMapped(c.cruise.survey)}</span></div>
- </div><div class="navPorts"><div class="mapModes">${btn('nav:method:course','罗经定向',manual?'primary':'','从自选尺脚或'+start+'定向，船首朝向见船上罗盘')+btn('nav:method:auto',book?'领航至塔外':'外锚地',method==='auto'?'primary':'','沿已绘航道领航，A / D 接管。推算偏差过大时先测位')+(book?'':btn('nav:method:pilot','精靠',precise?'primary':'','引航至双灯标，最后 420 米手动靠泊。载货系缆最高减免 30% 航费'))}</div>${plotNote(c.cruise)}${book?lightPages(c,p0,manual,selected):ports+fishersNote(c,publicPorts.length)}</div></div>
+ return frame(book?'灯塔簿':'断瓷海',book?'lighthouse':'chart',`<div class="seaMapGrid"><div><canvas width="1530" height="1200" id="navMap" class="interactive" data-method="${manual?'course':precise?'pilot':'auto'}" aria-label="断瓷海海图"></canvas>
+ <div class="navLegend">${originButtons}<span>● 已识港</span><span>■ 货箱</span><span>▲ 目视</span><span>◌ 线索</span><span>○ 印刷港名</span><span>浅滩　✣ 暗礁</span><span>已绘 ${percentMapped(c.cruise.survey)}</span></div>
+ </div><div class="navPorts"><div class="mapModes">${btn('nav:method:course','罗经定向',manual?'primary':'')+btn('nav:method:auto',book?'领航至塔外':'外锚地',method==='auto'?'primary':'')+(book?'':btn('nav:method:pilot','精靠',precise?'primary':'','手动靠泊 420 米 · 载货系缆最高减免 30% 航费'))}</div>${plotNote(c.cruise)}${book?lightPages(c,p0,manual,selected):ports+fishersNote(c,publicPorts.length)}</div></div>
  <footer><span class="chartKeys">
- ${book&&clue?clue.note:mouseKey(true,foot?'收尺':'落尺','右键选尺脚，再按一次收尺')+mouseKey(false,manual?'定向':precise?'精靠':'领航',manual?'左键从尺脚或'+start+'定向':'点选目的地')+
- (book?keycap('B')+'保向':precise?'双灯标　420 米':manual?'':keycap('A / D')+'接管')}</span>${logButton(c.cruise)}${btn('nav:lights',ico(book?'home':'lighthouse',18)+(book?'港口':'灯塔簿　'+lamps+' / '+lights.length),'ghost')}${btn('nav:close','回到海面')}</footer>`,'mapPanel',seaTools(sketch));
+ ${book&&clue?lampLeg(clue):mouseKey(true,foot?'收尺':'落尺')+mouseKey(false,manual?'定向':precise?'精靠':'领航')+
+ (book?keycap('B')+'保向':precise?'双灯标　420 米':manual?'':keycap('A / D')+'接管')}</span>${logButton()}${btn('nav:lights',ico(book?'home':'lighthouse',18)+(book?'港口':'灯塔簿　'+lamps+' / '+lights.length),'ghost')}${btn('nav:close','回到海面')}</footer>`,'mapPanel',seaTools(sketch));
 }
 // A chart symbol uses the chosen origin at every magnification.
 // Cache only the symbol and its public description. Echoes are already
@@ -648,7 +665,7 @@ export function mountPlotter(canvas,c,dest,estimated,level,select,resize,search,
  const display=document.getElementById('scaleReading');
  const sail=!readOnly&&c.cruise.fleet.some(p=>p.drive==='sail');
  const note=publicHint(c,search)&&lampPassage(c.cruise,search,true,origin);
- const normal=()=>note?note.meter:foot?'尺脚已定':'滚轮缩放　拖动移图';
+ const normal=()=>note?note.meter.replace(/^先出港/,'出港'):foot?'尺脚已定':'';
  const view=readerView(canvas,c.cruise,level,center);
  const ctx=canvas.getContext('2d');
  const paper=document.createElement('canvas');
@@ -672,8 +689,10 @@ export function mountPlotter(canvas,c,dest,estimated,level,select,resize,search,
  // A nearby shortcut must also work when already at that scale and
  // scrolled away. Ordinary zoom buttons retain the centre of the sheet.
  const tools=canvas.closest?.('.mapPanel');
+ const pen=originPen(canvas,readOnly,current,reset);
  const setOrigin=p=>{
   if(readOnly||!current())return;
+  pen.reset();
   center=markOrigin(c.cruise,p);origin=foot||center;
   const caption=tools?.querySelector?.('[data-paper-source]');
   if(caption)caption.textContent=handChart(c.cruise)?handCaption(c.cruise):sheetSource(c.cruise);
@@ -718,7 +737,7 @@ export function mountPlotter(canvas,c,dest,estimated,level,select,resize,search,
  canvas.onmousemove=e=>{
   if(drag||!current())return;
   reset();
-  if(handChart(c.cruise)&&!readOnly&&e.shiftKey){
+  if(handChart(c.cruise)&&!readOnly&&(e.shiftKey||pen.active)){
    const raw=paperUnder(canvas,paperPixel(canvas,e)),p=c.cruise.ember?raw:gridCross(c.cruise,raw);
    countGrid(ctx,canvas,plotSpace(canvas),departureBuoy(c.cruise),true);
    guideCross(ctx,canvas,at,p,true);
@@ -745,7 +764,7 @@ export function mountPlotter(canvas,c,dest,estimated,level,select,resize,search,
   const scout=point.intel;
   display.textContent=scout||point.kind==='trace'?contactReading(point):
    point.kind==='cache'?point.name+' · '+approximateRange(origin,point):
-   (foot?'从尺脚　':'约　')+heading(h)+'　'+ (foot?distance(origin,point):approximateRange(origin,point))+(pinched?'　逆风 · 需换舷':'');
+   (foot?'从尺脚　':'约　')+heading(h)+'　'+ (foot?distance(origin,point):approximateRange(origin,point))+(pinched?'　逆风':'');
  };
  canvas.onwheel=e=>{
   e.preventDefault();e.stopPropagation();
@@ -764,7 +783,7 @@ export function mountPlotter(canvas,c,dest,estimated,level,select,resize,search,
  };
  canvas.onclick=e=>{
   if(readOnly||discard||drag||e.button!=null&&e.button!==0||!current()){discard=false;return}
-  if(e.shiftKey){setOrigin(paperUnder(canvas,paperPixel(canvas,e)));return}
+  if(e.shiftKey||pen.active){setOrigin(paperUnder(canvas,paperPixel(canvas,e)));return}
   const point=mapHit(canvas,e,c);
   if(point.kind!=='enemy')return select(point);
   // A symbol is not a pilot destination. Resolve its key only against the

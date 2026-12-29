@@ -114,7 +114,7 @@ test('海图 · 旧帆影固定在最后的纸面点，后续推算误差不重�
  const hit=mapHit(canvas,mouse(saved),c);
  assert.equal(hit.kind,'trace');assert.equal(hit.lastId,p.id);assert.ok(dist(saved,hit)<.001);
  canvas.onmousemove(mouse(saved));canvas.onclick(mouse(saved));
- assert.match(display.textContent,/10 秒前.*可能已驶离/);
+ assert.match(display.textContent,/10 秒前.*非实时/);
  assert.doesNotMatch(display.textContent,/横过|朝这边|正在驶离/);
  assert.ok(!pick.key&&!pick.intel&&pick.kind==='trace');
  assert.equal(contactReading({kind:'trace',note:'盐滩的传闻'}),'盐滩的传闻');

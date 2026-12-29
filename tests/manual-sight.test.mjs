@@ -88,7 +88,7 @@ test('绘图 · 校正基准是推算处，画反、未落笔和过期读数不�
 });
 test('代测要亲手记录三次 · 同一刻反复举镜无效，间隔、存档、天气和失去视野仍有效',t=>{
  const {c,n,v,convoy,key}=station(t);
- assert.match(beginSight(convoy),/亲手/);assert.equal(n.sight,0);
+ assert.match(beginSight(convoy),/手测 0 \/ 3/);assert.equal(n.sight,0);
  for(const [time,count] of [[500,1],[500,1],[529.999,1],[530,2],[560,3]]){
   n.time=time;key('KeyR');
   exerciseSight(v);key('KeyR');

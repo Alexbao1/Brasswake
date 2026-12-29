@@ -59,11 +59,11 @@ export function novelStage(a,x){
   </section>`;
  }else if(hidden)overlay='<button class="vnRestore" data-act="vn:return" aria-label="恢复对话"></button>';
  const previous=a.c.story.index>0||a.c.story.history.length>0;
- const controls=btn('vn:prev','上句','ghost','← 或滚轮向上',!previous)+btn('vn:review','回顾','ghost','逐句回顾 · L')+
-  btn('vn:auto',s.auto?'自动中':'自动',s.auto?'active':'ghost','自动读到选项 · A',x.finalLine,'aria-pressed="'+s.auto+'"')+
-  btn('read:999','跳至选择','ghost','直接读到本幕末尾 · End',x.finalLine)+btn('vn:hide','隐藏','ghost','隐藏对话 · H')+
-  btn('vn:qsave','快存','ghost','专用快速存档 · F5')+btn('vn:qload','快读','ghost','读取快速存档 · F9')+
-  btn('archive','存取','ghost','航海档案 · S')+btn('options','设置','ghost','设置 · O');
+ const controls=btn('vn:prev','上句','ghost','← / 滚轮↑',!previous)+btn('vn:review','回顾','ghost','L')+
+  btn('vn:auto',s.auto?'自动中':'自动',s.auto?'active':'ghost','A',x.finalLine,'aria-pressed="'+s.auto+'"')+
+  btn('read:999','跳至选择','ghost','End',x.finalLine)+btn('vn:hide','隐藏','ghost','H')+
+  btn('vn:qsave','快存','ghost','F5')+btn('vn:qload','快读','ghost','F9')+
+  btn('archive','存取','ghost','S')+btn('options','设置','ghost','O');
  const advance=x.finalLine?'':btn('read:1','继续 '+keycap('空格')+ico('next',16),'advanceLine');
  return {overlay,controls:controls+advance,mode:s.mode};
 }

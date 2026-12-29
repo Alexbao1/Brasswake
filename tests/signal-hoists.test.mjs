@@ -127,7 +127,7 @@ test('升旗、等待各舰回旗、C 落旗及中途存读档只看实际旗令
  assert.deepEqual(copy.ships.get(flag.v.id).hoist.mesh.geometry.attributes.position.array,
   flag.hoist.mesh.geometry.attributes.position.array);
  assert.deepEqual(saved.cruise.signal,n.signal);
- assert.match(lowerFlag(n),/等/);
+ assert.match(lowerFlag(n),/回旗未齐/);
  tick(1);assert.equal(flag.hoist.lift,1);
  const [a,b]=n.signal.replies;
  tick(Math.min(a,b)-.31);

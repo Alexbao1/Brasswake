@@ -97,6 +97,11 @@ namespace Brasswake {
                 "(()=>{const b=document.querySelector('"+css+"');if(!b)return false;b.dispatchEvent(new PointerEvent('pointerover',{bubbles:true}));"+
                 "const a=document.querySelector('.shipCompare'),r=a?.getBoundingClientRect();return a&&r.top>=-1&&r.left>=-1&&r.bottom<=innerHeight+1&&r.right<=innerWidth+1&&a.innerText.includes('对照')})()");
             await Snapshot(web,label);
+            const string outsideNav="(()=>{const r=document.querySelector('.shipCompare').getBoundingClientRect(),"+
+                "m=document.querySelector('[data-starter-view]').getBoundingClientRect(),nav=document.querySelector('.barLower').getBoundingClientRect();"+
+                "return r.bottom<=nav.top+1&&(r.right<=m.left+.43*m.width||r.left>=m.left+.57*m.width||r.bottom<=m.top||r.top>=m.bottom)})()";
+            if(label=="gallery-yard-compare"||label=="gallery-lot-compare")
+                await Check(web,"clear hull and port controls "+label,outsideNav);
             if(label=="starter-compare"||label=="gallery-lot-compare"){
                 // Check usable space rather than prescribing a side of the stage.
                 string space="(()=>{const t=document.querySelector('"+css+"').getBoundingClientRect(),b=document.querySelector('.creation [data-act=start]')?.getBoundingClientRect();"+
@@ -105,6 +110,7 @@ namespace Brasswake {
                 await Check(web,"compact hull comparison "+label,"(()=>{const e=document.querySelector('.shipCompare'),r=e.getBoundingClientRect(),m=document.querySelector('[data-starter-view]').getBoundingClientRect();return e.dataset.mode==='summary'&&e.querySelectorAll('.diffRow').length<=8&&e.innerText.includes('Shift')&&"+space+"})()");
                 await Check(web,"hold Shift for all changes "+label,"(window.dispatchEvent(new KeyboardEvent('keydown',{key:'Shift',code:'ShiftLeft',shiftKey:true,bubbles:true})),document.querySelectorAll('.shipCompare[data-mode=full] .diffRow').length>8)");
                 await Snapshot(web,label+"-details");
+                if(label=="gallery-lot-compare")await Check(web,"expanded comparison clears hull and port controls",outsideNav);
                 await Check(web,"shorten comparison "+label,"(window.dispatchEvent(new KeyboardEvent('keyup',{key:'Shift',code:'ShiftLeft',bubbles:true})),!!document.querySelector('.shipCompare[data-mode=summary]'))");
             }
             if(label=="starter-parts-compare")await Check(web,"one part fits in the card","!!document.querySelector('.shipCompare[data-mode=all] .diffRow')&&!document.querySelector('.shipCompare').innerText.includes('Shift')");
@@ -232,7 +238,7 @@ namespace Brasswake {
             await Key(web,"KeyC");
             await WaitForCondition(web,"lower after reply","document.getElementById('stationNote')?.textContent.includes('自定')&&!document.querySelector('#seaSignal [data-act=\"nav:lower\"]')",true);
             await WaitForCondition(web,"pennant cleared","!document.querySelector('.allyIntro')");
-            await Check(web,"station deferred until anchor up","document.getElementById('notices').innerText.includes('开船后')&&document.getElementById('driveMode').innerText==='锚泊'");
+            await Check(web,"station deferred until anchor up","document.getElementById('notices').innerText.includes('已落旗 · 锚泊')&&document.getElementById('driveMode').innerText==='锚泊'");
             await Check(web,"received order saved","window.brasswakeClosing()");
         }
         private static Task AutoDial(CoreWebView2 web) {
@@ -251,10 +257,10 @@ namespace Brasswake {
             await Check(web,"lookout sighted cargo", "document.querySelector('#firstSail').innerText.includes('木箱')");
             await Snapshot(web,"reef-at-crates");
             await Key(web,"KeyS");
-            await WaitForCondition(web,"approaching on the existing heading","document.getElementById('driveMode').textContent==='一档帆'&&document.querySelector('#firstSail[data-step=lift]:not([hidden]) header')?.innerText.includes('慢慢靠近')",true);
+            await WaitForCondition(web,"approaching on the existing heading","document.getElementById('driveMode').textContent==='一档帆'&&document.querySelector('#firstSail[data-step=lift]:not([hidden]) header')?.innerText.includes('接近木箱')",true);
             await Check(web,"no extra input to sail past the crates","!document.querySelector('#firstSail [data-act^=\"nav:mentor:do-\"]')");
             await Check(web,"one reef on the dial","document.getElementById('driveMode').textContent==='一档帆'");
-            await Check(web,"pass beside the cargo","document.getElementById('firstSail').innerText.includes('方向走')");
+            await Check(web,"pass beside the cargo","document.querySelector('#firstSail[data-step=lift] header b')?.textContent==='接近木箱'");
             await Check(web,"sail order accepted once","document.querySelector('#firstSail .reefCheck')?.innerText.includes('一档帆')&&!document.querySelector('#firstSail .reefCheck button')");
             await WaitForCondition(web,"canvas gathering","document.querySelector('#voyage [data-cloth=down] .clothTravel')?.getBoundingClientRect().height>0");
             await Snapshot(web,"alongside-crates",95);
@@ -412,7 +418,7 @@ namespace Brasswake {
             await Task.Delay(650);
             await Snapshot(web,"disoriented");
             await Check(web,"request help before training","(window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyR',shiftKey:true})),true)");
-            await WaitForCondition(web,"navigation officer waits for practice","document.getElementById('notices')?.innerText.includes('亲手量完三次')");
+            await WaitForCondition(web,"navigation officer waits for practice","document.getElementById('notices')?.innerText.includes('手测')");
             await Key(web,"KeyR");
             await TakeReading(web,false,"aftermath-");
             await DrawFix(web);
@@ -742,7 +748,8 @@ namespace Brasswake {
             await MaskReady(web,"#modal .shipLead .shipSilhouette");
             await Snapshot(web,"gallery-clue");
             await Click(web,"back");
-            await Click(web,"go:album:auction");
+            await Click(web,"go:market");
+            await Click(web,"go:market:auction");
             await WaitFor(web,".auctionFeature [data-starter-view] #water");
             await Task.Delay(640);
             await CompareHover(web,".lotCard:not(.on)","gallery-lot-compare");
@@ -750,6 +757,7 @@ namespace Brasswake {
             await WaitFor(web,".auctionFeature [data-starter-view] #water");
             await TurnModel(web,"turn the auction model");
             await Snapshot(web,"gallery-auction",550);
+            await Click(web,"go:album");
             await Click(web,"go:album:yard");
             await WaitFor(web,".yardFeatured [data-starter-view] #water");
             await CompareHover(web,".yardOffer:not(.on) button","gallery-yard-compare");
@@ -763,7 +771,7 @@ namespace Brasswake {
             await Check(web,"one canvas back from the shipyard","!document.querySelector('[data-starter-view]')&&document.querySelectorAll('#water').length===1&&document.querySelectorAll('.unknownHull').length>30");
             await Click(web, "viewType:swift");
             await WaitFor(web, ".gallery .yardStory");
-            await Check(web,"first page is story","!document.querySelector('.yardCompare,.shipSpec')&&document.querySelector('.yardMark h3').textContent==='通用船型'");
+            await Check(web,"first page is overview","!document.querySelector('.yardCompare,.shipSpec')&&document.querySelector('.yardMark h3').textContent==='通用船型'");
             await Check(web,"catalogue hull size instead of individual name","document.querySelector('.gallery .showroomHead .eyebrow').textContent.includes('小型')&&!document.querySelector('.gallery .showroomHead').textContent.includes('追风')");
             await GalleryFrame(web, "gallery-common");
             foreach (string id in new [] {"court","league","forge","blackflag","survey","harbor"}) {
@@ -906,20 +914,20 @@ namespace Brasswake {
             await Check(web,"cannot take a blind sight","document.getElementById('glassDesk').dataset.stage==='search'");
             // Operate the visible finder and its live index.
             for(int i=0;i<(prefix.Length>0?98:38);i++){
-                var turn=await web.ExecuteScriptAsync("document.getElementById('glassAdvice').innerText");
-                if(turn.Contains("入环"))break;
-                if(!turn.Contains("稳"))await Key(web,turn.Contains("左")?"ArrowLeft":turn.Contains("右")?"ArrowRight":turn.Contains("抬")?"ArrowUp":"ArrowDown");
+                var turn=await web.ExecuteScriptAsync("(()=>{const t=document.getElementById('glassAdvice').textContent.trim();return t==='✓ 入环'?'ready':({'←':'ArrowLeft','→':'ArrowRight','↑':'ArrowUp','↓':'ArrowDown'})[t]||'hold'})()");
+                if(turn.Contains("ready"))break;
+                if(turn.Contains("Arrow"))await Key(web,turn.Trim('"'));
                 await Task.Delay(305);
             }
             await WaitFor(web,"#glassDesk[data-stage=search].onLine");
             await Snapshot(web,prefix+"on-sun");
             await Click(web,"nav:sight");
-            await WaitForCondition(web, "mirror steadied", "/往上调|往下调|对齐/.test(document.getElementById('glassAdvice')?.innerText)");
+            await WaitForCondition(web, "mirror steadied", "/偏低|偏高|对齐/.test(document.getElementById('glassAdvice')?.innerText)");
             await Snapshot(web,prefix+"sextant");
             for(int i=0;i<16;i++){
                 var line = await web.ExecuteScriptAsync("document.getElementById('glassAdvice').innerText");
                 if(line.Contains("对齐")) break;
-                await Click(web, line.Contains("往上调")?"nav:trimGlass:up":"nav:trimGlass:down");
+                await Click(web, line.Contains("偏低")?"nav:trimGlass:up":"nav:trimGlass:down");
                 await Task.Delay(120);
             }
             await WaitFor(web, "#glassDesk[data-stage=index].onLine");
@@ -1021,7 +1029,7 @@ namespace Brasswake {
             await TakeReading(web,true);
             await DrawFix(web);
             await Snapshot(web,"bridge-fix");
-            await Check(web,"entry in log","document.querySelector('.glassPractice').innerText.includes('已记入航次日志')");
+            await Check(web,"entry in log","document.querySelector('.glassPractice').innerText.includes('已记入日志')");
             await Key(web,"Escape");
             await WaitFor(web,".bridgeView:not(.usingTools)");
             await Key(web,"KeyM");await WaitFor(web,"#navMap");
@@ -1499,7 +1507,7 @@ namespace Brasswake {
                 await Key(web,"KeyR");
                 await TakeReading(web,false,"officer-");
                 await DrawFix(web);
-                await Check(web,"crew can take the next reading","document.querySelector('.glassPractice').textContent.includes('可交给航海士')");
+                await Check(web,"crew can take the next reading","document.querySelector('.glassPractice').textContent.includes('航海士')");
                 await Snapshot(web,key);
                 await Click(web,"nav:foldGlass");
                 await Key(web,"KeyR");
@@ -2193,7 +2201,12 @@ namespace Brasswake {
                 await Check(web, "reopened map", "document.querySelectorAll('.navPorts>button').length===1 && document.querySelector('.mapPanel [data-act=\"nav:letter\"]')?.textContent.includes('航次日志') && !document.querySelector('.navPorts').innerText.includes('赤炉港')");
                 await Snapshot(web,"first-coast");
                 await Click(web, "nav:lights");
-                await Check(web, "distant lights are hidden", "document.querySelectorAll('.unseenLamp').length===8 && !document.querySelector('.filedLamp')");
+                await Check(web, "one local light lead and seven uncharted tales",
+                    "(()=>{const hints=document.querySelectorAll('button.unseenLamp'),other=document.querySelectorAll('aside.unseenLamp>div');"+
+                    "return hints.length===1&&hints[0].dataset.act==='nav:lightHint:0'&&other.length===7&&"+
+                    "new Set([...other].map(el=>el.innerText.trim()).filter(Boolean)).size===7&&"+
+                    "!document.querySelector('.filedLamp,aside.unseenLamp [data-act],aside.unseenLamp button')})()");
+                await Snapshot(web,"lamp-book");
                 await Click(web, "nav:lights");
                 await StartBattle(web, files, resize);
                 return;
@@ -2209,7 +2222,7 @@ namespace Brasswake {
             await Check(web, "sailing", "document.querySelectorAll('.navFleetRows [data-wing]').length===1 && !document.querySelector('.navFleetRows [data-wing=\"4\"]')");
             await Check(web, "helm fittings", "getComputedStyle(document.querySelector('.woodwheel')).backgroundImage.includes('brass-wheel.svg') && getComputedStyle(document.querySelector('.navFleet'),'::before').borderImageSource.includes('brass-frame.svg') && getComputedStyle(document.querySelector('.navFleet'),'::after').backgroundImage.includes('brass-wave.svg') && document.querySelectorAll('.pedestal .socket').length===8 && !!document.querySelector('.pedestal .windRose')");
             await WaitFor(web,"#firstSail[data-step=letter]:not([hidden])");
-            await Check(web,"companion & spotlight","document.querySelector('#firstSail').innerText.includes('打鱼的老许')&&getComputedStyle(document.querySelector('#firstSail .mateFace')).backgroundImage.includes('xiaoman.png')");
+            await Check(web,"companion & spotlight","document.querySelector('#firstSail').innerText.includes('老许')&&getComputedStyle(document.querySelector('#firstSail .mateFace')).backgroundImage.includes('xiaoman.png')");
             await Check(web,"real control cutout","(()=>{const b=document.querySelector('#navHeading.firstTarget'),r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})()");
             await Key(web,"KeyZ");
             await Check(web,"first action protected","window.brasswakeClosing() && document.querySelector('#firstSail[data-step=letter]')");
@@ -2267,7 +2280,7 @@ namespace Brasswake {
             await Check(web, "helm unchanged", "(()=>{const r=window.mountBox;return r&&r.every(([el,x,y])=>el.isConnected && Math.hypot(x-el.getBoundingClientRect().left,y-el.getBoundingClientRect().top)<1)})()");
             await TryWind(web);
             await Click(web, "nav:mentor:do-anchor");
-            await SailUntil(web, "#firstSail[data-step=sail] .mateTalk");
+            await SailUntil(web, "#firstSail[data-step=sail]:not([hidden]) [data-act=\"nav:mentor:do-ahead\"]");
             await WaitForCondition(web, "chain clear","document.querySelector('#firstSail footer')?.textContent.includes('W')",true);
             await Check(web, "no dimming while under way", "!document.querySelector('#lessonLight.shade')");
             await Snapshot(web,"first-canvas");

@@ -28,7 +28,6 @@
 .plateFoot{font-size:14px;display:flex;align-items:center;justify-content:space-between;padding-top:10px;margin-top:9px;border-top:1px solid var(--line);height:32px;color:#b6cdd0}
 .plateFoot .bill{gap:13px}
 .auctionRoom{grid-template-columns:284px 1fr 345px}
-.auctionRoom .paper h3{margin-top:7px}
 .lotCard{border:1px solid var(--line);background:linear-gradient(115deg,#183d51,#081e30);padding:13px 19px 14px;min-height:0;flex:1}
 .lotCard .row{width:100%}.lotCard img{height:0;flex:1;margin:0 auto}
 .lotCard.on,.lotCard:hover{background:linear-gradient(118deg,#a5834a59,#0a2434);border-color:var(--gold)}
@@ -60,7 +59,6 @@
 .yardFoot .stat small{font-size:14px}
 .offerFigures{border-top:1px solid var(--edge);padding-top:22px}
 .offerFigures strong{font-size:23px}.offerFigures>.stat:nth-child(2) strong{max-width:234px;overflow:hidden;text-overflow:ellipsis}
-.auctionOffer p{margin:18px 0}
 .competitor{padding:6px 0 12px;border-bottom:1px solid var(--line)}
 .competitor small{display:block;margin-top:4px}
 .bidRow{font-size:15px}.bidRow.first{color:var(--gold)}
@@ -84,10 +82,9 @@
 .rumorLink .gauge{margin-top:4px}
 button.rumorLink:hover,button.rumorLink.on{background:linear-gradient(99deg,#bd9e4b3f,#19465c9e);box-shadow:3px 0 var(--gold) inset}
 .rumorLink .ico{color:var(--teal)}
-.missionImage{height:35%;min-height:188px;display:flex;flex-direction:column;justify-content:flex-end;padding:25px 30px}
+.missionImage{height:28%;min-height:140px;display:flex;flex-direction:column;justify-content:flex-end;padding:25px 30px}
 .missionImage h1{margin:14px 0 8px;font-size:38px}
 .missionImage:before{background:linear-gradient(0deg,#0a2131,transparent),linear-gradient(112deg,#07192db0,transparent)}
-.missionImage p{color:#ddedef}
 .mission .blockTitle{margin:0}
 .mission .combatStrength{margin:7px auto}
 .enemyLine{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:15px}
@@ -95,7 +92,7 @@ button.rumorLink:hover,button.rumorLink.on{background:linear-gradient(99deg,#bd9
 .enemyLine img{height:67px}
 .enemyLine .hunted,.enemyLine button:hover{border-color:var(--gold)}
 .enemyLine small{color:#d5dddd}
-.missionBar{margin:0 23px;padding:16px 0 21px;border-top:1px solid var(--edge)}
+.missionBar{justify-content:space-between;margin:0 23px;padding:16px 0 21px;border-top:1px solid var(--edge)}
 .rumorVisual{padding:30px 35px;overflow:hidden;min-height:0;background:radial-gradient(ellipse at 50% 50%,#235770,#10314744)}
 .rumorVisual h2{margin-top:7px}
 .rumorVisual button{position:absolute;inset:86px 57px 12px}
@@ -110,6 +107,6 @@ button.rumorLink:hover,button.rumorLink.on{background:linear-gradient(99deg,#bd9
 .saleReserve small{color:#b5c9cc}
 .auctionOffer .saleTag{padding-top:3px;border:0;margin-bottom:3px}
 .auctionOffer .offerFigures{padding-top:12px}
-.auctionOffer p{margin:11px 0}
+.auctionOffer p{margin:8px 0}
 .pastLot{border-bottom:1px solid var(--line);padding:7px 0}
 .pastLot small{color:#9dbec7}

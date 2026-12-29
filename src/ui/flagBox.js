@@ -18,9 +18,9 @@ export function flagOrders(c,choices){
  const command=k=>btn('nav:dispatch:'+k,
   `<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3"><path d="${marks[k]}"/></svg>
   <b>${detailNames[k]}</b><small>90 秒</small>`,
-  'flagOrder',n.anchor!=='up'?'起锚后可用':'',blocked||n.anchor!=='up');
+  'flagOrder',n.anchor!=='up'?'未起锚':'',blocked||n.anchor!=='up');
  const status=q?q.go!=null?'执行中':n.time-q.at+1e-6>=q.delay?'已回旗　'+keycap('C')+' 落旗':'等候回旗':
-  solo?'仅旗舰':ico('flag',18)+' 升旗　›　回旗　›　'+keycap('C')+' 落旗执行';
+  solo?'仅旗舰':'';
  let lower='';
  if(q){
   lower=`<div class="flagNow">${ico('flag',21)} ${q.kind==='lift'?name(q.worker):'全队'}　${detailNames[q.kind]}</div>`;
@@ -36,12 +36,10 @@ export function flagOrders(c,choices){
     `<span style="display:grid;width:100%;line-height:1.15;text-align:left">
      <span class="ellipsis">${esc(who)} · ${name(i)}</span>
      <small>${tool}${i?'':' · 立即'}</small></span>`,
-    'flagBoat',title+(i?' · 升旗等回旗':' · 立即打捞'),false,'aria-label="'+esc(title)+'"');
+    'flagBoat',title,false,'aria-label="'+esc(title)+'"');
   }).join('');
   lower=`<h3 class="flagCargo">${ico('cargo',19)} 打捞　<span class="ellipsis">${esc(target.name)}</span></h3>
    <div class="flagBoats">${boats}</div>`;
- }else if(!blocked){
-  lower='<p class="flagHint">'+(n.anchor==='up'?'浮货旁停稳抛锚后，可点名打捞。':'起锚后可发航行令。')+'</p>';
  }
  const body=orderPages(c,{
   formation:`<div class="seaSignals">${choices}</div>`,

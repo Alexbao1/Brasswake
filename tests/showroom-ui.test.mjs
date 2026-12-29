@@ -63,7 +63,7 @@ test('雨燕舰谱 · 舰型标题不混用展船名和自有船名，试航仍�
   for(const tab of ['overview','memo','colors','compare']){
    dockAction(a,'showTab',tab);
    const html=showroom(a);
-   assert.match(html,/N°　01　·　小型<\/div><h1>白湾·雨燕型/);
+   assert.match(html,/舰型 01　·　小型<\/div><h1>白湾·雨燕型/);
    assert.doesNotMatch(html,/「追风」/);
    assert.equal(html.includes('「夜渡」'),id==='blackflag'&&['overview','memo'].includes(tab));
   }

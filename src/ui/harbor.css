@@ -24,7 +24,6 @@
 .room{max-width:1870px;margin:auto;padding:0 2.54% 23px;height:100%;display:flex;flex-direction:column;min-height:0}
 .roomHead{height:81px;flex:none}.roomHead p{margin:5px 0 0 9px}
 .roomLabel h2{font-size:29px;letter-spacing:.13em}
-.roomLabel .eyebrow{font-size:13px;margin:6px 2px 0;color:#d8b687bb}
 .roomLabel .ico{color:#e2bd7d}
 .roomHead .tabs{margin:0}
 .roomBody{flex:1;min-height:0;display:grid;gap:18px;align-items:stretch}
@@ -33,7 +32,6 @@
 .portShade{z-index:-1;background:linear-gradient(to top,#030f1bed,transparent 30%),radial-gradient(ellipse at 0 100%,#011325a6,transparent 34%),radial-gradient(ellipse at 0 0,#03121fc2,transparent 33%)}
 .portIdentity{position:absolute;left:3.33%;top:6%;color:#daeaee;text-shadow:1px 1px 5px #031220d6}
 .portIdentity h1{font-size:59px;margin:10px 0 1px;color:#fff0cb;letter-spacing:.13em}
-.portSub{font:20px var(--title);letter-spacing:.14em;color:#fae4bf}
 .portWeather{font-size:15px;margin:16px 0 6px}
 .portWeather span{display:inline-block;width:4px;height:4px;background:var(--gold);transform:rotate(45deg)}
 .portIdentity .btn{margin-left:-12px;color:var(--pale);text-shadow:1px 2px 4px #031425}

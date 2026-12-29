@@ -62,7 +62,7 @@ export function parseArchive(raw,pack){
   if(['__proto__','prototype','constructor'].includes(k))throw new Error('档案字段异常');
   return v;
  });
- if(snap.app!=='brasswake'||!snap.c||snap.check!==token(snap.c))throw new Error('存档校验失败，请选择完整的烬潮存档');
+ if(snap.app!=='brasswake'||!snap.c||snap.check!==token(snap.c))throw new Error('存档校验失败');
  pack=archivePack(snap.c,pack);
  validateState(snap.c,pack);
  // Repair legacy crossings once, never on every load or near-shore stop.

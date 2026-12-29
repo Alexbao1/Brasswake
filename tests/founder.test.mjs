@@ -137,7 +137,8 @@ test('剧情只签白鲸湾驮鲸，切到自由航海可选四种帆装船体�
  assert.doesNotMatch(body,/game\/ships\/|收车|静风标称|省煤/);
  assert.match(body,/标称帆速/);assert.equal(body.match(/data-starter-view/g)?.length,1);
  assert.match(body,/<div data-starter-view data-type="kite"[^>]*><\/div>/);
- assert.match(body,/拖动旋转/);
+ assert.doesNotMatch(body,/拖动旋转/);
+ assert.match(body,/data-metric-rule/);assert.match(body,/hullSection/);
  assert.match(body,/小型 · 探路/);assert.match(body,/中型 · 护航/);
  assert.doesNotMatch(body,/配船|赠送|梅芙|严海|换舷|编队|start:port|starterHero|读序章|加装轮机/);
  const lengths=[...body.matchAll(/class="hullPrint" style="--loa:([\d.]+)%"/g)].map(m=>+m[1]);
@@ -145,7 +146,7 @@ test('剧情只签白鲸湾驮鲸，切到自由航海可选四种帆装船体�
  FOUNDERS.forEach((k,i)=>assert.ok(Math.abs(lengths[i]/lengths[0]-HULLS[k].length/HULLS.kite.length)<.0001));
  assert.doesNotMatch(body,/姐姐下葬|谁签|她刚签|剧情生涯/);
  const free=body;
- assert.doesNotMatch(free,/读序章/);assert.match(free,/无主线/);
+ assert.doesNotMatch(free,/读序章/);assert.match(free,/data-act="startMode:free" aria-pressed="true".*自由航海/s);assert.doesNotMatch(free,/开启序章/);
  const options=newVoyage({...base,founder:{seed,page:'parts'}});
  assert.match(options,/高桅轻帆/);assert.doesNotMatch(options,/省煤/);
 });

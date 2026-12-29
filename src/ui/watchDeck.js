@@ -12,16 +12,16 @@ export function watchKeys(){
  return `<div id="watchDeck">
   <div id="watchOrders" hidden>
    <div class="plumbGuns">
-    ${btn('nav:volley:port','左舷','ghost','向左舷试射或攻击目视敌舰',false,'id="portGun"')}
-    ${btn('nav:volley:star','右舷','ghost','向右舷试射或攻击目视敌舰',false,'id="starGun"')}
+    ${btn('nav:volley:port','左舷','ghost','',false,'id="portGun"')}
+    ${btn('nav:volley:star','右舷','ghost','',false,'id="starGun"')}
    </div>
    ${btn('nav:patch',ico('repair',17)+'海上抢修','ghost','',false,'id="repairBoat"')}
    <small id="patchCost"></small>
   </div>
   <div class="plumbGuns">
    ${btn('nav:skill',keycap('G')+'<span></span>','ghost','',false,'id="deckAbility"')}
-    ${btn('nav:volley',ico('target',16)+'<span>齐射</span>','ghost','Shift + Q 瞄准 · 左键开炮 · 右键或 Esc 退出',false,'id="trialBattery" aria-pressed="false"')}
-    ${btn('nav:battery',ico('repair',17),'ghost','指定炮舷、查看抢修',false,'id="deckOrder" aria-label="指定炮舷及抢修" aria-expanded="false" aria-controls="watchOrders"')}
+    ${btn('nav:volley',ico('target',16)+'<span>齐射</span>','ghost','瞄准 · Shift + Q',false,'id="trialBattery" aria-pressed="false"')}
+    ${btn('nav:battery',ico('repair',17),'ghost','炮舷与抢修',false,'id="deckOrder" aria-label="炮舷与抢修" aria-expanded="false" aria-controls="watchOrders"')}
   </div>
  </div>`;
 }
@@ -37,11 +37,7 @@ function threat(v,skill=false){
  }
  return best;
 }
-const tips={
- winch:'打捞时启动绞盘，9 秒内收索速度翻倍。交战时改用鲸索。',
- freight:'在船尾放桶，引开追兵 8 秒。贴身仍会接战。',
- vigil:'旗舰熄灯 14 秒，减速潜行。开炮或靠近敌船至 117 米内会暴露。僚舰仍可被发现。'
-};
+
 const second=t=>Math.ceil(t)+'秒';
 const write=(el,txt)=>{if(el&&el.textContent!==txt)el.textContent=txt};
 export function refreshDeck(v){
@@ -53,7 +49,7 @@ export function refreshDeck(v){
  const active=d.active>0||n.decoy?.until>n.time;
  const button=el.querySelector('#deckAbility');
  const wait=n.studding?0:d.active||n.decoy?.until-n.time||d.skill;
- button.dataset.tip='舰技 · '+(tips[t.device]||t.combat||t.action);
+ button.dataset.tip=t.cool?'冷却 '+second(t.cool):'';
  button.classList.toggle('casting',active);
  button.style.setProperty('--ready',d.skill?Math.max(0,1-d.skill/t.cool)*100+'%':'100%');
  const action=n.studding?'收侧帆':t.device==='ray'&&d.active>0?'收回水翼':t.action;
@@ -121,9 +117,9 @@ export function drawTrial(v){
 export function commitTrial(v,plan){
  const {convoy,a}=v,enemy=threat(v),side=plan.side;
  const contact=enemy?.side===side?enemy.id:null;
- if(contact!==(plan.contact??null))return a.say('敌情有变，请重新瞄准。');
+ if(contact!==(plan.contact??null))return a.say('敌情有变');
  const current=practiceAim(convoy,plan.point,side);
- if(current.error||!current.ready)return a.say(current.error||'这边暂时不能开炮。',true);
+ if(current.error||!current.ready)return a.say(current.error||'该舷不可射',true);
  if(contact!==null){
   const offset=relativeShot(v.lead,plan.point);
   if(!a.run(c=>engagePatrol(c,contact,false,'fire',offset))||!a.d)return;
@@ -165,7 +161,7 @@ export function deckAction(v,key,param){
  }else{
   const enemy=threat(v,true),d=readyDeck(convoy);
   if(enemy){
-   if(d.skill>.01)return a.say('还要等 '+second(d.skill)+'。');
+   if(d.skill>.01)return a.say('冷却 '+second(d.skill));
    return openSkill(v,enemy);
   }
   const r=seaDevice(convoy);

@@ -12,11 +12,10 @@ import {bankOpening} from '../sim/navalBattery.js';
 import {engineLog,updateDials,windRose} from './instruments.js';
 import {helmHandles,updateHandles} from './helmHandles.js';
 import {helmPlan} from '../game/helmPlan.js';
-import {helmKeys} from '../game/propulsion.js';
 import {btn,ico,iconBtn,keycap,gauge,pic,emblem} from './kit.js';
 import {bridgeAlarm,bridgeCue,escortWatch,helmLabels} from './bridgeOrders.js';
 import {firstFight} from './firstFight.js';
-import {battleSpeeds,nextSeat,seatName,physicalWatch} from './battleCamera.js';
+import {battleSpeeds,nextSeat,seatName} from './battleCamera.js';
 import {rangingHTML} from './battleGunnery.js';
 import {firstWatch,lessonStep,lessonSide,lessonCue} from './navalLesson.js';
 import {underSail,splitDrive} from '../sim/navalSail.js';
@@ -26,7 +25,7 @@ import {currentGear} from '../sim/navalHelm.js';
 import {signalLine} from '../sim/officers.js';
 import {wingPanel,updateWing} from './wingPanel.js';
 import {intelLevel,located} from '../sim/battleIntel.js';
-import {contactName,hullReport,publicMessage,watchRange} from './battleIntel.js';
+import {contactName,hullReport,battleStatus,watchRange} from './battleIntel.js';
 import {reserveCard,reserveState} from './battleAim.js';
 
 const put=(id,s)=>{
@@ -62,44 +61,44 @@ export function bridgeSolution(w,u,locked,nearest){
    err==='射界外'?'敌舷炮射界外':err==='距离过远'?'敌舷炮射程外':'敌舷炮受阻';
   const special=enemyMount(w,t,u);
   if(special)response+=' · '+special;
- }else if(level==='class')response=hullReport(t,level)+' · 还击能力待查';
- else if(level==='silhouette')response='只见舰影 · 炮位不明';
+ }else if(level==='class')response=hullReport(t,level);
+ else if(level==='silhouette')response='炮位未辨明';
  if(located(level))for(const bank of banks)bank.turn=bankTurn(u,target,bank.side);
  const reason=!target?'':manual?(located(level)?pointWindow(w,u,target).error:'只见舰影'):fireCheck(w,u,target);
- const data={target,level,banks,ready,response,assigned:!!assigned,mount,withdraw:!!w.withdrawal,reason:publicMessage(w,reason)};
+ const data={target,level,banks,ready,response,assigned:!!assigned,mount,withdraw:!!w.withdrawal,reason:battleStatus(w,reason)};
  data.screen=openingScreen(w,u);
  data.advice=suggest(w,u,data,data.reason);
  return data;
 }
 
-const paceButtons=marine=>(marine?battleSpeeds:[.25,1,2,4]).map(v=>btn('b:rate:'+v,v===.25?'¼×':v+'×','sml ghost','以 '+v+' 倍速度继续战斗')).join('');
+const paceButtons=marine=>(marine?battleSpeeds:[.25,1,2,4]).map(v=>btn('b:rate:'+v,v===.25?'¼×':v+'×','sml ghost')).join('');
 function toolsPanel(d){
  const list=[['spy','O','望远镜']];
  if(d.tools?.campaign??(d.spec?.cruise&&d.w.rules>=10))list.push(['book','N','笔记'],['sight','R',d.a?.c?.cruise?.ember?'烬镜':'六分仪'],['map','M','海图']);
  return `<div id="battleTools"></div>
  <div id="battleToolsTray" role="group" aria-label="舰桥工具" hidden>
   ${list.map(([id,k,label])=>key('tool:'+id,k,label)).join('')}
-  ${key('arcs','⇧V','射界','显示或隐藏水面射界 · Shift + V')+key('follow','F','回正','回看本舰前方')}
+  ${key('arcs','⇧V','射界')+key('follow','F','回正')}
  </div>`;
 }
-const fireButton=d=>d.w.rules>=13?key('fire','Q',d.pointAim?'退出瞄准':'瞄准舷炮',pointTip):
- key('fire','Q','舷炮齐射','朝射界内的目标开火。解除锁定后，两舷可各自择敌。');
-const attackButton=()=>key('attack','E','追击','取消本舰航点，追击锁定目标或最近敌舰。按 W 接回手动操舵。');
-const skillButton=()=>key('skill','G','舰技','使用本舰装置');
-const repairButton=()=>key('repair','T','抢修','动用一组抢修人员灭火、解缆，持续修复船体和舱段。','bridgeRepair');
-const boardButton=()=>key('board','B','接舷','接近目标，改用霰弹并准备登舰。按 W 恢复手动操舵。','bridgeBoard');
-const gunneryButton=()=>key('toggle','C','自动炮击','切换舷炮自动开火和手动齐射。');
+const fireButton=d=>d.w.rules>=13?key('fire','Q',d.pointAim?'退出瞄准':'瞄准舷炮',d.pointAim?'右键 / Esc':''):
+ key('fire','Q','舷炮齐射');
+const attackButton=()=>key('attack','E','追击','取消原航点');
+const skillButton=()=>key('skill','G','舰技');
+const repairButton=()=>key('repair','T','抢修','','bridgeRepair');
+const boardButton=()=>key('board','B','接舷','友伤风险','bridgeBoard');
+const gunneryButton=()=>key('toggle','C','自动炮击');
 function actions(full,marine,canRam,d){
  const card=reserveCard(d.w,d.leader);
- const reserve=card?key('ultimate','J',esc(card.name),'本战一次。'+card.hint,'reserveAction'):'';
- const ram=canRam?key('ram','⇧E','冲撞',(d.w.rules===12?'右键选舰':'先点敌舰')+'，再按 Shift + E 全速拦撞。双方都会受损，舰艏撞侧舷更有利。操舵可接管。'):'';
- const smoke=marine?key('smoke','⇧N','烟幕','Shift + N · 在舰尾放烟，遮断敌我视线。远离近敌后有助于脱离追兵。'):'';
+ const reserve=card?key('ultimate','J',esc(card.name),'本战一次','reserveAction'):'';
+ const ram=canRam?key('ram','⇧E','冲撞','双方受损'):'';
+ const smoke=marine?key('smoke','⇧N','烟幕','双向遮挡'):'';
  if(full)return `<div class="battleStrip hflex${reserve?' withReserve':''}">
   ${fireButton(d)+attackButton()+ram+skillButton()+reserve+repairButton()+gunneryButton()+boardButton()+smoke}
  </div>`;
  return `<div class="battleStrip hflex${reserve?' withReserve':''}">
    ${fireButton(d)+skillButton()+reserve}
-   ${btn('b:orders',keycap('⇧O')+'舰令'+ico('up',17),'bridgeFold','追击、接舷、炮击方式、抢修和战斗倍速 · Shift + O',false,
+   ${btn('b:orders',keycap('⇧O')+'舰令'+ico('up',17),'bridgeFold','',false,
     'aria-expanded="false" aria-controls="bridgeOrders"')}
   </div>
   <div id="bridgeOrders" class="bridgeOrders" role="group" aria-label="本舰命令" hidden>
@@ -116,7 +115,7 @@ function engineOrders(w,u,layout){
  return `<div class="helmBar hflex navalRail handleRail mounted" data-plant="${plant}">
    ${helmHandles(plant,true,layout)}
    <div class="navalBearing"><i aria-hidden="true"></i><span id="navalRudder"></span></div>
-   ${key('stop','X',q.stop,q.neutral,'navalStop')}
+   ${key('stop','X',q.stop,'','navalStop')}
   </div>`;
 }
 
@@ -138,16 +137,16 @@ export function bridgeHUD(d,layout=bridgePlan(d.w,d.leader)){
    ${!d.lessonDismissed&&firstWatch({w})?'<aside id="battleLesson" aria-live="polite" hidden></aside>':''}
   </div>
   <div class="bridgeClock hflex gap">
-   ${btn('b:play',ico('play')+'开战','bridgePlay','空格 · 开始或暂停')}
+   ${btn('b:play',ico('play')+'开战'+keycap('空格'),'bridgePlay')}
    <span id="bridgeTime"></span>${layout?'':windRose()}
    ${btn('b:faster:-1','−','paceStep','降低倍率 · [',false,'aria-label="降低倍率"')}
    ${full?paceButtons(marine):'<span id="bridgePace"></span>'}
    ${btn('b:faster:1','+','paceStep','提高倍率 · ]',false,'aria-label="提高倍率"')}
   </div>
-  <div class="watchButtons hflex">${key('bridge','Tab',view,w.officers?'查看分队、传达旗令':'进入舰队指挥模式','ghost')+
-   key('view','V',seatName(nextSeat(d.mode,d)),physicalWatch(d)?'拖动环视 · 滚轮调远近 · V 切换外景与驾驶台 · F 回正':'拖动环视 · 滚轮调远近 · V 切换外景、驾驶台和船首 · F 回正','seatNext')+
-   btn('b:toolMenu','工具','toolFold','打开舰桥工具',false,'aria-controls="battleToolsTray" aria-expanded="false"')+
-   iconBtn('b:help','info','指挥手册 · F1','ghost')+iconBtn('b:menu','gear','战斗菜单 · Esc','ghost')}</div>
+  <div class="watchButtons hflex">${key('bridge','Tab',view,'','ghost')+
+   key('view','V',seatName(nextSeat(d.mode,d)),'','seatNext')+
+   btn('b:toolMenu','工具','toolFold','',false,'aria-controls="battleToolsTray" aria-expanded="false"')+
+   iconBtn('b:help','info','按键表 · F1','ghost')+iconBtn('b:menu','gear','战斗菜单 · Esc','ghost')}</div>
   ${toolsPanel(d)}
   ${wingPanel(d)}
   <div class="navFleet combatFleet">
@@ -161,7 +160,7 @@ export function bridgeHUD(d,layout=bridgePlan(d.w,d.leader)){
     ${engineLog(true)}
     ${key('hold','S','停车')+key('turn:25','D','右舵')}</div>`}
   </div>
-  <div class="watchMap"><canvas width="440" height="378" id="miniSea" data-tip="小图和镜头同向，点击设航点。Shift + M 看战术全图，拖动环顾，F 回看舰首。"></canvas>
+  <div class="watchMap"><canvas width="440" height="378" id="miniSea" aria-label="战术小图" data-tip="全图 · ⇧M"></canvas>
   <span id="bridgeNumbers"></span></div>
  </div>`;
 }
@@ -214,17 +213,17 @@ function shipOrders(d,root,u,alarm,cue,g,boardable,reserve){
  board.hidden=full&&!boardable&&!u.board;
  toggle.classList.toggle('active',u.fireAtWill);
  toggle.setAttribute('aria-pressed',String(!!u.fireAtWill));
- toggle.dataset.tip=u.fireAtWill?'当前舷炮自动开火。点击改为手动齐射。':'当前仅手动齐射。点击允许舷炮自动开火。';
  setLabel(toggle,keycap('C')+(u.fireAtWill?'自动炮击':'手动炮击'));
  fire.classList.toggle('primary',cue.key==='Q');
  const preparing=!!u.unlash&&u.unlash.port.at>d.w.tick&&u.unlash.star.at>d.w.tick;
  const free=d.w.rules>=13;
  if(free)fire.setAttribute('aria-pressed',String(!!d.pointAim));
  setLabel(fire,keycap('Q')+(free?d.pointAim?'退出瞄准':'瞄准舷炮':preparing?'齐射预令':'舷炮齐射'));
- fire.dataset.tip=free?pointTip+(preparing?'备炮中可先指定海面，炮位就绪后再检查。':''):
-  (preparing?'指定首轮齐射。炮组就位后重新校射，射线被挡时取消。':'朝射界内的目标开火。解除锁定后，两舷可各自择敌。')+
-  (d.w.rules>=12?'\n左键点框内敌舰开炮，沿船身向前或向后移动光标微调。右键只选舰。':'');
- skill.dataset.tip=(g.risk?'可能误伤「'+g.risk.name+'」 · 按目前航速预估。\n':'')+deviceTip(u,d.w);
+ if(free&&d.pointAim)fire.dataset.tip='右键 / Esc';
+ else if(d.w.rules===12)fire.dataset.tip='左键 开火 · 右键 选舰';
+ else delete fire.dataset.tip;
+ const risk=g.risk?'误伤风险 · '+g.risk.name:'';
+ skill.dataset.tip=[risk,deviceTip(u,d.w),u.s.trait.cool?'冷却 '+u.s.trait.cool+' 秒':''].filter(Boolean).join(' · ')||g.name;
  skill.classList.toggle('danger',!!g.risk);
  skill.classList.toggle('primary',cue.key==='G'&&!g.risk);
  setLabel(skill,keycap('G')+esc(g.name));
@@ -260,7 +259,7 @@ export function bridgeUpdate(d){
  if(!root)return;
  root.style.display=d.photo?'none':'';if(d.photo)return;
  const u=d.leader,all=active(w,0),foes=active(w,1).filter(t=>spotted(w,t));
- const goal=GOALS[w.goal],bay=w.bayRun?firstFight(w,u,d.target,d.pointAim):null;
+ const goal=GOALS[w.goal],bay=w.bayRun&&!w.withdrawal?firstFight(w,u,d.target,d.pointAim):null;
  const remaining=w.goal==='survive'?w.limit-w.time:w.time;
  put('bridgeTime',timer(remaining));
  if(d.spec?.elite){
@@ -269,7 +268,7 @@ export function bridgeUpdate(d){
    brand.classList.toggle('eliteEncounter',!!enemy.rare);brand.innerHTML=bridgeBrand(w,enemy);
   }
  }
- put('bridgeGoal',(bay?esc(bay.goal):(w.withdrawal?'':w.contact==='lesson'?'教学 · ':w.contact==='approach'?'按航向接战 · ':w.contact==='drill'?'演练 · ':'')+esc(objective(w)||goal))+'　·　'+(paused?'暂停':'战斗中'));
+ put('bridgeGoal',esc(bay?bay.goal:objective(w)||goal)+(paused?' · 暂停':''));
  put('bridgeNumbers',`<b class="good">我方 ${all.length}</b>　<b class="bad">目击 ${foes.length}</b>`);
  const play=root.querySelector('[data-act="b:play"]');
  const label=paused?(w.tick?'继续':'开战'):'暂停';
@@ -290,7 +289,7 @@ export function bridgeUpdate(d){
   // On-screen receipts belong to the speaker. The watch card normally
   // keeps its current count and only spells out an off-screen reply.
   const report=voice?.kind==='signal'&&voice.brief;
-  const line=report?report.text:w.rules>=7?signalLine(w,true):d.a.signalLine?.(w)||'Tab 分队旗令';
+  const line=report?report.text:battleStatus(w,w.rules>=7?signalLine(w,true):d.a.signalLine?.(w)||'无在途旗令');
   if(signalState.textContent!==line)signalState.textContent=line;
  }
  if(!u)return;
@@ -300,38 +299,33 @@ export function bridgeUpdate(d){
  const {target:t,level,banks,response,assigned,mount:g}=solution;
  d.sighting=level==='identified'?t.id:0;
  const alarm=bridgeAlarm(u,w),normal=bridgeCue({paused,tick:w.tick,device:u.device,goal:w.goal},solution,alarm);
- let cue=bay&&!w.withdrawal&&normal.tone!=='warning'&&!alarm.reason?
-  {...normal,text:bay.text}:lessonCue(d,solution,normal,alarm);
- if(w.rules>=13&&!bay&&!alarm.reason&&cue.tone!=='warning'&&cue.key==='Q')
-  cue={...cue,text:'按 Q 瞄准，再点海面开炮'};
+ const cue=bay&&normal.tone!=='warning'&&!alarm.reason?
+  {...normal,text:bay.text,inline:false}:lessonCue(d,solution,normal,alarm);
  const step=d.pointAim?null:lessonStep(d,solution,cue,alarm);
- if(w.rules>=13&&step?.action==='fire'){
-  step.label='瞄准舷炮';step.text='按 Q，把圈放在敌船前方的水面，再点左键。';
- }
  if(step||d.lessonAction)lessonSide(root,step,d);
  d.lessonAction=step?.action;
- const onscreen=!step&&(cue.tone==='warning'||d.showTip!==false||cue.key==='B');
+ const onscreen=!step&&(cue.tone==='warning'||!cue.inline&&(d.showTip!==false||cue.key==='B'));
  play.classList.toggle('bridgeStart',paused&&cue.key==='play');
  const reserve=reserveState(d);
  shipOrders(d,root,u,alarm,step||cue,g,solution.advice.key==='B',reserve);
 
  const caption=cue.tone==='warning'?ico('shield',19):ico('compass',19);
- const aimHelp=w.rules>=12&&paused&&!step&&cue.tone!=='warning'&&w.bell&&w.tick===0;
  const inspect=d.inspectUltimate&&reserve;
- const summary=cue.tone==='warning'?cue.text:inspect?reserve.status:
-  d.pointAim?banks.some(b=>b.ordered)?'已定落点，等炮口就绪':bay?.text||'左键开炮 · 右键或 Esc 退出':
-  aimHelp&&w.rules>=13?'点击选舰 · Q 瞄准海面':
-  aimHelp?'左键开炮 · 右键只选舰':cue.text;
+ const oldKeys=w.rules===12&&paused&&!step&&w.bell&&w.tick===0;
+ const summary=cue.tone==='warning'?cue.text:inspect?'':d.pointAim?
+  banks.some(b=>b.ordered)?'落点已定 · 待射':pointTip:
+  oldKeys?'左键 开火 · 右键 选舰':onscreen?cue.text:'';
+ const extra=inspect&&[reserve.limit,reserve.warning].filter(Boolean).join(' · ');
  put('fireSolution',`<div class="hflex gap">${ico('target',20)}<b class="ellipsis">${t?esc(contactName(w,t,level)):assigned?'目标丢失':'搜索敌舰'}</b>
-  <small class="push">${t?watchRange(w,u,t,level):''}</small>${assigned?iconBtn('b:clear','x','解除目标锁定，允许双舷各自择敌','ghost',15):''}</div>
+  <small class="push">${t?watchRange(w,u,t,level):''}</small>${assigned?iconBtn('b:clear','x','解除锁定','ghost',15):''}</div>
   <div class="banks">${banks.map(b=>`<div class="${b.ready?'ready':''}">${sideName(b.side)} <strong>${b.opening?(b.ordered?'待射 ':'备炮 ')+seconds(b.opening):b.wait>.021?seconds(b.wait):d.pointAim?Math.round(reach(u,b.side))+' 米':b.ready?b.count+'/'+b.total+' 门':b.turn||'已装填'}</strong></div>`).join('')}</div>
   ${rangingHTML(w,u,w.rules>=13?null:t,d.frames?.time)}
-  ${inspect?`<div class="mountState ${reserve.risk?'bad':!reserve.error?'good':''}"><div>J ${esc(reserve.card.name)} <strong>本战一次</strong></div>
-   <small>${esc(reserve.warning||reserve.card.hint)}</small></div>`:
+  ${inspect?`<div class="mountState ${reserve.risk?'bad':!reserve.error?'good':''}"><div>J ${esc(reserve.card.name)} <strong>${esc(reserve.status)}</strong></div>
+   ${extra?`<small>${esc(extra)}</small>`:''}</div>`:
    `<div class="mountState ${g.risk?'bad':g.ready?'good':''}"><div>G ${esc(g.name)} <strong>${esc(g.status)}</strong></div>
-   ${reserve?.strip?`<small class="strikeRisk">J · ${esc(reserve.warning)}</small>`:g.detail?`<small>${esc(publicMessage(w,g.detail))}${g.hitWindow&&g.target!==t?' · '+esc(contactName(w,g.target)):''}</small>`:''}</div>`}
-  ${t?`<div class="returnFire">${esc(response)}</div>`:''}
-  ${onscreen||inspect||aimHelp||d.pointAim?`<div class="bridgeCue${cue.tone==='warning'?' bad':''}">${caption}<span>${esc(summary)}</span></div>`:''}`);
+   ${reserve?.strip?`<small class="strikeRisk">J · ${esc(reserve.warning)}</small>`:g.detail?`<small>${esc(battleStatus(w,g.detail))}${g.hitWindow&&g.target!==t?' · '+esc(contactName(w,g.target)):''}</small>`:''}</div>`}
+  ${t&&response?`<div class="returnFire">${esc(response)}</div>`:''}
+  ${summary?`<div class="bridgeCue${cue.tone==='warning'?' bad':''}">${caption}<span>${esc(summary)}</span></div>`:''}`);
  put('bridgeCrew',ico('flag',19)+'<b class="ellipsis">'+esc(u.name)+'</b><span class="push">'+heading(u.h)+'</span>');
  const knots=battleKnots(w,u);
  updateDials(u.h,w.wind,Math.abs(knots),underSail(w,u));
@@ -366,15 +360,14 @@ function driveReadout(w,root,u){
  // A transfer remounts the instruments. During a watch only change the
  // readouts, so a held rudder button retains its pointer capture.
  const plant=w.rules>=7?u.s.drive:'screw';
- updateHandles(rail,u,gear,plant,u.s);
- const q=w.rules>=7?helmKeys(plant):helmLabels(w,u);
- if(rail._driveLabels!==q){
-  rail._driveLabels=q;
-  for(const [act,k,label,tip] of [['gear:1','W',q.more,q.up],['gear:-1','S',q.less,q.down],['stop','X',q.stop,q.neutral]]){
+ if(rail._driveLabels!==plant){
+  rail._driveLabels=plant;
+  const q=helmLabels(w,u);
+  for(const [act,k,label] of [['gear:1','W',q.more],['gear:-1','S',q.less],['stop','X',q.stop]]){
    const el=rail.querySelector('[data-act="b:'+act+'"]');
-   setLabel(el,keycap(k)+label);el.dataset.tip=tip;
+   setLabel(el,keycap(k)+label);delete el.dataset.tip;
   }
-  for(const el of rail.querySelectorAll('[data-act^="b:rudder:"]'))el.dataset.tip=q.rudder;
+  for(const el of rail.querySelectorAll('[data-act^="b:rudder:"]'))delete el.dataset.tip;
  }
  // The mounted wheel follows actual blade travel in updateHandles.
  rail.style.setProperty('--swing',(wheel*41).toFixed(1)+'%');

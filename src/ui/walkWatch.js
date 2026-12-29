@@ -10,24 +10,24 @@ const wheel=`<svg width="26" height="26" viewBox="0 0 32 32" stroke="currentColo
 
 export function walkEntry(){
  return btn('nav:walk',steps+'<span>上甲板</span>'+keycap('⇧ V'),'ghost',
-  'Shift + V · 在甲板上走动，WASD 移动，左键拖动环视',false,
+  '上甲板 · Shift + V',false,
   'id="walkEntry" aria-keyshortcuts="Shift+V" hidden');
 }
 
 export function walkHud(){
  return `<div id="walkHud" hidden>
   <div class="walkKeys">
-   ${btn('nav:pause',ico('pause')+'<span>暂停</span>','','空格 · 暂停或继续',false,'id="walkPause" aria-keyshortcuts="Space"')}
-   ${btn('nav:backHelm',keycap('V')+'<span>返回操船</span>','','V 或 Esc · 回到原操船视角',false,'id="walkBack" aria-keyshortcuts="V Escape"')}
+   ${btn('nav:pause',ico('pause')+'<span>暂停</span>','','空格',false,'id="walkPause" aria-keyshortcuts="Space"')}
+   ${btn('nav:backHelm',keycap('V')+'<span>返回操船</span>','','V / Esc',false,'id="walkBack" aria-keyshortcuts="V Escape"')}
   </div>
-  <div class="wheelRoute" data-tip="WASD 移动 · Shift 快走 · 左键拖动或方向键环视">
+  <div class="wheelRoute">
    <svg width="42" height="42" viewBox="-22 -22 44 44" aria-hidden="true">
     <circle r="19" fill="#122d34" stroke="#947044"/><circle r="17" fill="none" stroke="#dfc990" stroke-dasharray="1 5.676"/>
     <path class="walkNeedle" fill="currentColor" d="M0-16 9 11 0 6-9 11Z"/>
    </svg>
    <span>舵位</span><b></b>
   </div>
-  ${btn('nav:takeWheel',wheel+'接舵'+keycap('F'),'primary','在这里掌舵',false,'id="walkTake" aria-keyshortcuts="F" hidden')}
+  ${btn('nav:takeWheel',wheel+'接舵'+keycap('F'),'primary','接舵',false,'id="walkTake" aria-keyshortcuts="F" hidden')}
  </div>`;
 }
 
@@ -57,11 +57,11 @@ export function updateWalkWatch(root,state){
  if(back&&back.dataset.physical!==String(!!state.physical)){
   back.dataset.physical=String(!!state.physical);
   label(back.querySelector('span'),state.physical?'找舵':'返回操船');
-  back.dataset.tip=state.physical?'V 或 Esc · 看向回舵的路。卡住时按住 Esc 两秒脱困。':'V 或 Esc · 回到原操船视角';
+  back.dataset.tip=state.physical?'找舵 · V / Esc':'返回操船 · V / Esc';
  }
  if(take.dataset&&take.dataset.act!==(tool?'nav:fit-'+tool.key:'nav:takeWheel')){
   take.dataset.act=tool?'nav:fit-'+tool.key:'nav:takeWheel';
-  take.dataset.tip=tool?tool.name:'在这里掌舵';
+  take.dataset.tip=tool?tool.name:'接舵';
   take.innerHTML=(tool?'<span></span>':wheel+'接舵')+keycap('F');
   if(tool)label(take.querySelector('span'),tool.name);
  }

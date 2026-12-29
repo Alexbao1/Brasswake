@@ -47,7 +47,7 @@ test('驮鲸真船、断钟夜新档，八件实体 F 经过 Voyage 主分发，
   assert.equal(v.awayStep,old,key);assert.ok(!v.foot);
   if(page==='instrument'||page==='scope')assert.ok(v[page],key);
   else {assert.equal(v.panel,page);if(key==='chart'||key==='log')assert.equal(v.letter,key==='log')}
-  v.action('ahead');assert.equal(n.gear,0);assert.match(v.message,/接舵/);
+  v.action('ahead');assert.equal(n.gear,0);assert.match(v.message,/离舵中 · 无法转向/);
   v.action(key==='glass'?'foldGlass':key==='spy'?'spy':'close');resumeFitting(v);assert.equal(v.foot,old);
  }
  face(v,'lamp');press(v,'KeyF');assert.equal(reload(c).cruise.cabinLit,false);

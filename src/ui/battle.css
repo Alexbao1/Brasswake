@@ -28,10 +28,10 @@
 .unitOrders span:last-child{white-space:nowrap}
 .unitInfo .gauge{margin:3px 0 5px}
 .targetBox,.infoBrief{position:absolute;top:96px;right:16px;width:260px}
-.infoBrief:not(:empty){background:var(--hud);border:var(--rule);border-top-color:var(--gold);padding:14px 18px 15px;font-size:15px;box-shadow:var(--contrast);pointer-events:auto}
-.infoBrief .briefTitle{display:flex;align-items:center;gap:10px;font-size:17px;color:var(--gold)}
-.infoBrief p{margin:8px 0 10px;color:#d3ddd9}
-.infoBrief .btn.sml{padding:0 11px}
+.infoBrief:not(:empty){background:var(--hud);border:var(--rule);border-top-color:var(--gold);padding:10px 12px;font-size:15px;box-shadow:var(--contrast);pointer-events:auto}
+.infoBrief .actions{display:flex;gap:5px;flex-wrap:nowrap}.infoBrief .iconOnly{margin-left:auto}
+.infoBrief p{margin:8px 0 0;color:#d3ddd9}
+.infoBrief .btn.sml{padding:0 9px}
 .targetBox>.panel{background:var(--hud);padding:13px 17px 14px;pointer-events:auto;font-size:14px}
 .targetBox .iconOnly{width:32px;min-height:30px}.targetBox .row{min-height:31px}
 .targetName h3{font-size:21px;margin-bottom:4px;max-width:137px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -75,12 +75,15 @@
 .ordGrid{border-left:var(--rule);padding-left:12px}
 .orderSlot.btn{padding:0 9px;gap:7px;font-size:15px;letter-spacing:0}
 .orderSlot kbd{padding:1px 5px;min-width:20px}
+/* Each of these two-column cells has 120 design pixels including the key. */
+.fightHud .ordGrid:not(.supportGrid) .orderSlot.btn{gap:3px;padding-inline:4px}
+.fightHud .ordGrid:not(.supportGrid) .orderSlot kbd{padding-inline:3px}
 .orderSlot span{color:inherit}.orderSlot svg{color:#d4c193}.ordGrid .orderSlot span{flex:1}
 .castButton{grid-column:1/-1;text-align:left}
 .castButton b{font-weight:500}.castButton small{margin-left:14px;font-size:13px}
 .castButton.ready{border-color:#63e8d099;color:#acfff2;background:linear-gradient(110deg,#256b6f76,#2778834a)}
 .castButton.ready small{color:#8fe6dc}
-.ordHint{display:flex;align-items:center;justify-content:space-between;padding:6px 16px 8px;border-top:1px solid var(--line)}
+.ordHint{display:flex;align-items:center;justify-content:center;gap:25px;padding:6px 16px 8px;border-top:1px solid var(--line)}
 .ordHint .hotkey{color:#a8bdc2;font-size:13px}.ordHint kbd{font-size:12px;padding:1px 4px}
 .starHelp{position:absolute;right:16px;bottom:15px;display:flex;gap:8px}
 .starHelp button.btn{background:var(--hud);border:var(--rule);box-shadow:var(--contrast)}

@@ -107,7 +107,7 @@ export function addShip(c,type,origin,{name,join=true,health=1,paint,division,pa
  if(!knows(c,type)){
   c.collection.push(type);c.catalog[type]={day:c.day,origin};
   const skin=LIVERIES.find(l=>l.unlock===c.collection.length);
-  if(skin)entry(c,'新外观 · '+skin.name,'全舰开放，可在船坞更换。','典藏');
+  if(skin)entry(c,'新外观 · '+skin.name,'已为全舰解锁','典藏');
   if(c.track===type)c.track='';
  }
  entry(c,'新舰入列 · '+v.name,typeName(type)+' · '+stats(v).role+'　'+origin,'舰籍');
@@ -120,17 +120,17 @@ export function removeCheck(c,id){
  return '';
 }
 export function roster(c,id,mode){
- if(!inPort(c))return '请先靠港再调整主队';
+ if(!inPort(c))return '未靠港';
  const oldFlag=c.fleet[0];
  const v=ship(c,id),i=c.fleet.indexOf(id);
  if(!v)return '舰船不在本公司';
- if(assigned(c,id))return '请先在商队页召回这艘船';
+ if(assigned(c,id))return '商队在航';
  if(mode==='reserve'){
   if(i<0)return '已在预备队';
   const error=removeCheck(c,id);if(error)return error;c.fleet.splice(i,1);
  }else{
   if(i<0){
-   if(c.fleet.length>=MAX_FLEET)return '主队最多 '+MAX_FLEET+' 艘，先移出其他舰船';
+   if(c.fleet.length>=MAX_FLEET)return '主队最多 '+MAX_FLEET+' 艘';
    c.fleet.push(id);
   }
   if(mode==='flag'){c.fleet=c.fleet.filter(q=>q!==id);c.fleet.unshift(id)}
@@ -169,7 +169,7 @@ export function shortage(c,p){
 }
 export function checkRefit(c,v,p,r=invoice(v,p)){
  if(!r)return '配置与本舰不兼容';
- if(assigned(c,v.id))return '调回港口后可以改装';
+ if(assigned(c,v.id))return '商队在航';
  if(LIVERIES[p.skin].unlock>c.collection.length)return '尚未解锁此外观';
  const s=stats(trial(v,p));
  // A ferry's existing engine mounts can always take their own machinery
@@ -177,12 +177,11 @@ export function checkRefit(c,v,p,r=invoice(v,p)){
  const fitting=c.firstRun&&v.drivetrain==='sail'&&s.drive!=='sail'&&r.items.find(item=>item.slot===1);
  if(fitting){
   const stage=yardStage(c);
-  if(stage===YARD.local)return '先去一座外港。跑满两趟能装分轴舵机，双胀蒸汽机得去大船台。';
-  if(fitting.i===1&&stage<YARD.offshore)return '双胀蒸汽机需要大船台。跑满三趟，靠过三座不同的港口。';
-  if(stage<YARD.steam)return '再跑一趟就能装分轴舵机，回白鲸湾也行。';
+  if(fitting.i===1&&stage<YARD.offshore)return '双胀蒸汽机 · 大船台 · 3 趟 / 3 港';
+  if(stage<YARD.steam)return '分轴舵机 · 2 趟 / 2 港';
  }
- if(s.shortHold)return '船内空间不足，需再腾出 '+s.shortHold+' 箱舱位';
- if(c.fleet.includes(v.id)&&free(c)+s.cargo<stats(v).cargo)return '请先卸货，改装后舱位不足';
+ if(s.shortHold)return '舱位还差 '+s.shortHold+' 箱';
+ if(c.fleet.includes(v.id)&&free(c)+s.cargo<stats(v).cargo)return '改装后舱位不足';
  if(!canPay(c,r))return '还缺 '+shortage(c,r);
  return '';
 }
@@ -232,7 +231,7 @@ export function blueprint(c,type,slot=0){
 export function commission(c,type,slot=0,seal){
  const err=blueprint(c,type,slot);if(err)return err;
  const paper=paperwork(c,type,slot);
- if(!paper||seal!=null&&seal!==paper.stamp)return '这艘实舰已离开船台，请重新验船';
+ if(!paper||seal!=null&&seal!==paper.stamp)return '该舰已离台';
  const p=hullQuote(c,type,slot);if(!canPay(c,p))return '还缺 '+shortage(c,p);
  payment(c,p,'造舰 · '+typeName(type),'船坞');
  addShip(c,type,paper.drivetrain==='sail'?'帆船新造':['船台建造','海试交付','寄售转籍'][slot],{paper});

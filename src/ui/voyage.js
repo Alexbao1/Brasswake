@@ -45,7 +45,7 @@ import {helmHandles} from './helmHandles.js';
 import {HelmConsole} from '../view/helmConsole.js';
 import {fitHands,releaseHelm,courseIndex} from './workingHelm.js';
 import {helmPlan} from '../game/helmPlan.js';
-import {atNewHelm,localMark,aimAt,pilotNote,markGlance} from './deckStation.js';
+import {localMark,aimAt,pilotNote,markGlance} from './deckStation.js';
 import {openGlass,closeGlass,adjustGlass,shootGlass,glassKeys,glassAim,drawGlass,penAction,pointGlass,rewindGlass} from './skyGlass.js';
 import {likeness,printBoats} from './portraits.js';
 import {contactLayout,shipFootprint} from './contactLayout.js';
@@ -96,14 +96,14 @@ function markup(c,full,drill,layout){
   <div class="navShade fill"></div>${deskMarkup()}<aside id="firstSail" aria-label="首航练习" hidden></aside>
   <div class="watchTop">
    <div class="navBrand hflex">${emblem(53)}<div><strong id="navRegion">断瓷海</strong>
-   <small>${drill?'本港练习 · 不计损耗':`第 ${c.day} 天　·　${ico('credits',15)} ${comma(c.credits)}`}</small></div>
-   ${drill?btn('drill:start','重来','sml ghost','回到交舵点，商会存档保持不变'):taskPin()}</div>
+   <small>${drill?'本港练习':`第 ${c.day} 天　·　${ico('credits',15)} ${comma(c.credits)}`}</small></div>
+   ${drill?btn('drill:start','重来','sml ghost','回到交舵点'):taskPin()}</div>
    <div id="passageNote"><div class="hflex gap"><b id="lessonTitle"></b><div id="lessonHide"></div></div>
     <div id="lessonSpeech"></div><div id="lessonAction"></div><div id="passageFacts"></div><div id="pursuit"></div>
    </div>
   </div>
   ${coursePlate()}${leewayBoard(plant==='sail')}<div id="glassDesk"></div><div id="nearLens" hidden></div><output id="leverReadout" hidden></output>
-  <div class="watchButtons hflex">${btn('nav:view','俯视','ghost','滚轮或 V 换视角 · 拖动环视，双击回正 · O 望远镜 · N 笔记',false,'id="navView"')+btn('nav:pause',ico('pause'),'ghost','暂停航行 · 空格',false,'id="navPause"')+'<span class="timeDial">'+btn('nav:rate:toggle','1×','ghost','点击切换直航自动加速',false,'id="navRate" aria-label="自动加速"')+'</span>'+iconBtn('guide','info','船长手册 · F1','ghost')+iconBtn(drill?'nav:drillMenu':'menu','gear','暂停菜单 · Esc','ghost')}${walkEntry()}</div>
+  <div class="watchButtons hflex">${btn('nav:view','俯视','ghost','视角 · V',false,'id="navView"')+btn('nav:pause',ico('pause'),'ghost','暂停航行 · 空格',false,'id="navPause"')+'<span class="timeDial">'+btn('nav:rate:toggle','1×','ghost','自动加速',false,'id="navRate" aria-label="自动加速"')+'</span>'+iconBtn('guide','info','按键表 · F1','ghost')+iconBtn(drill?'nav:drillMenu':'menu','gear','暂停菜单 · Esc','ghost')}${walkEntry()}</div>
   ${walkHud()}
   <button type="button" id="calfCall" data-act="nav:calf" hidden><b></b><span>举镜看看</span></button>
   <div id="contactLabels"></div><div id="wingBubble" role="status" aria-live="polite" hidden></div>
@@ -112,22 +112,22 @@ function markup(c,full,drill,layout){
    <div id="wingCall" role="status" aria-live="polite"></div>
    <div class="hflex gap">${btn('nav:fleet',ico('fleet',23)+'舰队　'+ships.length+keycap('Tab'),'ghost')}<button id="navForm" class="push" ${act('nav:cycle')} data-tip="舰队指令 · C"></button></div>
    <div id="stationNote"></div>
-   <button ${act('nav:fleet')} class="navFleetRows" aria-label="${esc(ships.map(v=>v.name).join('、'))} · 舰况和货舱" data-tip="查看舰队与货舱 · Tab">
+   <button ${act('nav:fleet')} class="navFleetRows" aria-label="${esc(ships.map(v=>v.name).join('、'))} · 舰况和货舱" data-tip="舰队与货舱 · Tab">
     ${ships.slice(0,3).map(v=>`<div data-wing="${v.id}">${likeness(v).replace('<img ','<img style="width:52px;height:30px;object-fit:contain" ')}${full?`<span class="ellipsis">${esc(v.name)}</span>`:''}${gauge(v.health,v.health<.4?'low':'')}${full?`<b>${percent(v.health)}</b>`:''}</div>`).join('')}
     ${full?'':`<span class="navHold">${ico('cargo',16)} <span id="holdTotal">${weight(c.cargo)} / ${capacity(c)}</span></span>`}
    </button>
    ${watchKeys()}
   </div>
   <div class="helmBox pedestal" data-yard="${layout.family}">
-   <div class="wheelInfo"><button id="wheelLabel" data-act="nav:console" data-tip="让小满介绍这套操作盘">正舵</button><i id="wheelAngle"></i><b id="engineLabel"></b></div>
+   <div class="wheelInfo"><button id="wheelLabel" data-act="guide:helm" data-tip="按键表 · F1">正舵</button><i id="wheelAngle"></i><b id="engineLabel"></b></div>
    <div id="actionAtSea" class="hflex gap"></div>
    <div class="helmBar handleRail mounted" data-plant="${plant}">${helmHandles(plant,false,layout,!!c.cruise.ember)}</div>
   </div>
   <div class="watchStation">
-  <button class="sightAt" ${act('nav:sight')} data-tip="${c.cruise.ember?'R 取烬镜 · 两次读角共印一张。望灯不耗烬膜。':'R 取六分仪 · 拖动找天体，滚轮对齐倒影。测绘三次后可用 Shift + R 请航海士代测。'}">${keycap('R')} <span id="navSky"></span></button>
-  <button id="watchChart" class="watchMap" ${act('nav:map')} data-tip="打开${drill?'练习说明':'群岛海图'} · M">
+  <button class="sightAt" ${act('nav:sight')} data-tip="${c.cruise.ember?'烬镜 · R':'六分仪 · R'}">${keycap('R')} <span id="navSky"></span></button>
+  <button id="watchChart" class="watchMap" ${act('nav:map')} data-tip="${drill?'练习':'群岛海图'} · M">
    <canvas id="navMini" width="432" height="330"></canvas>
-   <span id="watchChartKey">${ico('chart',19)} ${drill?'练习说明':'群岛海图'} ${keycap('M')}</span>
+   <span id="watchChartKey">${ico('chart',19)} ${drill?'练习':'群岛海图'} ${keycap('M')}</span>
   </button>
  </div></div><div id="navPanel"></div>`;
 }
@@ -165,7 +165,7 @@ export class Voyage{
   v.pilothouse=new Pilothouse(v);
   this.observe();this.reported=this.n.lastImpact;
   this.vesselHover=new VesselHover(this);
-  if((this.mode!=='chart'||this.c.trips)&&!(this.c.tide&&this.c.firstRun?.lesson==='letter'))atNewHelm(this);
+
  }
  leaveWatch(){
   if(this.railReturn)return this.railReturn;
@@ -430,7 +430,7 @@ export class Voyage{
  }
  select(point){
   if(this.method==='course')this.bearingTo(point);
-  else if(this.method==='pilot'&&point.kind!=='port')this.a.say('请在海图上选择一个港口',true);
+  else if(this.method==='pilot'&&point.kind!=='port')this.a.say('未选港口',true);
   else this.plot(point,this.method==='pilot');
  }
  turnGlass(step,shift){
@@ -472,7 +472,7 @@ export class Voyage{
   if(key==='sight'&&event?.shiftKey)key='crewSight';
   if(blockedDuringLesson(this,key,param))return;
   if(this.instrument&&!['sight','lookGlass','nextGlass','adoptGlass','trimGlass','glassPen','foldGlass','pause','horn'].includes(key)){
-   if(key==='rate'){a.say(n.ember?'先收起烬镜。':'先收起六分仪。');return}
+   if(key==='rate'){a.say('观测中');return}
    closeGlass(this);
   }
   if(this.drill){
@@ -499,7 +499,7 @@ export class Voyage{
   }
   switch(key){
    case 'pause':this.paused=!this.paused;this.resetInput();break;
-   case 'console':atNewHelm(this,true);break;
+
    case 'water':case 'sheet':case 'markCourse':case 'trimCourse':
     if(key==='trimCourse'&&!n.path.length)n.tack=0;
     commandWatch(this,key,param,event);break;
@@ -519,7 +519,7 @@ export class Voyage{
     break;
    }
    case 'lever':{
-    if(!setLever(n,Number(param))){a.say(this.lead.drive==='living'?'先按 Z，游起来后再拖上弧。':'起锚后接手操舵，再拖动上弧。');break}
+    if(!setLever(n,Number(param))){a.say(n.anchor!=='up'?'未起锚':'非手操');break}
     this.paused=false;this.rate=1;this.refresh=0;
     a.audio.play(this.lead.drive==='sail'?'canvas':'telegraph');break;
    }
@@ -557,8 +557,8 @@ export class Voyage{
    case 'ink':{
     if(!this.letter||this.panel!=='map'||this.drill)break;
     const slip=markSlip(n,param==='invoice'?get('navMap')?.invoicePin:get('navMap')?._ink);
-    if(!slip){a.say('把笔尖挪到你要去的地方。');break}
-    if(n.job){a.say('货还在往船上搬，等收好了再走。');break}
+    if(!slip){a.say('未落笔');break}
+    if(n.job){a.say('装货中');break}
     if(unknownFurnace(c)&&n.home===0)n.passage.pin=slip.pin;
     this.lampHint=null;delete n.lightHint;this.lightBook=false;
     this.rate=1;this.bearingTo(slip.pin);break;
@@ -594,8 +594,8 @@ export class Voyage{
     else{
      const slip=n.anchor==='down'&&!this.drill&&fisherSlip(c);
      if(!holdCourse(n,slip?slip.course:this.lead.h))break;
-     a.say('舵手保持船头朝向 '+heading(n.hold)+' · 打舵接手');
-     if(slip){this.rate=1;a.persist()}
+     if(slip){this.rate=1;a.audio.play('order',.52);a.persist()}
+     else a.say('保向 '+heading(n.hold));
     }
     break;
    }
@@ -617,7 +617,7 @@ export class Voyage{
     const err=orderLaunch(this.convoy);
     if(err){a.say(err,true);break}
     this.rate=1;this.paused=false;this.resetInput();this.refresh=0;
-    a.say(n.launch?'小艇从船头带缆。你掌舵，X 松缆。':'小艇回船了。');
+    a.say(n.launch?'艏缆拖带':'小艇已收回');
     a.audio.play('lines');a.persist();break;
    }
    case 'warp':{
@@ -637,10 +637,7 @@ export class Voyage{
    }
    case 'view':{
     this.changeView(this.mode==='chart'?'pilot':this.mode==='pilot'&&!realCabin(this)?'bow':'chart');
-    if(!this.photo){
-     if(this.mode!=='chart')atNewHelm(this);
-     a.audio.play('order',.33);
-    }
+    if(!this.photo)a.audio.play('order',.33);
     break;
    }
    case 'sight':{
@@ -666,7 +663,7 @@ export class Voyage{
    }
    case 'foldGlass':closeGlass(this);break;
    case 'crewSight':{
-    if(n.job){a.say('甲板上正忙着，等一等。');break}
+    if(n.job){a.say('甲板忙');break}
     const err=beginSight(this.convoy);if(err){a.say(err,true);break}
     this.releaseMark();this.rate=1;this.paused=false;
     a.audio.play('order');break;
@@ -688,11 +685,10 @@ export class Voyage{
      const origin=rangeOrigin(n,goal,this.sightings?.fog);
      const gap=Math.ceil(dist(origin,goal)-radius(goal));
      const how=goal.kind==='port'?'进港':'打捞';
-     a.say((gap>0?(origin===n.plot?'图上还差约 ':'还差 ')+(gap>=1000?(gap/1000).toFixed(1)+' 千米':gap+' 米')+'。':'')+
-      (auto?'先让领航员把船停稳。':'靠近后抛锚，停稳再按 F '+how+'。'));
-    }else if(goal?.kind==='enemy')a.say('还离得远。靠近后再决定要不要打。');
-    else if(goal?.kind==='trace')a.say('到了附近再仔细瞧瞧。按 M 看海图。');
-    else a.say('这儿没什么事。按 M 看看海图吧。');
+     a.say(gap>0?(origin===n.plot?'图距约 ':'还差 ')+(gap>=1000?(gap/1000).toFixed(1)+' 千米':gap+' 米'):auto?'领航中':how+' · 未停稳');
+    }else if(goal?.kind==='enemy')a.say('不在接战范围');
+    else if(goal?.kind==='trace')a.say('未抵达');
+    else a.say('附近无目标');
     break;
    }
    case 'bearing':{
@@ -701,7 +697,7 @@ export class Voyage{
     else if(this.focusMark)this.releaseMark();
     else if(!n.sight){
      const mark=localMark(this);
-     if(!mark){a.say('附近没有看得清的货箱或泊位。');break}
+     if(!mark){a.say('未见货箱或泊位');break}
      if(this.mode==='chart')this.changeView('bow');
      this.focusMark=mark.key;this.rate=1;
     }
@@ -720,16 +716,16 @@ export class Voyage{
     if(!n.job)break;
     const {kind}=n.job;
     n.job=null;delete n.detail;a.persist();
-    a.say(kind==='barge'?'小艇先回去了。':kind==='lift'?'这趟先不捞了。货还在水上。':'缆没系上，船还锚着。');break;
+    a.say(kind==='barge'?'已取消接驳':kind==='lift'?'已中止打捞':'系缆中止 · 锚泊');break;
    }
    case 'contact':this.interact(this.objects.find(q=>q.key===param));break;
    case 'skill':case 'patch':case 'volley':case 'battery':
     return deckAction(this,key,param);
    case 'guide':{
-    if(n.approach?.stage==='helm'){a.say('正在手动靠泊 · 如需接驳，在 M 海图选择外锚地');break}
+    if(n.approach?.stage==='helm'){a.say('手动靠泊中');break}
     const goal=this.goal();
     if(lookingForCrates(c)&&!goal){
-     a.say('按 L 翻老许的口信，照着他说的方向走。');break;
+     a.say('老许的口信 · L');break;
     }
     if(unknownFurnace(c)&&(!goal||goal.pencil)){
      this.openLetter();break;
@@ -765,13 +761,13 @@ export class Voyage{
     if(!f){this.toggle('flags');break}
     if(!f.execute&&key==='cycle'){
      if(this.panel)this.toggle('');
-     else a.say('已有 '+f.ready+'/'+f.total+' 艘回旗，再等 '+Math.ceil(f.left)+' 秒');
+     else a.say('回旗 '+f.ready+'/'+f.total+' · '+Math.ceil(f.left)+' 秒');
      break;
     }
     const problem=lowerFlag(n);
     if(problem){a.say(problem,true);break}
     this.paused=false;this.rate=1;this.toggle('');a.audio.play('bell',.65);
-    a.say(n.anchor==='down'?'已落旗 · 开船后再换阵':'落旗 · 各舰驶向'+formations[n.form]+'阵位');a.persist();break;
+    a.say(n.anchor==='down'?'已落旗 · 锚泊':'落旗 · '+formations[n.form]);a.persist();break;
    }
    case 'recall':cancelFlag(n);this.toggle('');a.persist();break;
    case 'form':{
@@ -799,9 +795,9 @@ export class Voyage{
  covered(key){
   if(!key||canName(this.c,key))return false;
   if(key==='p1'&&!this.c.tide)this.openLetter();
-  else if(/^p\d+$/.test(key))this.a.say('还没认出那个港。再靠近些，找找岸上的灯。');
-  else if(key==='c0'||key==='shoal0')this.a.say('渔船只说了个大概。按 R 量太阳，L 翻口信。');
-  else this.a.say('还没看见黑旗。先找帆影。');
+  else if(/^p\d+$/.test(key))this.a.say('港口未辨认');
+  else if(key==='c0'||key==='shoal0')this.a.say('方位不明');
+  else this.a.say('未见黑旗');
   return true;
  }
  goal(){
@@ -853,13 +849,13 @@ export class Voyage{
   }
   const from=this.panel==='map'&&!visual?(this.divider||sheetOrigin(this.n)):chartOrigin(this.n);
   if(!visual&&dist(from,point)<5){
-   this.a.say('两脚挨得太近，量不出方向。试试把图放大。');return;
+   this.a.say('尺距过短');return;
   }
   const course=direction(visual?this.lead:from,point);
   if(visual&&from!==this.lead)point={x:from.x+point.x-this.lead.x,z:from.z+point.z-this.lead.z};
   if(!holdCourse(this.n,course))return;
   this.recordPoint(point);
-  this.a.say('舵手保持 '+heading(course)+' · 打舵接手');
+  this.a.say('保向 '+heading(course));
  }
  plot(point,precision=false){
   if(this.drill)return;
@@ -869,15 +865,15 @@ export class Voyage{
   if(point){
    const near=observedLocally(this.n,point,this.sightings?.fog);
    if(estimated(this.n)&&!canDelegate(this.n,near)){
-    this.a.say(this.n.plot?.battleAt!=null?'交火后还没核对过船位。按 R 观测，或自己掌舵。':'船位已经拿不准了。先按 R 量一量，再交给领航员。');return;
+    this.a.say(this.n.plot?.battleAt!=null?'战后船位未校准':'船位不明');return;
    }
    if(this.n.passage&&!point.kind&&point.beacon==null&&!charted(this.n.survey,point)){
-    this.a.say('那片水还没画过。先用罗经定方向，自己留意浅滩。');return;
+    this.a.say('未测绘海域');return;
    }
   }
-  if(!point){this.a.say('目标已不在视野中，可以打开海图查看上次目击的位置。');return}
+  if(!point){this.a.say('目标已离开视野');return}
   const anchored=this.n.anchor==='down';
-  if(!sailTo(this.n,point,precision)){this.a.say(this.n.job?'甲板作业结束后才能领航':'航道受阻或锚机未停',true);return}
+  if(!sailTo(this.n,point,precision)){this.a.say(this.n.job?'甲板作业中':'航道受阻或锚机未停',true);return}
   if(anchored&&this.n.anchor==='weigh')this.a.audio.play(this.lead.drive==='living'?'order':'weigh');
   this.recordPoint(point);
  }
@@ -912,8 +908,8 @@ export class Voyage{
  finished(work){
   const {a,c,n}=this;
   if(work.kind==='abort'){
-   if(work.barge){a.say('没接上。等船停稳了再招呼一声。',true);return}
-   a.say(work.lifting?'货没能搬上来。靠近些，抛锚停稳再试。':'没系上缆。靠近黄标，抛锚停稳再试。',true);return;
+   if(work.barge){a.say('接驳失败',true);return}
+   a.say(work.lifting?'打捞中断':'系缆失败',true);return;
   }
   if(work.kind==='lines'){this.land(work.id);return}
   if(work.kind==='barge'){
@@ -935,7 +931,7 @@ export class Voyage{
   if(first?.crew==='away'&&first.lesson!=='skip')first.lesson='done';
   a.persist();
   if(!p.id&&c.tide?.lifted&&!c.tide.paid&&!left){a.say('小满　「这本是我爹的！等等，油布里还夹着幅画。」');return}
-  a.say('捞起'+nameOf(p.k)+' '+work.count+' 箱。'+(left?'水上还剩 '+left+' 箱，卸货后可以再来。':free(c)?'还能装 '+free(c)+' 箱。':'船舱满了。'));
+  a.say('捞起'+nameOf(p.k)+' '+work.count+' 箱。'+(left?'水上还剩 '+left+' 箱':free(c)?'还能装 '+free(c)+' 箱。':'船舱满了。'));
  }
  readCompass(){
   const n=this.n;
@@ -1022,13 +1018,13 @@ export class Voyage{
     if(n.lightHint===lamp.number)delete n.lightHint;
     if(!this.drill&&!n.report){
      const count=Object.keys(n.survey.lights).length;
-     a.say((count===lights.length?'最后一盏！灯塔簿已集齐 · ':'望见了')+lamp.name+'　'+count+' / '+lights.length+'　·　M 看海图');
+     a.say((count===lights.length?'最后一盏！灯塔簿已集齐 · ':'望见了')+lamp.name+'　'+count+' / '+lights.length);
      a.audio.play('seal',.6);a.persist();
     }
    }
    if(convoy.foundRoad){
     convoy.foundRoad=false;this.rate=1;this.refresh=0;a.persist();
-    if(!n.report){a.say('看见赤炉港的灯了！已记下港口，减速准备靠岸。');a.audio.play('seal',.58)}
+    if(!n.report){a.say('发现赤炉港');a.audio.play('seal',.58)}
    }
    if(convoy.discovery){
     const found=convoy.discovery;convoy.discovery=null;
@@ -1040,7 +1036,7 @@ export class Voyage{
     if(!this.drill&&!n.report){
      const teaching=found.id===0&&n.passage&&guidingToCrates(this);
      if(!teaching)a.say(n.passage&&found.id===0&&!observedLocally(n,found,this.sightings.fog)?
-      '僚船瞧见箱子了！海图上做了记号，再靠近些按 H 看。':'看见'+found.name+'了，海图上已经标好。');
+      '僚船发现货箱':'发现'+found.name);
      a.audio.play('bell',.47);
     }
    }
@@ -1405,7 +1401,7 @@ export class Voyage{
    const caption=p.name+(p.intel?.tier===3?' · '+p.types.length+' 艘':'');
    if(label._caption!==caption){
     label.innerHTML=ico(icon[p.kind],19)+esc(caption);label._caption=caption;
-    label.dataset.tip=passageText(this.c,p)+'　·　点击接近或'+contactAction(p);
+    label.dataset.tip=passageText(this.c,p)+' · '+contactAction(p);
     label._size=null;label.hidden=false;
    }
    const chosen=goal?.key===p.key;

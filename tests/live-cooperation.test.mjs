@@ -42,7 +42,7 @@ test('展开协作 · 伤船、救护船和最后一次行动真实对应，浏�
 test('展开协作 · 传声取当前路径，已发旗令在途仍用原路线，收旗后反映新位置',()=>{
  const {w,a,view}=trial();
  a.relics=['echo'];
- assert.match(view('echo').now,/可以走声路/);
+ assert.match(view('echo').now,/声路可用/);
  assert.equal(order(w,[1],'pennant',{ship:a.id,tactic:'rear'}),'');
  const due=a.watch.pending.due;a.x=-470;
  assert.match(view('echo').now,/等候回声传令/);
@@ -147,5 +147,5 @@ test('规则 12 · 船号与战斗 id 分离，多选、清空、失能和舰技
  assert.match(draw(),/已选 1 \/ 1/);
  assert.doesNotMatch(draw(),/pennant:pick:2"|观测舰&lt;&amp;&gt;47/);
  app.modal.arg={ship:a.id};assert.match(draw(),/已选 0 \/ 1/);
- assert.match(draw(),/请先选僚舰/);
+ assert.match(draw(),/未选僚舰/);
 });

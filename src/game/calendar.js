@@ -116,12 +116,12 @@ function surprise(c,r,cleared=false){
  }
 }
 export function sail(c,to,mode='normal',{cleared=false}={}){
- if(c.encounter||c.battle)return '请先处理眼前的事件';
+ if(c.encounter||c.battle)return '事件未结';
  const r=legInfo(c,c.at,to,c.fleet,mode);
- if(!r)return '请选择其他港口';
+ if(!r)return '目的港无效';
  if(c.credits<r.cost){
-  const due='航费还差 '+comma(r.cost-c.credits)+' 银铢。';
-  return due+(c.cruise?.underway?'按 M 选「外锚地」，点'+PORTS[c.at].name+'免费返航。':'可先卖货或接一趟短驳。');
+  const due='航费还差 '+comma(r.cost-c.credits)+' 银铢';
+  return due+(c.cruise?.underway?' · '+PORTS[c.at].name+'免费返航':'');
  }
  if(free(c)<0)return '主队超载';
  earn(c,-r.cost,PORTS[c.at].name+' → '+PORTS[to].name,'航行');
@@ -163,7 +163,7 @@ export function evade(c,choice){
  c.encounter=null;return '';
 }
 export function explore(c,key=''){
- if(c.encounter||c.battle)return '请先处理眼前的事件';
+ if(c.encounter||c.battle)return '事件未结';
  const here=POOLS.wild.filter(k=>NESTS[k].at===c.at&&!knows(c,k));
  if(!here.length)return '当地已没有未登记的远洋目击';
  const tracked=here.includes(c.track)?c.track:here[0];

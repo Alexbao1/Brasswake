@@ -36,7 +36,7 @@ export function readContact(c,p,fog=fogAt(c)){
   return {tier:2,motion,title:'陌生船队',detail:forms.join('、')+'船 · 约 '+p.types.length+' 艘',signal:'还辨不清船型，别急着追。'};
  }
  const expert=rivalAt(c,p.id),brief=scoutBrief(c,p);
- return {tier:3,motion,origin:ORIGINS[patrolOrigin(p.id)].name,title:(expert?expert.name+' · ':'')+p.name,detail:brief.fleet||typeName(p.types[0]),signal:brief.level+' · '+brief.tip};
+ return {tier:3,motion,origin:ORIGINS[patrolOrigin(p.id)].name,title:(expert?expert.name+' · ':'')+p.name,detail:brief.fleet||typeName(p.types[0]),signal:[brief.level,brief.tip].filter(Boolean).join(' · ')};
 }
 export function reportedMark(c,id){
  const n=c.cruise,last=n.survey?.reports?.[id];
@@ -90,7 +90,7 @@ function rumour(c,key,state){
  const d=enemy?290:118,sign=id%2?1:-1;
  const {x,z}=safePoint({x:p.x+sign*d,z:p.z-d*.59},94);
  return {x,z,key,kind:'trace',name:enemy?'传闻中的巡航海域':'漂流物出没的海域',
-  note:enemy?'这里只标出了大致海域。等瞭望手看到帆影，再决定怎么走。':'到了附近，留意水面上的货箱。'};
+  note:enemy?'巡航范围 · 待目击':'漂流货箱 · 待目击'};
 }
 export function captainTarget(c,key){
  const state=chartSightings(c),known=state.visible.find(p=>p.key===key);

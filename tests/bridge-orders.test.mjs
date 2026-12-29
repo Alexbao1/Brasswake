@@ -65,10 +65,11 @@ test('所有演练舰型 × 四个来向，显示建议不消费随机数、装�
  }
 });
 
-test('教学按实际射界、任务和暂停状态选择，舷炮、舰艏、冲角、支援、登舰各自可达',()=>{
+test('舰桥状态按实际射界、任务和暂停状态选择，舷炮、舰艏、冲角、支援、登舰各自可达',()=>{
  assert.equal(read(drill('kite','line')).key,'Q');
- assert.match(read(drill('kite','line')).text,/开战/);
- assert.doesNotMatch(read(drill('kite','line'),false).text,/开战/);
+ const shot=drill('kite','line'),cue=read(shot);
+ assert.equal(cue.text,'左舷 7 门可射');assert.equal(cue.inline,true);
+ assert.deepEqual(read(shot,false),cue);
  assert.equal(read(drill('manta')).key,'G');
  assert.equal(read(drill('lance')).key,'G');
  assert.match(read(drill('mortar')).text,/高抛/);
@@ -84,7 +85,8 @@ test('教学按实际射界、任务和暂停状态选择，舷炮、舰艏、�
  assert.equal(read(firing).key,'play');
  const load=drill('kite','line','kite');
  assert.equal(order(load,[1],'fire',{target:3}),'');
- assert.match(read(load).text,/空格.*装填/);
+ assert.equal(read(load).key,'play');assert.equal(read(load).text,'装填中 · 暂停');
+ assert.doesNotMatch(read(load,false).text,/暂停/);
 });
 
 test('同现的舰艏误伤、起火和夺船，警告可见且没有自动射击或抢修',()=>{

@@ -27,13 +27,18 @@ function fleetLine(f,enemy){
  </div>`;
 }
 function mission(report,d){
- const obj=!report.preview&&d.objective,goal=typeof d.goal==='string'&&Object.hasOwn(GOALS,d.goal)?GOALS[d.goal]:'海上交战';
+ // Guard summaries historically point at the flagship. The bell drill
+ // identifies the actual ferry separately by battle id, not hull serial.
+ const ferry=report.bell&&Array.isArray(report.log)&&report.log.find(t=>t?.team===0&&t.id===report.bell.cargo);
+ const obj=!report.preview&&(report.bell?ferry&&{name:ferry.name,status:ferry.status,
+  remaining:Math.max(0,Math.round(ferry.end)),capacity:Math.round(ferry.max)}:d.objective);
+ const goal=report.bell?'护送满仓驶出西堤':typeof d.goal==='string'&&Object.hasOwn(GOALS,d.goal)?GOALS[d.goal]:'海上交战';
  const status=obj?.status==='prize'?'已被接管':obj?.status==='disabled'?'失去战力':
   obj?.status==='escaped'?'已离场':obj?.status==='safe'?'仍可作战':'';
- const subject=obj?`<div class="debriefSubject">${limited(ship(obj))}<span>${status} · 舰体 ${pretty(obj.remaining)} / ${pretty(obj.capacity)}</span></div>`:'';
+ const subject=obj?`<div class="debriefSubject">${limited(ship(obj))}<span>${status?status+' · ':''}舰体 ${pretty(obj.remaining)} / ${pretty(obj.capacity)}</span></div>`:'';
  return `<section class="debriefMission">
   <div class="debriefGoal"><h3>${ico('flag',18)}${word(goal)}</h3>
-   ${limited(word(report.reason,report.preview?'返回后可继续演练':'战斗结束'),'debriefReason')}${subject}
+   ${!report.preview&&report.reason?limited(word(report.reason),'debriefReason'):''}${subject}
   </div>
   <div class="debriefForces">
    <div class="debriefCaptions"><span>可战舰数</span><span>舰体总量　开战 → ${report.preview?'当前':'结束'}</span></div>
@@ -42,8 +47,8 @@ function mission(report,d){
  </section>`;
 }
 
-function bowTotals(b){
- return `<div class="debriefBowCount"><span>实发 <b>${count(b.shots)}</b> 发</span><span>有效命中 <b>${count(b.hits)}</b> 发</span>
+function bowTotals(b,hit='有效命中'){
+ return `<div class="debriefBowCount"><span>实发 <b>${count(b.shots)}</b> 发</span><span>${hit} <b>${count(b.hits)}</b> 发</span>
    <span>伤及 <b>${count(b.contacts)}</b> 艘次</span></div>`;
 }
 function bowRow(bow,enemy=false){
@@ -61,8 +66,8 @@ function barrageRow(m){
  const b=m.first,arc=m.device==='mortar'?' ±'+count(b.arc)+'°':'';
  return `<section class="debriefBow ${m.team?'debriefBowEnemy':''}">
   <div><h3>${ico('target',18)}${m.team?'敌方':'我方'}${word(b.action)}${arc}</h3>
-   ${limited('首发 '+seconds(b.atMs)+' · '+ship(b)+' · 爆炸伤敌计为命中')}
-  </div>${bowTotals(m)}
+   ${limited('首发 '+seconds(b.atMs)+' · '+ship(b))}
+  </div>${bowTotals(m,'爆炸命中')}
  </section>`;
 }
 // A mixed fleet may fire six distinct sets of mounted weapons in addition
@@ -120,7 +125,7 @@ function batteryTable(d){
   <table aria-label="我方侧舷炮"><thead><tr><th>舷侧</th><th>齐射</th><th>实发</th><th>有效命中</th><th>命中率</th></tr></thead>
    <tbody>${batteryLine(d.port,'左舷')}${batteryLine(d.starboard,'右舷')}</tbody>
   </table>
-  <div class="debriefDual"><b>双舷窗口 ${count(d.dual.count)} 次</b><span>同舰两舷首发相隔 ≤ ${secondsLimit} 秒</span></div>
+  <div class="debriefDual"><b>双舷窗口 ${count(d.dual.count)} 次</b><span>同舰首发间隔 ≤ ${secondsLimit} 秒</span></div>
   ${example}
  </section>`;
 }
@@ -148,22 +153,28 @@ function evidence(d){
   return `<section class="debriefDetail">
    <h3>${ico('hull',18)}我方纵贯 <b>${count(n)} 次</b></h3>
    ${limited(seconds(best.atMs)+' · '+ship(best)+' · '+side(best.side))}
-   ${limited('最深一击穿过「'+word(best.target)+'」'+count(best.parts)+' 舱','debriefEvent')}
+   ${limited('最深纵贯 · 「'+word(best.target)+'」 '+count(best.parts)+' 舱','debriefEvent')}
    ${cutaway(best)}
-   <p>单发在同一敌舰上连续损伤至少三舱。</p>
   </section>`;
  }
  const feat=d.fleet.featured;
  const blast=Array.isArray(d.barrage)&&d.barrage.slice(0,4).find(m=>m&&!m.team&&m.mostTargets>1);
- let detail='本场未记录到连续损伤三舱的舷炮或舰艏炮弹。';
- if(d.bow.mostTargets>1)detail='舰艏炮一发伤及 '+count(d.bow.mostTargets)+' 艘敌舰。';
- else if(blast)detail=word(blast.first?.action)+'一发伤及 '+count(blast.mostTargets)+' 艘敌舰。';
- else if(feat)detail='「'+ship(feat)+'」使用「'+word(feat.action)+'」'+count(feat.casts)+' 次。';
- else if(!d.port.shots&&!d.starboard.shots&&!d.bow.shots)detail='本场我方未发射侧舷炮或舰艏炮。';
+ let detail=featuredLine(feat);
+ if(d.bow.mostTargets>1)detail='舰艏炮 · 单发伤及 '+count(d.bow.mostTargets)+' 艘';
+ else if(blast)detail=word(blast.first?.action)+' · 单发伤及 '+count(blast.mostTargets)+' 艘';
+ return fleetFacts(d.fleet,detail);
+}
+function featuredLine(feat){
+ // The saved count combines G and J. Never attribute all casts to G.
+ if(!feat)return '';
+ const action=word(feat.action);
+ return ship(feat)+(feat.ram?' · 舰技启动 ':' · 舰技共 ')+count(feat.casts)+' 次'+(action?' · G '+action:'');
+}
+function fleetFacts(f,detail,title='我方舰队行动'){
  return `<section class="debriefDetail">
-  <h3>${ico('ship',19)}我方舰队行动</h3>
-  <div class="debriefActions"><span>舰技 <b>${count(d.fleet.casts)} 次</b></span><span>接管 <b>${count(d.fleet.boarded)} 艘</b></span><span>修复 <b>${pretty(d.fleet.repairs)}</b></span></div>
-  <p class="debriefFact">${detail}</p>
+  <h3>${ico('ship',19)}${title}</h3>
+  <div class="debriefActions"><span>舰技 <b>${count(f.casts)} 次</b></span><span>接管 <b>${count(f.boarded)} 艘</b></span><span>修复 <b>${pretty(f.repairs)}</b></span></div>
+  ${detail?`<p class="debriefFact">${detail}</p>`:''}
  </section>`;
 }
 // Sector relative to this gunner's own bow. Only the direction at discharge
@@ -192,7 +203,6 @@ function gunSector(b,title){
    <circle cx="108" cy="65" r="3.5" fill="#ffcf79"/>
    <text x="283" y="19" fill="#91dcd6" text-anchor="end">±${arc}°</text>
   </svg>
-  <p>青色为炮座射界，金线为出膛方向。</p>
  </section>`;
 }
 
@@ -202,9 +212,8 @@ function actionLine(f){
  if(f.boarded)parts.push('接管 '+pretty(f.boarded)+' 艘');
  if(f.repairs)parts.push('修复舰体 '+pretty(f.repairs));
  if(!parts.length)return '';
- const featured=f.featured;
- const label=featured?ship(featured)+' · '+word(featured.action)+' '+count(featured.casts)+' 次':'';
- return `<div class="debriefService"><span>全队行动</span><span>${parts.join('　')}</span>${limited(label)}</div>`;
+ const label=featuredLine(f.featured);
+ return `<div class="debriefService"><span>全队行动</span><span>${parts.join('　')}</span>${label?limited(label):''}</div>`;
 }
 
 function quietTable(d){
@@ -224,9 +233,7 @@ function body(d){
   const chart=ownBow?gunSector(ownBow,'舰艏炮'):gunSector(mortar.first,'臼炮');
   return forward+sides+`<div class="debriefMain">${chart}${evidence(d)}</div>`+quietTable(d);
  }
- const f=d.fleet;
- const other=f.featured?.ram?'撞角舰技按启动次数记录，撞击次数未单独统计。':'';
- return actionLine(f)+forward+sides+(other?`<div class="debriefQuiet">${ico('info',18)}<span>${other}</span></div>`:'')+quietTable(d);
+ return actionLine(d.fleet)+forward+sides+quietTable(d);
 }
 
 // A live rehearsal can be resumed. Only include readings from friendly
@@ -234,11 +241,8 @@ function body(d){
 function rehearsal(d){
  const guns=[bowRow(d.bow),...(d.barrage||[]).filter(m=>m&&!m.team&&m.first&&m.shots).map(barrageRow)].join('');
  const first=d.first.ally;
- const record=first?`<section class="debriefFirst">${opening(first,false)}
-  <div class="debriefDelta"><span>侧舷炮首轮</span><b>我方开火</b></div>
-  <div class="debriefOpenSide">双方先后留待战后对照</div></section>`:'';
- const summary=`<section class="debriefDetail"><h3>我方舰队行动</h3>
-  ${actionLine(d.fleet)}<p class="debriefFact">演练中只列我方记录。交战结束后可对照敌舰和穿舱位置。</p></section>`;
+ const record=first?`<section class="debriefOpening"><h3>侧舷炮首轮</h3>${opening(first,false)}</section>`:'';
+ const summary=fleetFacts(d.fleet,featuredLine(d.fleet.featured),'我方记录');
  return guns+record+`<div class="debriefMain">${batteryTable(d)}${summary}</div>`;
 }
 function valid(d){
@@ -247,14 +251,12 @@ function valid(d){
 export function debriefPanel(report){
  const d=report?.debrief;
  if(!valid(d))return `<section class="debriefPanel debriefLegacy">${heading(report)}
-  <p>这份战报没有可用的逐炮记录，原战果仍可查看。</p><footer class="debriefFoot">${back}</footer></section>`;
+  <p>无逐炮记录</p><footer class="debriefFoot">${back}</footer></section>`;
  return `<section class="debriefPanel">
   ${heading(report)}
   <div class="debriefScroll" data-scroll="debrief" tabindex="0" aria-label="战术复盘详情">
    ${mission(report,d)}${report.preview?rehearsal(d):body(d)}
   </div>
-  <footer class="debriefFoot"><p>${d.barrage?.some(m=>m&&(!report.preview||!m.team))
-   ?'炮表仅计舷炮、舰艏直射炮、臼炮和舰载火箭。<br>直接或爆炸损伤敌舰舰体计为有效命中，每发只计一次。'
-   :'炮表仅计侧舷炮和舰艏炮，不含撞击、接舷及其他武器。<br>有效命中按直接损伤敌舰船体的炮弹计，每发只计一次。'}</p>${back}</footer>
+  <footer class="debriefFoot">${back}</footer>
  </section>`;
 }

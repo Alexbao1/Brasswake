@@ -8,11 +8,9 @@
 .relicHeading>span,.relicRoom small,.relicConfirm small{color:#abc3c5;font-size:14px}
 .relicGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px}
 .relicSlots{margin-bottom:8px}
-.relicRoom .relicSlot,.relicRoom .relicTile,.relicVacant{display:flex;align-items:center;gap:8px;padding:4px 9px;min-height:49px;min-width:0;text-align:left;border:1px solid #96c0c347;background:linear-gradient(108deg,#17485875,#071e2db8);border-radius:3px;line-height:1.28}
+.relicRoom .relicSlot,.relicRoom .relicTile{display:flex;align-items:center;gap:8px;padding:4px 9px;min-height:49px;min-width:0;text-align:left;border:1px solid #96c0c347;background:linear-gradient(108deg,#17485875,#071e2db8);border-radius:3px;line-height:1.28}
 .relicRoom .relicSlot{border-color:#69c7be87;background:linear-gradient(135deg,#28615d8c,#102e3a94)}
 .relicRoom .relicFixed{border-color:#d5ac7055;background:linear-gradient(135deg,#634b325c,#1529397a)}
-.relicVacant{color:#a8c1c4;font-size:15px;justify-content:center;background:#051a2857;border-style:dashed}
-.relicVacant>span{font-size:21px;font-weight:300}
 .relicTile>span,.relicSlot>span{min-width:0;flex:1}
 .relicRoom .relicTile b,.relicRoom .relicSlot b,.relicRoom .relicTile small,.relicRoom .relicSlot small,.relicRoom .relicInfo small{display:block}
 .relicTile b,.relicSlot b{font-size:16px;font-weight:500;color:#ede4d2}
@@ -29,8 +27,7 @@
 .relicRoom button:is(.relicTile,.relicSlot)[aria-pressed=true]{box-shadow:inset 3px 0 var(--gold)}
 .relicRoom button[aria-pressed=true] :is(b,.relicStamp){color:#ffdaa1}
 .relicHelp,.relicInfo{margin-top:9px;padding:8px 13px;border-top:1px solid #f1ca8480;background:linear-gradient(155deg,#13536661,#06182580)}
-.relicHelp{line-height:1.66;color:#bdd4d6}
-.relicHelp[role=status]{color:#98e5d9}
+.relicHelp{line-height:1.4;color:#98e5d9}
 .relicHelp .ico{vertical-align:-3px}
 .relicInfo .relicHeading{margin:0 0 3px;min-height:23px}
 .relicInfo .relicHeading b{font-size:18px}

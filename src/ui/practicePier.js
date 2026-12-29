@@ -27,12 +27,12 @@ function trialMark(id){
 function boatList(v){
  const current=v.drill===true?'own':v.drill;
  const flagship=v.a?.c&&group(v.a.c)[0];
- const option=(id,{title,tip})=>btn('drill:choose:'+id,
-  trialMark(id)+`<span><b>${esc(title)}</b><small>${esc(tip)}</small></span>`+ico(current===id?'check':'next',18),
+ const option=(id,{title})=>btn('drill:choose:'+id,
+  trialMark(id)+`<span><b>${esc(title)}</b>${id==='own'&&flagship?.name?`<small>${esc(flagship.name)}</small>`:''}</span>`+ico(current===id?'check':'next',18),
   '','',false,current===id?'aria-current="true"':'');
  return `<div class="navCurtain solid"><section class="deckPanel pilotExercise">
-  <header class="hflex gap">${ico('ship',28)}<h2>试船</h2><span class="sub">从 420 米交舵点重开</span><span class="push"></span>${btn('drill:boats',ico('left',18)+'返回练习','sml')}</header>
-  <div class="trialList">${option('own',{title:'当前旗舰',tip:flagship?.name||'使用自己的船'})}${Object.entries(trialBoats).map(([id,boat])=>option(id,boat)).join('')}</div>
+  <header class="hflex gap">${ico('ship',28)}<h2>试船</h2><span class="sub">交舵点 · 420 米</span><span class="push"></span>${btn('drill:boats',ico('left',18)+'返回练习','sml')}</header>
+  <div class="trialList">${option('own',{title:'当前旗舰'})}${Object.entries(trialBoats).map(([id,boat])=>option(id,boat)).join('')}</div>
  </section></div>`;
 }
 
@@ -41,12 +41,11 @@ export function drillCard(v){
  const {c,n}=v,done=v.conclusion,drive=v.convoy.info[0].drive,sail=drive==='sail';
  const q=approachPier(c,c.at,v.convoy.info[0]);
  const sky=skyPosition(n,v.lead),night=sky.night;
- const {title,text,hint}=done?drillFeedback(c):{
+ const {title}=done?drillFeedback(c):{
   title:'精靠练习 · '+berths[c.at].name
  };
  return `<div class="navCurtain solid"><section class="deckPanel pilotExercise">
-  <header class="hflex gap">${ico('compass',28)}<h2>${esc(title)}</h2><span class="push"></span>${btn('drill:boats',ico('ship',18)+'试船','sml tryBoats','从同一交舵点换船练习')}${ico('clock',19)} ${dialTime(sky)}</header>
-  ${done?`<p>${esc(hint||text)}</p>`:''}
+  <header class="hflex gap">${ico('compass',28)}<h2>${esc(title)}</h2><span class="push"></span>${btn('drill:boats',ico('ship',18)+'试船','sml tryBoats')}${ico('clock',19)} ${dialTime(sky)}</header>
   ${done?`<div class="planNums hflex between">
    ${stat('偏离中线',Math.abs(q.x).toFixed(1)+' 米')+stat('离岸',Math.max(0,q.gap).toFixed(1)+' 米')+
    stat('船身夹角',(q.along*180/Math.PI).toFixed(1)+'°')+stat('碰撞',n.impacts+' 次')}</div>`:
@@ -57,9 +56,8 @@ export function drillCard(v){
    </div>
    <div class="hflex between"><span>${keycap('X')} ${helmKeys(drive).stop}</span><span>${sail?keycap('U')+' 拖离　≤0.8 节':keycap('S')+' 倒车'}</span><span>${keycap('R')} 测位</span></div>
   </div>`}
-  <div class="hflex gap drillSky"><strong>天气</strong>${done?'':btn('nav:hourDrill','过一小时','sml','只拨练习船钟。看看星星和云往哪儿走。')}${[['clear','晴天'],['bank','远处雷雨'],['rain','驶入暴雨'],['fog','低雾']].map(([kind,title])=>btn('nav:weatherDrill:'+kind,title,(n.exerciseFront?.stage||'clear')===kind?'aqua sml':'sml')).join('')}</div>
-  <p class="sub">练习不计损耗，不写入商会存档</p>
-  <footer>${btn('drill:leave','返回港湾')+(done?'':btn('nav:nightDrill',night?'换到白天':'换到夜里','','只变练习时的天色和观测钟，船位、风流都不变'))+btn('drill:start','从交舵点重来',done?'primary':'')+
+  <div class="hflex gap drillSky"><strong>天气</strong>${done?'':btn('nav:hourDrill','过一小时','sml')}${[['clear','晴天'],['bank','远处雷雨'],['rain','驶入暴雨'],['fog','低雾']].map(([kind,title])=>btn('nav:weatherDrill:'+kind,title,(n.exerciseFront?.stage||'clear')===kind?'aqua sml':'sml')).join('')}</div>
+  <footer>${btn('drill:leave','返回港湾')+(done?'':btn('nav:nightDrill',night?'换到白天':'换到夜里'))+btn('drill:start','从交舵点重来',done?'primary':'')+
     (done?'':btn('nav:drillResume',keycap('空格')+'继续掌舵','primary'))}</footer>
  </section></div>`;
 }

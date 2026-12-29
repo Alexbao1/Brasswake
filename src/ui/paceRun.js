@@ -93,11 +93,11 @@ function resetRun(m){
 function raceStrip(m){
  const x=16+224*m.progress/size;
  const score=m.win?m.seconds.toFixed(1)+' 秒':Math.floor(m.progress)+' / 100 米';
- const previous=m.previous?'上次 '+m.previous.toFixed(1)+' 秒。':'';
+ const previous=m.previous?'上次 '+m.previous.toFixed(1)+' 秒':'';
  const metres=Math.abs(m.gain).toFixed(Math.abs(m.gain)<10?1:0)+' 米';
- const note=m.phase==='idle'?'等起步':m.phase==='ready'?'试调动力':
+ const note=m.phase==='idle'?'等起步':m.phase==='ready'?'就绪':
   m.gain<-.05?'拉远 '+metres:m.gain>.05?'追近 '+metres:'间距不变';
- const title=m.win?`<button type="button" class="paceAgain" data-tip="留在当前海面，再跑一次。本次 ${score}。${previous}">${ico('clock',15)}再跑</button>`:'<b>同行百米</b>';
+ const title=m.win?`<button type="button" class="paceAgain" data-tip="${previous}">${ico('clock',15)}再跑</button>`:'<b>同行百米</b>';
  return `<div class="paceScore">${title}<span>${note}</span><strong>${score}</strong></div>
  <svg viewBox="0 0 268 31" width="268" height="31" aria-hidden="true">
  <path d="M15 15.5H249" stroke="#719799" stroke-dasharray="3 5"/>
@@ -132,13 +132,13 @@ export function drawMatch(v,m){
   const b=document.createElement('button');
   b.type='button';b.className='paceInvite';b._run=m;
   b.innerHTML=ico('flag',16)+'同行百米'+ico('next',14);
-  b.dataset.tip='调动力，带着'+v.convoy.vessels[m.i].name+'跑完 100 米，别让它越落越远。';
+  b.dataset.tip=v.convoy.vessels[m.i].name;
   b.onclick=()=>enterMatch(v,m);
   if(open)board.insertBefore(b,dial);else note.append(b);
  }else if(open&&m?.active){
   if(!slot){
    slot=document.createElement('div');slot.id='paceRun';
-   slot.dataset.tip='后船追近时计程。甩开后船，这一趟从头计。';
+
    board.insertBefore(slot,dial);
   }
   const html=raceStrip(m);

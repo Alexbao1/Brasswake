@@ -79,7 +79,7 @@ test('同一个转向点只提醒一次，改选目标、快进和看提示都�
  const next=passageWatch(n,{stage:'tack',course:-1},3,turn.state);
  assert.ok(!next.prompt);
  const near=passageWatch(n,{stage:'tack',inside:true,course:-1},3,next.state);
- assert.match(near.prompt,/四周/);
+ assert.match(near.prompt,/已到传闻海域/);
  assert.ok(!passageWatch(n,{stage:'search',course:0},3,near.state).prompt);
  assert.ok(!passageWatch(n,{stage:'search',course:0},1,next.state).prompt);
  assert.deepEqual(n,copy);

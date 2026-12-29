@@ -74,7 +74,7 @@ test('八港换零点，正负方向、半格舍入、同港新航次及跨档�
 
 test('首次日志不夹旧单，也不从任务、甲板或最后实测预选目标和图心',t=>{
  const c=cruise(),n=c.cruise,d=open(t,c);
- assert.match(logPage(c),/本航次还没有读数/);
+ assert.match(logPage(c),/<div class="slipZero">无读数<\/div>/);
  const first=d.open();
  assert.equal(first.page._ink,null);
  assert.equal(first.page.invoicePin,null);
@@ -165,7 +165,12 @@ test('海图手标共用同一张纸，右键尺脚独立，拖移、其他鼠�
  b.click(foot);b.click(p,true);
  assert.equal(d.orders.length,0);
  assert.equal(sheetOrigin(n),berths[0]);
- d.open(false).click(foot);assert.equal(d.orders.length,1);
+ const m=d.open(false);
+ m.toggle();assert.equal(m.page.dataset.pen,'origin');
+ m.hover(p);assert.match(m.ids.scaleReading.textContent,/标纸位/);
+ m.click(p);assert.equal(m.page.dataset.pen,'target');
+ assert.deepEqual(sheetOrigin(n),p);assert.equal(d.orders.length,0);
+ m.click(foot);assert.equal(d.orders.length,1);
  assert.deepEqual(n,before);
 });
 

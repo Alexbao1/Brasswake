@@ -55,9 +55,8 @@ export function rangingLine(w,u,t,time=w.time){
  if(!aim)return null;
  const lag=aim.flight.toFixed(1)+' 秒';
  const advance=Math.round(aim.advance);
- const reason=aim.turn?'大幅转舵，弹着更散':aim.weather?'风浪加大了散布':advance>1?'已按当前航速预瞄':'目标近乎不动';
  return {text:'弹道 '+lag+' · '+(aim.turn?'转舵中':aim.weather?'大风偏散':advance>1?'提前 '+advance+' 米':'直瞄'),
-  detail:reason+'。菱形指向预计截击点，虚线表示左右误差的参考宽度。炮弹出膛后不再追踪。\n横向随机误差约 '+aim.deviation.toFixed(1)+' 米，炮术训练可收窄误差。各炮瞄向目标船身的不同部位。'};
+  detail:'横向散布约 '+aim.deviation.toFixed(1)+' 米'};
 }
 export function rangingHTML(w,u,t,time){
  const line=rangingLine(w,u,t,time);

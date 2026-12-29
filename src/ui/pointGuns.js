@@ -14,9 +14,19 @@ export function waterPoint(view,p,scale=1){
  return validPoint(hit)?{x:hit.x,z:hit.z}:null;
 }
 
+// Daily practice and a battle share this canvas. A failed aim displays
+// only its cause, without changing the rejection used by the simulation.
+const reasons={
+ '请把准星移到海面':'海面外','请瞄准左舷的海面':'限左舷','请瞄准右舷的海面':'限右舷',
+ '先等甲板腾出来。':'甲板占用中','请选择炮舷':'未选炮舷','护壳还没打开，舷炮封住了。':'护壳封炮',
+ '水翼挡住炮口，按 G 收翼。':'水翼挡炮 · G 收翼','水翼正在收回，等炮口露出来。':'水翼收回中',
+ '船身移动中，落点将离开射界':'落点将离开射界','这边没有炮':'本舷无炮',
+ '看不清这片海面':'视线受阻','炮口无法转到此处':'炮口限位'
+};
+const reason=s=>Object.hasOwn(reasons,s)?reasons[s]:s;
 export function pointLabel(plan){
- if(!plan?.point)return '请瞄准海面';
- if(plan.error)return plan.error;
+ if(!plan?.point)return '海面外';
+ if(plan.error)return reason(plan.error);
  const side=plan.side<0?'左舷':'右舷';
  const note=plan.opening?'预令 '+plan.opening.toFixed(1)+' 秒':plan.ready+' 门';
  return side+note+' · '+Math.round(plan.distance)+' 米 · '+plan.flight.toFixed(1)+' 秒';
@@ -72,7 +82,7 @@ export function drawPointGuns(g,view,W,H,p,plan){
  g.restore();
 }
 
-export const pointTip='Q 进入瞄准，左键向圈内开炮。拖动环视，右键或 Esc 退出。按 C 交回自动炮击。';
+export const pointTip='左键 开火 · 右键 / Esc 取消';
 export function pointing(d){
  return d.w.rules>=13&&d.pointAim&&d.pointOwner===d.leader?.id&&d.selection.length===1&&
   (!d.w.officers||d.pointOwner===d.w.officers.flag)&&
@@ -83,7 +93,7 @@ export function togglePointAim(d){
  if(d.tools?.mode==='spy')d.tools.close();
  if(d.a.modal||d.w.outcome||d.photo||d.tools?.active||d.scope||d.instrument||d.drag)return;
  const u=d.leader;
- if(!u||d.selection.length!==1)return d.a.say('请选择一艘船来瞄准');
+ if(!u||d.selection.length!==1)return d.a.say('仅限单舰瞄准');
  // Record the manual setting through the same command as C. Cancelling
  // the sight must not unexpectedly hand live guns back to the director.
  if(u.fireAtWill&&!d.send('toggle',{value:false},false))return;
@@ -107,10 +117,10 @@ export function releasePoint(d,drag,e){
  const plan=drag.sight;
  if(!pointing(d)||drag.moved||e.button!==0||drag.owner!==d.leader.id||d.view.cameraMoving||
     !d.pointerOnWater||!plan||drag.ammo!==d.leader.ammo)return;
- if(!plan.ready)return d.a.say(plan.error,true);
+ if(!plan.ready)return d.a.say(reason(plan.error),true);
  // Preserve the exact world coordinate pressed. No retargeting if a
  // second ship crosses it between down and up, or the camera moves.
  const now=pointWindow(d.w,d.leader,plan.point);
- if(!now.ready||now.side!==plan.side)return d.a.say(now.error||'炮舷已转开',true);
- if(d.send('fire',{point:plan.point})&&now.opening)d.a.say('已记下落点，备好炮后齐射');
+ if(!now.ready||now.side!==plan.side)return d.a.say(reason(now.error)||'炮舷已转开',true);
+ if(d.send('fire',{point:plan.point})&&now.opening)d.a.say('落点已定 · 备炮中');
 }

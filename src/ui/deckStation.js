@@ -7,30 +7,6 @@ import {cargoDial,transitDial,liveBerth} from './berthDial.js';
 import {btn,keycap} from './kit.js';
 import {leadTransit} from '../game/leadingLine.js';
 
-const fittings={
- kite:'左手掌舵，右手管帆。',
- swift:'这船转得快，舵打轻些。',
- freight:'左帆右舵。满载得早些收帆。',
- winch:'右手管帆，绞盘交给我。',
- twin:'左桨快，船头就往右偏。',
- paddle:'两轮反着转，船就能原地掉头。',
- screw:'桨能倒转。船动了，舵才管用。',
- living:'尾巴动了，轻点儿，别让它蹿出去。',
- vector:'这船能横着走。我先把墨水瓶收好。'
-};
-export function atNewHelm(v,force=false){
- const n=v.n,key=v.layout.family;
- if(v.drill)return;
- if(!force&&(!n.guide||n.receipt||v.currentLesson||n.seenHelms?.includes(key)||n.anchor!=='down'||n.job||n.lessonLight===false))return;
- const book=n.seenHelms??=[];
- if(!book.includes(key))book.push(key);
- const split=key==='twin'||key==='paddle';
- v.helmGreeting={id:'console-'+key,mood:'warm',text:fittings[key],forced:force,requestedWhileHidden:force&&!n.guide,until:v.clock+10,
-  cue:force?{label:'舵轮转向　罗盘外圈保向'}:split?{label:'1 / 2 左车　3 / 4 右车　X 全停'}:key==='vector'?{label:'Shift + A / D 横移'}:
-   {target:n.anchor==='down'?'anchor':'ahead',label:n.anchor==='down'?'起锚':'前进一挡',key:n.anchor==='down'?'Z':'W'}};
- v.refresh=0;
-}
-
 
 const desc=(name,hint,action)=>`<b>${name}</b>${hint?`<span>${hint}</span>`:''}${action}`;
 
@@ -95,7 +71,7 @@ export function pilotNote(v,coastRange){
  const coast=mark.kind==='berth'&&!mark.transit?coastRange(v,true):
   mark.kind==='cargo'&&Math.abs(v.lead.speed)>.1?coastRange(v):0;
  const [title,info]=localMeasurements(v,mark,coast);
- const html=desc(title,info,btn('nav:bearing',keycap('H')+(v.focusMark?'回正':mark.kind==='exit'?'看出港方向':mark.kind==='cargo'?'看货箱':mark.transit?'看前后灯':'看泊位'),'sml','只转头看，船头方向不变'));
+ const html=desc(title,info,btn('nav:bearing',keycap('H')+(v.focusMark?'回正':mark.kind==='exit'?'看出港方向':mark.kind==='cargo'?'看货箱':mark.transit?'看前后灯':'看泊位'),'sml'));
  if(html!==host._html){host._html=html;host.innerHTML=html}
  host.hidden=false;
 }

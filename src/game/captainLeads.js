@@ -17,30 +17,30 @@ export function captainLead(c,key){
  const head=(target,progress='')=>target?{target:target.key,title:'出海前往'+target.name,progress}:null;
  const patrol=id=>{
   const t=n?.respite?.[id];
-  if(t>c.day)return {progress:'对方将在第 '+t+' 天重返这片海域',title:'安排停泊',action:'wait'};
-  if(id===0&&n?.passage)return {action:'castOff',title:'出海留意黑旗',progress:'看见帆影后，再决定接近还是绕行'};
-  return {target:raiders[id].key,title:'去传闻中的海域',progress:'看见帆影后，再决定接近还是绕行'};
+  if(t>c.day)return {progress:'巡航恢复 · 第 '+t+' 天',title:'安排停泊',action:'wait'};
+  if(id===0&&n?.passage)return {action:'castOff',title:'出海留意黑旗'};
+  return {target:raiders[id].key,title:'去传闻中的海域'};
  };
  const contract={action:'go:market:requests',title:'查看港口商约'};
  const boss=Object.keys(ELITES).find(id=>ELITES[id]===key);
  if(boss)return patrol(+boss);
  switch(key){
   case 'lin':
-   if(free(c)<=0)return {title:'整理货舱',action:'go:market:spot',progress:'请先腾出货舱'};
+   if(free(c)<=0)return {title:'整理货舱',action:'go:market:spot',progress:'货舱已满'};
    const next=nearest(caches.filter(q=>!n?.collected?.includes(q.id)).map(q=>cacheAt(n,q.id)));
    const missing=next&&!n?.survey?.finds.includes(next.id);
-   if(missing&&next.id===0&&n?.passage)return {action:'castOff',title:'出海寻找货箱',progress:'按便笺上的航向找，捞起一批货后回港'};
+   if(missing&&next.id===0&&n?.passage)return {action:'castOff',title:'出海寻找货箱',progress:'便笺航向 · 打捞后回港'};
    return missing?
-    {target:next.key,title:'去找漂流货箱',progress:'先到附近看看，捞起一批货后回港'}:
-    head(next,'捞起一批货后回港');
+    {target:next.key,title:'去找漂流货箱',progress:'打捞后回港'}:
+    head(next,'打捞后回港');
   case 'kestrel':return patrol(0);
   case 'ember':return head(berths[1]);
   case 'aziz':return head(berths[5]);
   case 'brann':return contract;
-  case 'shi':return c.visited.includes(2)?{...contract,progress:'已经到过雾灯角，还差一份履约记录'}:head(berths[2],c.ordersDone?'已履约':'可先在市集签一份商约');
-  case 'winter':return {title:'查看商队',action:'go:routes:'+(c.routes.length?'list':'new'),progress:'已实交 '+freightTrips(c)+' / 4 趟，空返不计'};
+  case 'shi':return c.visited.includes(2)?{...contract,progress:'雾灯角 ✓ · 未履约'}:head(berths[2],c.ordersDone?'已履约':'未履约');
+  case 'winter':return {title:'查看商队',action:'go:routes:'+(c.routes.length?'list':'new'),progress:'实交 '+freightTrips(c)+' / 4 趟'};
   case 'zhu':return {title:'前往工坊',action:'go:works',progress:'已加工 '+c.batches+' / 3 批'};
-  case 'tide':return head(nearest(berths.filter(t=>!c.visited.includes(t.id))),'已到过 '+new Set(c.visited).size+' / 8 港 · 推荐最近的新港口');
+  case 'tide':return head(nearest(berths.filter(t=>!c.visited.includes(t.id))),'已到过 '+new Set(c.visited).size+' / 8 港');
  }
  return null;
 }

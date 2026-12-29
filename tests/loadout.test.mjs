@@ -40,7 +40,7 @@ test('纯帆实舰、改装图和船坞预览按试装动力显示技能。确�
   const a={c,page:'dock',tab:{dock:'status'},anchor:{},filterDock:-1,trialShip:()=>trialShip(a)};
   resetTrial(a,v);
   const out=stats(v),status=dock(a),keel=copy(v.keel);
-  assert.ok(status.includes(out.trait.action)&&status.includes(out.trait.combat));
+  assert.ok(status.includes(out.trait.action)&&status.includes('冷却 '+out.trait.cool+' 秒')&&status.includes(out.trait.job));
   assert.match(status,/标称帆速/);
   assert.doesNotMatch(status,/静风航速|鼓风冲程|差动明轮/);
   assert.equal(fitPrice(v,5,'').name,out.trait.action);
@@ -102,11 +102,11 @@ test('配装图 · 混装、货舱不足、缺件与商运冲突均不能部分�
  const start=copy(c);
  deposit(c.cargo,'wood',capacity(c)-4);
  let state=copy(c);
- assert.match(refit(c,v,alt),/卸货/);assert.deepEqual(copy(c),state);
+ assert.match(refit(c,v,alt),/改装后舱位不足/);assert.deepEqual(copy(c),state);
  c.cargo={};c.steel=0;state=copy(c);
  assert.match(refit(c,v,alt),/还缺/);assert.deepEqual(copy(c),state);
  c.routes.push({boat:v.id});state=copy(c);
- assert.match(refit(c,v,alt),/港口/);assert.deepEqual(copy(c),state);
+ assert.match(refit(c,v,alt),/商队在航/);assert.deepEqual(copy(c),state);
  delete start.ships[0].plans;delete start.ships[0].mount;delete start.ships[0].mounts;
  assert.equal(validateState(start),true);assert.equal(start.ships[0].mount,0);
  const f=copy(start);

@@ -62,12 +62,12 @@ export const rivalAt=(c,id)=>{
 export const nextCaptain=c=>Object.values(CAPTAINS).find(p=>p.rare&&!watchBook(c).names.includes(p.key)&&p.ready(c));
 export const inPort=c=>!c.cruise?.underway&&!c.battle&&!c.encounter;
 export function recruit(c,key,reply){
- if(!inPort(c))return '请靠港后再邀请船长';
+ if(!inPort(c))return '未靠港';
  const profile=captainOf(key),book=watchBook(c);
  if(!profile.key||!profile.ready(c))return '尚未满足加入条件';
  if(book.names.includes(key))return '该船长已加入';
  if(profile.rare){
-  if(![0,1].includes(reply))return '请在相遇故事中回应船长';
+  if(![0,1].includes(reply))return '相遇待回应';
   book.meetings[key]={reply,day:c.day,at:c.at};
  }
  book.names.push(key);c.watch=book;return '';
@@ -78,9 +78,9 @@ export function setCommand(c,manual){
 }
 export function assignCaptain(c,id,captain,tactic,division){
  const book=watchBook(c);
- if(!inPort(c)||!c.fleet.slice(1).includes(id))return '请在港内选择主队僚舰';
+ if(!inPort(c)||!c.fleet.slice(1).includes(id))return '仅限在港主队僚舰';
  if(captain!==''&&!book.names.includes(captain))return '该船长尚未加入';
- if(!STANDING.includes(tactic)||!Number.isInteger(division)||division<1||division>4)return '请选择有效的常令与分队';
+ if(!STANDING.includes(tactic)||!Number.isInteger(division)||division<1||division>4)return '常令或分队无效';
  const v=c.ships.find(q=>q.id===id);
  if(!v)return '该船不在船籍内';
  // Swapping captains preserves each ship's own orders and division.

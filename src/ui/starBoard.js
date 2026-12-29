@@ -19,11 +19,11 @@ const knobs=[
  ['close','返回海图',1230,18,186,48],['prev','上一张印片',400,19,46,46],
  ['next','下一张印片',599,19,46,46],['out','缩小',24,755,46,42],
  ['in','放大',78,755,46,42],['all','全图',134,755,93,42],
- ['clear','本片重新布线',1240,755,176,42]
+ ['clear','重置本片位置线',1240,755,176,42]
 ];
 for(let i=0;i<2;i++){
  const x=cardX,y=cardY(i),row=(i?'第二':'第一')+'条线';
- knobs.push(['rail'+i,row+'，左右拖动调角',x+13,y+104,384,67]);
+ knobs.push(['rail'+i,row+'刻尺',x+13,y+104,384,67]);
  for(let j=0;j<3;j++){
   const u=x+16+j*128,key=i+''+j;
   knobs.push(['minus'+key,row+'减一'+names[j],u,y+183,32,50],
@@ -40,11 +40,11 @@ function control([id,name,x,y,w,h]){
 
 export function starBoard(n,readOnly=false){
  const last=impressions(n).at(-1);
- const rows=last?.pair.map(q=>esc(q.name)).join('、')||'暂无双角印片';
+ const rows=last?.pair.map(q=>esc(q.name)).join('、')||'无双角印片';
  return `<div id="crossDesk" class="navCurtain solid" role="dialog" aria-modal="true" aria-label="烬镜 · 双角交会" data-readonly="${!!readOnly}" tabindex="-1">
  <section class="starPanel">
   <canvas id="crossFace" width="2880" height="1620" aria-hidden="true">烬镜 · 双角交会</canvas>
-  <canvas id="crossSheet" width="1600" height="1100" style="${place(...chart)}" aria-label="交会海图，滚轮缩放，拖动平移${readOnly?'，只读':'，左键落笔'}" tabindex="0"></canvas>
+  <canvas id="crossSheet" width="1600" height="1100" style="${place(...chart)}" aria-label="交会海图${readOnly?' · 只读':''}" tabindex="0"></canvas>
   ${knobs.map(control).join('')}
   <output class="starSpeech" aria-live="polite">${rows}</output>
  </section></div>`;
@@ -102,13 +102,13 @@ function heading(g,plate,index,total,left,readOnly){
  text(g,211,43,'双角交会',27,paper,'left','STZhongsong,SimSun',700);
  frameButton(g,'close','返回海图   M');
  frameButton(g,'prev','‹',index>0);frameButton(g,'next','›',index<total-1);
- text(g,522,42,total?'印片  '+(index+1)+' / '+total:'暂无印片',21,paper,'center');
+ text(g,522,42,total?'印片  '+(index+1)+' / '+total:'印片　—',21,paper,'center');
  if(plate){
   const clock=dialTime({clock:(7.5+(plate.t%solarDay)*24/solarDay)%24});
-  text(g,674,43,(index===total-1?'最新':'旧片')+(plate.combat?' · 战时':''),19,gold);
-  text(g,812,43,'观测  '+clock,20,muted);
+  text(g,674,43,[total>1?(index===total-1?'最新':'旧片'):'',plate.combat?'战时':''].filter(Boolean).join(' · '),19,gold);
+  text(g,812,43,clock,20,muted);
  }
- if(readOnly)text(g,1192,42,'只读试量',20,gold,'right');
+ if(readOnly)text(g,1192,42,'只读',20,gold,'right');
  else{
   text(g,1008,43,'余片',19,muted);
   for(let i=0;i<3;i++){
@@ -130,13 +130,11 @@ function drawArc(g,arc,row,i,read){
  slab(g,x+1,y+1,408,68,slip);
  bodySeal(g,x+38,y+35,row.body,dark);
  text(g,x+76,y+36,row.name,25,dark,'left','STZhongsong,SimSun',700);
- text(g,x+170,y+36,'读数',17,'#36433e');
  text(g,x+391,y+35,read(row.alt),29,dark,'right','Georgia,serif',700);
  const cy=y+92;
  g.setLineDash(i?[9,5]:[]);stroke(g,x+18,cy,x+65,cy,ink,3);g.setLineDash([]);
  text(g,x+79,cy,'位置线',18,ink);
- const hint=arc.fault||(arc.sec===null?'拖动刻尺，或直接填数':'尺上滚轮微调 1″');
- text(g,x+393,cy,hint,17,arc.fault?'#ffad8e':muted,'right');
+ if(arc.fault)text(g,x+393,cy,arc.fault,18,'#ffad8e','right');
  const a=x+23,b=x+387,mid=y+134,range=arc.hi-arc.lo;
  const X=sec=>a+(b-a)*(sec-arc.lo)/range;
  slab(g,a-7,mid-22,b-a+14,56,'#081c29','#345459');
@@ -166,17 +164,24 @@ function drawArc(g,arc,row,i,read){
  }
 }
 
-function notice(arcs,readonly,warning,offscreen){
- if(!arcs.length)return ['暂无双角印片','用烬镜把同一时刻的两次观测','印在一张片上，再来交会。'];
- if(warning==='落点超出图边')return [warning,'请点在海图边框内。','按「全图」可找回整张海图。'];
- if(warning)return [warning,'先返回海图，再选一次印片。','本次没有落笔。'];
- const wrong=arcs.find(a=>a.fault);
- if(wrong)return ['检查刻度',wrong.fault,'可拖动相应的尺重新布线。'];
- const pending=arcs.filter(a=>!a.lines.length).length;
- if(pending)return [pending===2?'按读数布两条线':'再布一条线','看印片上的度、分、秒。','把下方三格调到相同的读数。'];
- if(offscreen)return ['位置线移出了画面','按「全图」找回两条线。',readonly?'只读试量，不落笔。':'左键仍会按点击处落笔。'];
- if(readonly)return ['只读试量','可以缩放海图、改线、翻片。','退出只读后再落笔。'];
- return ['点下两线交点','放大后左键落笔，返回海图。','纸位按落笔处记，偏差也保留。'];
+function notice(arcs,warning,offscreen){
+ if(!arcs.length)return '无双角印片';
+ if(warning)return warning;
+ if(arcs.some(a=>a.fault))return '刻度异常';
+ if(offscreen)return '位置线在视野外';
+ return '布线　'+arcs.filter(a=>a.lines.length).length+' / 2';
+}
+// The two swatches track drawn lines only. Their angles are emblematic,
+// never a course or an automatic judgement of the chosen intersection.
+function statusSeal(g,x,y,arcs){
+ disk(g,x,y,39,'#42616a');disk(g,x,y,35,'#66858b');
+ for(const [i,a] of arcs.entries()){
+  const colour=a.fault?'#ffad8e':a.lines.length?inks[i]:'#54727b';
+  g.setLineDash(i?[7,4]:[]);
+  if(i)stroke(g,x-14,y-26,x+14,y+26,colour,3);
+  else stroke(g,x-26,y+14,x+26,y-14,colour,3);
+ }
+ g.setLineDash([]);
 }
 function drawFace(canvas,book,view,rule,readonly,warning){
  const g=canvas.getContext('2d'),{plate,arcs,paper:sheet}=view;
@@ -184,28 +189,29 @@ function drawFace(canvas,book,view,rule,readonly,warning){
  g.save();g.scale(canvas.width/W,canvas.height/H);
  heading(g,plate,index,book.length,view.left,readonly);
  if(plate)arcs.forEach((a,i)=>drawArc(g,a,plate.pair[i],i,rule.read));
- else for(let i=0;i<2;i++){
-  const y=cardY(i);slab(g,cardX,y,410,250,'#0b2431','#3b555c');
-  bodySeal(g,cardX+205,y+94,i?'star':'sun',muted);
-  text(g,cardX+205,y+158,'待印入第'+(i?'二':'一')+'个天体',21,muted,'center');
- }
- const [title,a,b]=notice(arcs,readonly,warning,view.offscreen);
- const y=617;
- slab(g,cardX,y,410,128,'#112f3a','#486972');
- const ready=arcs.length===2&&arcs.every(arc=>arc.lines.length);
- text(g,cardX+20,y+30,title,23,warning?'#ffae86':gold,'left','"Microsoft YaHei"',700);
- text(g,cardX+20,y+70,a,18,paper);text(g,cardX+20,y+98,b,18,muted);
- if(ready&&!readonly&&!warning&&!view.offscreen){
-  stroke(g,cardX+330,y+43,cardX+381,y+16,inks[0],2.5);
-  g.setLineDash([6,4]);stroke(g,cardX+346,y+7,cardX+369,y+53,inks[1],2.5);g.setLineDash([]);
+ const state=notice(arcs,warning,view.offscreen);
+ const fault=arcs.find(a=>a.fault)?.fault;
+ if(plate){
+  const x=cardX,y=617;
+  slab(g,x,y,410,128,'#112f3a','#486972');
+  statusSeal(g,x+65,y+64,arcs);
+  const ready=arcs.every(a=>a.lines.length);
+  const action=ready&&!readonly?'左键　落笔':'';
+  text(g,x+132,y+(action?44:64),state,24,warning||fault?'#ffae86':gold,'left','"Microsoft YaHei"',600);
+  if(action)text(g,x+132,y+87,action,20,paper);
+  frameButton(g,'clear','重新布线');
+ }else{
+  const x=cardX+205,y=375;
+  disk(g,x,y,66,'#486972');disk(g,x,y,56,'#486972');
+  stroke(g,x-58,y+33,x+58,y-33,muted,2);
+  g.setLineDash([6,5]);stroke(g,x-33,y-58,x+33,y+58,muted,2);g.setLineDash([]);
+  text(g,x,y+116,state,24,muted,'center');
  }
  frameButton(g,'out','−',sheet.level>0);frameButton(g,'in','+',sheet.level<3);
- frameButton(g,'all','全图');frameButton(g,'clear','本片重新布线',!!plate);
- text(g,251,777,'滚轮缩放　·　拖图平移　·　拖线改角',18,muted);
- text(g,984,777,readonly?'只读，不落笔':ready?'左键落笔':'先调右侧两把尺',19,ready?gold:muted,'right');
- text(g,cardX,777,'翻片与重画不耗片',18,muted);
+ frameButton(g,'all','全图');
+ text(g,251,777,'右拖　平移',18,muted);
  g.restore();
- return [title,a,b].join(' ');
+ return [state,fault].filter(Boolean).join(' · ');
 }
 
 // Only published ink is passed to drawMap. Never forward the live log,
@@ -317,7 +323,7 @@ export function mountStarBoard(root,n,rule,options={}){
    }
   }
   const labels=view.plate?.pair.map(q=>q.name+' '+rule.read(q.alt)).join('，')??'';
-  const statement=labels+'。'+note+(readonly?' 只读。':'');
+  const statement=[labels,note,readonly?'只读':''].filter(Boolean).join(' · ');
   if(speech.textContent!==statement)speech.textContent=statement;
   sheet.style.cursor=ready()&&!readonly?'crosshair':'grab';
  }
@@ -349,7 +355,7 @@ export function mountStarBoard(root,n,rule,options={}){
   const point=world(sheet,pixel);
   if(!inside(point)){warning='落点超出图边';paint();return}
   if(holder!==n?.ember||!holder.prints?.includes(view.plate)){
-   warning='印片已换，请重新开图';paint();return;
+   warning='印片已换';paint();return;
   }
   // A bad estimate is a legitimate entry. No nearest line, shore, buoy,
   // grid intersection or previous pencil mark may change this point.

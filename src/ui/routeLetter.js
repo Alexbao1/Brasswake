@@ -1,25 +1,24 @@
 import {heading,clamp} from '../math.js';
 import {handChart,sheetOrigin,sheetSource,markOrigin,paperLog,logRange,departureBuoy,gridCross,gridOffset,gridWords,plotCell} from '../game/paperLog.js';
 import {paperOffset,paperPoint,mile,fisher,trader,markSlip,logPin} from '../game/openingPassage.js';
-import {btn,ico,keycap} from './kit.js';
+import {btn,ico} from './kit.js';
 import {plotSpace,paperPixel,paperUnder,panSheet} from './paperScale.js';
 import {logView,ruleGrid,referenceLabels} from './logGrid.js';
 import {handCaption} from './paperPosition.js';
-import {handPaper} from './plotLetter.js';
+import {handPaper,rulerRow,courseOrder,rulerKeys,originButtons,originPen} from './plotLetter.js';
 import {countGrid,guideCross} from './plotChart.js';
 
 export function logTools(){
- const zoom=(name,label,tip)=>`<button class="btn sml" type="button" data-log-zoom="${name}" data-tip="${tip}" aria-label="${tip}">${label}</button>`;
- return `<output id="scaleReading" aria-live="off"></output><div class="paperTools">${zoom('out','−','缩小一级')+
-  zoom('all','全图','查看全海域')+zoom('fit','航段','同时查看锚地、纸位和记号')+
-  zoom('near','纸位','放大纸面基准附近')+zoom('in','＋','放大一级')}</div>`;
+ const zoom=(name,label,title=label)=>`<button class="btn sml" type="button" data-log-zoom="${name}" aria-label="${title}">${label}</button>`;
+ return `<output id="scaleReading" aria-live="off"></output><div class="paperTools">${zoom('out','−','缩小')+
+  zoom('all','全图')+zoom('fit','航段')+zoom('near','纸位')+zoom('in','＋','放大')}</div>`;
 }
 function deltaText(p,base){
  const {east,north}=paperOffset(p,base);
  const legs=[];
  if(east)legs.push((east>0?'东':'西')+Math.abs(east).toFixed(1));
  if(north)legs.push((north>0?'北':'南')+Math.abs(north).toFixed(1));
- return legs.length?'在锚地'+legs.join('、')+' 海里处':'在锚地附近';
+ return legs.length?'锚地'+legs.join('、')+' 海里':'锚地附近';
 }
 
 function invoice(n){
@@ -40,30 +39,24 @@ export function passagePaper(n,{readOnly=false,oldNote=!!n.passage&&!n.passage.p
  const insert=clue?`<div class="written">
   ${searching?`<p class="fisherLine"><b>渔船口信</b>　${fisher}</p>`:''}
   <details${addressed?' open':''}><summary>${addressed?'赤炉港':'双黄旗'}　·　旧货单背面</summary><p>${trader}</p></details>
-  ${addressed&&!readOnly?btn('nav:ink:invoice','按旧单保向　'+reading(order),'sml primary','从纸位量向，不代为避礁',!order,'id="invoiceRun"'):''}
+  ${addressed&&!readOnly?btn('nav:ink:invoice','按旧单保向　'+reading(order),'sml primary','',!order,'id="invoiceRun"'):''}
  </div>`:'';
- const row=(axis,name)=>`<section class="ruleRow" data-axis="${axis}"><span>${name}</span>
-  ${btn('nav:nudge:'+axis+'-','−','sml',(axis==='e'?'向西':'向南')+' 0.1 海里，Shift 跳 1 海里')}
-  <output>—</output>${btn('nav:nudge:'+axis+'+','＋','sml',(axis==='e'?'向东':'向北')+' 0.1 海里，Shift 跳 1 海里')}</section>`;
- const act=readOnly?`<p class="runHint">只读试量，海战结束后再下航令。</p>`:
-  btn('nav:ink',keycap('Enter')+'让舵手保向','primary','舵手只守罗经方向，沿途自行避礁、修正和停车',true,'id="inkRun"')+
-  `<p class="runHint">${n.anchor==='down'?'保向后仍需起锚。':''}避礁和到港停车由你掌握。</p>`;
- return `<div class="seaMapGrid letterGrid"><div><canvas width="1530" height="1200" id="navMap" class="interactive" data-method="log" aria-label="点图落笔，滚轮缩放，拖动移图，方向键微调记号"></canvas>
-  <div class="navLegend">${readOnly?'':'<span>Shift＋左键 标纸位</span><button type="button" data-clear-origin>擦除</button>'}<span>＋　铅笔记号</span><span>┄ 从锚地量距</span><span style="color:#fff7cf">➜ 从纸位量航向</span></div>
+ return `<div class="seaMapGrid letterGrid"><div><canvas width="1530" height="1200" id="navMap" class="interactive" data-method="log" aria-label="航次量图"></canvas>
+  <div class="navLegend">${readOnly?'':originButtons}<span>＋　${readOnly?'试量':'标目标'}</span><span>┄ 锚地距离</span><span style="color:#fff7cf">➜ 纸位航向</span></div>
  </div><aside class="paperSlip voyageLog">
   ${insert}
   <section class="ruler">
    <b>${ico('home',19)} ${base.name}外锚地起算 <small>海里</small></b>
-   ${row('e','→ 东')}${row('n','↑ 北')}
+   ${rulerRow('e','→ 东')}${rulerRow('n','↑ 北')}
    <div class="logDelta" data-log-delta>纸位　${deltaText(center,base)}</div>
   </section>
   <section class="paperBearing">
    <b>${ico('compass',20)} 理论航向 · 直线里程</b>
-   <output id="paperRun" aria-live="polite">点图落笔</output>${act}
+   <output id="paperRun" aria-live="polite">未定目标</output>${courseOrder(n,readOnly)}
   </section>
   <div class="logRecord"><b data-paper-source>${source}</b><span>计程 ${run.toFixed(1)} 海里</span><span>误差约 ${logRange(radius)}</span></div>
  </aside></div>
- <footer><span class="chartKeys" data-tip="点图落笔，方向键细调。按住 Shift 每次移动 1 海里">点图落笔　${keycap('← ↑ ↓ →')} 0.1 海里　${keycap('Shift')} 1 海里</span>
+ <footer><span class="chartKeys">${rulerKeys()}</span>
  ${btn('nav:ports','群岛海图')}${btn('nav:close',readOnly?'回到战斗':'回到海面')}</footer>`;
 }
 
@@ -161,7 +154,7 @@ export function mountRulers(canvas,n,projection,draft=null,onDraft=null,options=
  const view=draw?logView(canvas,n,canvas._ink,first,readOnly):null;
  const active=()=>options.current?.()!==false&&(!view||view.active());
  const buttons=Array.from(canvas.closest?.('.mapPanel')?.querySelectorAll?.('[data-log-zoom]')??[]);
- let grid,drag=null,discard=false,placing=false;
+ let grid,drag=null,discard=false;
  const reset=(dx=0,dy=0)=>{
   ctx.clearRect(0,0,w,h);ctx.drawImage(sheet,dx,dy);
  };
@@ -177,8 +170,8 @@ export function mountRulers(canvas,n,projection,draft=null,onDraft=null,options=
   const range=possible&&(possible.range<mile*.1?'不足 0.1 海里':(possible.range/mile).toFixed(1)+' 海里');
   const start=hand?(origin===base?'从锚地　':'从手标　'):'从纸位　';
   run.textContent=possible?(preview?'试量　':start)+heading(possible.course)+' · '+range:
-   p?(hand?'目标离起点太近':'记号离纸位太近'):hand?(readOnly?'左键试量':'左键标目标'):'点图落笔';
-  header.textContent=hand?(placing?'点选纸位':'每 '+grid+' 格标数'):(preview?'试量　':'')+grid+' 海里 / 格';
+   p?'距离过近':'未定目标';
+  header.textContent=hand?(pen.active?'标纸位':'刻度 '+grid+' 格'):(preview?'试量　':'')+grid+' 海里 / 格';
   if(ink)ink.disabled=!possible||preview||readOnly;
   if(clear&&hand)clear.disabled=readOnly||origin===base;
  };
@@ -194,16 +187,10 @@ export function mountRulers(canvas,n,projection,draft=null,onDraft=null,options=
   cache.clearRect(0,0,w,h);cache.drawImage(canvas,0,0);
   show(canvas._ink);
  };
- const toggle=hand&&!readOnly&&canvas.closest?.('.mapPanel')?.querySelector?.('[data-place-origin]');
- const pen=value=>{
-  placing=value;
-  if(toggle)toggle.setAttribute('aria-pressed',String(value));
-  if(canvas.dataset&&hand)canvas.dataset.pen=value?'origin':'target';
- };
- if(toggle)toggle.onclick=()=>{if(active()){pen(!placing);show(canvas._ink)}};
+ const pen=originPen(canvas,readOnly,active,()=>show(canvas._ink));
  const setOrigin=p=>{
   if(!active()||readOnly)return;
-  pen(false);
+  pen.reset();
   origin=markOrigin(n,p);
   const panel=canvas.closest?.('.mapPanel');
   const caption=panel?.querySelector?.('[data-paper-source]'),delta=panel?.querySelector?.('[data-log-delta]');
@@ -262,7 +249,7 @@ export function mountRulers(canvas,n,projection,draft=null,onDraft=null,options=
   if(drag||!active())return;
   if(!hand){if(!canvas._ink)show(here(e),true);return}
   const raw=paperUnder(canvas,paperPixel(canvas,e)),p=n.ember?raw:gridCross(n,raw);
-  const put=!readOnly&&(e.shiftKey||placing);
+  const put=!readOnly&&(e.shiftKey||pen.active);
   show(canvas._ink);
   guideCross(ctx,canvas,projection.at,p,put);
   header.textContent=(put?'标纸位　':'光标　')+gridWords(gridOffset(n,p));
@@ -271,7 +258,7 @@ export function mountRulers(canvas,n,projection,draft=null,onDraft=null,options=
  canvas.onclick=e=>{
   if(discard||drag){discard=false;return}
   if(!active()||e.button!=null&&e.button!==0)return;
-  if(e.shiftKey||placing){setOrigin(paperUnder(canvas,paperPixel(canvas,e)));return}
+  if(e.shiftKey||pen.active){setOrigin(paperUnder(canvas,paperPixel(canvas,e)));return}
   set(here(e));
  };
  canvas.nudge=(code,big)=>{

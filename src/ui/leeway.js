@@ -15,14 +15,7 @@ const cloth={
  tight:['过紧','M71 21L68 44l5-2Z'],
  loose:['太松','M71 21Q61 27 67 33T63 43L76 39Q68 33 71 21Z']
 };
-const tips={
- sail:'飘带顺风，帆形随帆索变化。菱形是帆索实际位置。',
- screw:'低速时短暂进车，趁桨流冲过舵面打舵。',
- living:'X 收力，趁船还在滑行时按 A / D。鳍展得越开，转得越紧，也越费速度。',
- twin:'左轴 1 / 2，右轴 3 / 4。刻度向上为进车，向下为倒车。',
- paddle:'左轮 1 / 2，右轮 3 / 4。刻度向上为正转，向下为反转。',
- vector:'按住 Shift 配合 A / D 横移。刻度显示横推方向和强弱。'
-};
+
 function gear(drive){
  switch(drive){
  case 'sail':return `<path id="afterSail" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/>
@@ -45,7 +38,7 @@ function showGear(host,o,c){
  const d=o.drive,s=c.info[0],rig=node('driveRig');
  if(host.dataset.drive!==d){
   host.dataset.drive=d;delete host.dataset.cloth;rig.innerHTML=gear(d);
-  node('driveReading').dataset.tip=tips[d];
+
  }
  const set=(key,x)=>host.style.setProperty('--'+key,String(x));
  let label;
@@ -103,10 +96,10 @@ const paceNames={paddle:'轮速',twin:'双轴',screw:'桨速',living:'摆尾',ve
 export const paceName=drive=>paceNames[drive]||'动力';
 const paceSteps=Array.from({length:17},(_,i)=>20+5*i);
 function paceDial(){
- const buttons=paceSteps.map(p=>`<button type="button" data-act="nav:pace:${p}" aria-label="给令 ${p}%" data-tip="给令 ${p}% · ◇ 慢船同向跟航估计">
+ const buttons=paceSteps.map(p=>`<button type="button" data-act="nav:pace:${p}" aria-label="给令 ${p}%" data-tip="给令 ${p}%">
   ${p%20?'':`<span>${p}</span>`}</button>`).join('');
  return `<div id="paceDial" role="group" aria-label="前进动力微调">
-  <div class="paceFace" data-tip="金针是给令，空心菱形是慢船同向跟航的估计位置。"><small id="paceKind"></small><b id="paceOrder"></b></div>
+  <div class="paceFace"><small id="paceKind"></small><b id="paceOrder"></b></div>
   <div class="paceScale">${buttons}<i id="paceHand" aria-hidden="true" hidden></i><i id="paceLimit" aria-hidden="true" hidden></i></div>
  </div>`;
 }
@@ -145,14 +138,13 @@ export function leewayBoard(sail){
    <small>尾迹</small><b id="wakeAngle"></b>
    <small>${sail?'船头偏势':'转向'}</small><b id="helmPull"></b>
  </div></div>
- ${sail?`<div class="sheetStop" role="group" aria-label="调帆">${sheetNames.map((q,i)=>btn('nav:sheet:'+(i-1),q,'sml ghost',
-  ['收紧后帆，船头更容易转向来风处','回到通常的帆角','松后帆，减轻迎风偏转','再松一格，船头可能往下风偏'][i])).join('')}</div><i class="sheetRule"></i>`:paceDial()}
- <div id="currentSet" data-tip="两次测位的差值包含风和水的合力。别再把尾迹偏角加一遍。"></div>
+ ${sail?`<div class="sheetStop" role="group" aria-label="调帆">${sheetNames.map((q,i)=>btn('nav:sheet:'+(i-1),q,'sml ghost')).join('')}</div><i class="sheetRule"></i>`:paceDial()}
+ <div id="currentSet"></div>
  <div class="waterRuler">
-  ${btn('nav:markCourse',ico('compass',20),'ghost','以当前船头为准线')}
+  ${btn('nav:markCourse',ico('compass',20),'ghost','艏向基准')}
   <span id="trialCourse"></span>
-  ${btn('nav:trimCourse:left','−','ghost','保向往左 1° · 逗号 · 按住 Shift 调 5°')}
-  ${btn('nav:trimCourse:right','＋','ghost','保向往右 1° · 句号 · 按住 Shift 调 5°')}
+  ${btn('nav:trimCourse:left','−','ghost','左调 1°')}
+  ${btn('nav:trimCourse:right','＋','ghost','右调 1°')}
  </div></aside>`;
 }
 const trimLocked=n=>!!(n.path.length||n.job||n.approach?.stage==='pilot'||n.split);

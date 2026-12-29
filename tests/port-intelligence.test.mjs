@@ -196,7 +196,7 @@ test('工坊只报已认出的师傅和捷径两端，旧有外港排班可暂�
  c.at=2;c.visited.push(2);a.tab.works='project';
  onlySeen(works(a),[0,2]);assert.doesNotMatch(works(a),/雾中栈桥/);
  c.cruise.passage.coasts=[6];
- assert.match(works(a),/雾灯角至鳐背集市的「雾中栈桥」/);
+ assert.match(works(a),/雾灯角 ↔ 鳐背集市 · 雾中栈桥/);
  assert.match(works(a),/data-act="dest:6"/);
  const rec=c.ports[5];
  Object.assign(rec,{built:true,level:1,automation:7,batch:1});

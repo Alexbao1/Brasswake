@@ -47,5 +47,5 @@ export function resumeFitting(v,emergency=false){
 const remote=new Set(['close','map','cross','letter','book','fleet','spy','stamp','lens','nudge','ports','zoom','pause','foldGlass','sight','lookGlass','nextGlass','trimGlass','glassPen','remeasure','horn']);
 export function forbiddenAtDesk(v,key){
  if(!v.awayStep||v.n.report||remote.has(key))return false;
- v.a.say('要改航向，先回去接舵。');return true;
+ v.a.say('离舵中 · 无法转向');return true;
 }

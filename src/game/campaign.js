@@ -87,7 +87,7 @@ export function newCampaign({company='潮汐商会',lead='kite',name,pack=null,s
  }
  scheduleRequests(c);updateAuction(c);
  if(founder)foundersLog(c);
- else entry(c,'商会成立 · '+c.company,'主队已整备。预备队的「满仓」可以编入主队或开设一条商路。','航行');
+ else entry(c,'商会成立 · '+c.company,'主队已整备 · 预备队「满仓」','航行');
  return c;
 }
 function effect(c,e){
@@ -118,7 +118,7 @@ export function actStory(c,pack,index){
  entry(c,scene.title,c.story.history.at(-1).answer,'旧约');
  for(const e of q.effects)effect(c,e);
  if(q.battle)requestBattle(c,q.battle,{kind:'story',node:scene.id,win:q.battle.win,loss:q.battle.loss,flag:q.battle.flag});
- if(q.ending)entry(c,'落幕 · '+pack.endings[q.ending].title,'旅程还在继续。人物的来信可在航海记中重读。','旧约');
+ if(q.ending)entry(c,'落幕 · '+pack.endings[q.ending].title,'人物来信已归档','旧约');
  return '';
 }
 function requestBattle(c,b,context){
@@ -143,7 +143,7 @@ function requestBattle(c,b,context){
 export function sortie(c,key,arg){
  if(c.encounter&&key!=='intercept'||c.battle)return '还有未解决的事件';
  if(key==='hunt'){
-  const s=huntSpec(c,arg);if(!s)return '到线索标注的港口再截击';
+  const s=huntSpec(c,arg);if(!s)return '未到截击港';
   if((c.lastHunt[arg]??-9)+3>c.day)return '对方三天一班，请稍候';
   return requestBattle(c,s,{kind:'hunt',type:arg});
  }
@@ -199,15 +199,15 @@ export function engagePatrol(c,id,teach=firstLesson(c,id),opening=null,offset=nu
  let target;
  if(opening){
   const s=stats(group(c)[0]);
-  if(n.job||n.patch)return '先等甲板腾出来。';
-  if(opening==='skill'&&!needsDeckTarget(s,n))return '这项舰技不需要选敌船。';
+  if(n.job||n.patch)return '甲板作业中';
+  if(opening==='skill'&&!needsDeckTarget(s,n))return '非对舰技能';
   target=directContact(n.fleet[0],p,s,weatherField(c).zone?.kind,opening==='skill');
   if(!['fire','skill'].includes(opening)||!target)return '目标已离开视野或射程。';
   if(opening==='skill'&&n.deck?.skill>.01)return '舰技还没准备好。';
   const blocked=opening==='fire'&&batteryBlock({n,info:[s]});
   if(blocked)return blocked;
   if(opening==='fire'&&n.deck?.[target.side>0?'star':'port']>.022)return '这边还在装填。';
-  if(opening==='fire'&&!offset&&!target.canBear)return '炮口够不着这个角度，先转一下船。';
+  if(opening==='fire'&&!offset&&!target.canBear)return '目标在射界外';
  }else if(dist(n.fleet[0],p)>radius(p)&&!forcedContact(c,p))return '目标已超出接战范围';
  // Stage a voluntary opening on a copy of the three fields advanced by
  // requestBattle. A failed shot leaves the course, seed and sea log intact.
@@ -239,7 +239,7 @@ export function engagePatrol(c,id,teach=firstLesson(c,id),opening=null,offset=nu
   if(c.firstRun&&openContact(spec))spec.reefs=[];
  }else if(approach.lesson)spec.weather='fair';
  if(opening){
-  if(offset&&(opening!=='fire'||spec.rules<13||!Number.isFinite(offset.dx)||!Number.isFinite(offset.dz)))return '请选择海面。';
+  if(offset&&(opening!=='fire'||spec.rules<13||!Number.isFinite(offset.dx)||!Number.isFinite(offset.dz)))return '无效瞄点';
   const reason=checkOpening(spec,offset?{...target,dx:offset.dx,dz:offset.dz}:target,opening);
   if(reason)return reason;
   c.seed=pending.seed;c.battleSerial=pending.battleSerial;c.battle=pending.battle;

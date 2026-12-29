@@ -12,10 +12,11 @@ import {gunLayout} from '../game/hulls.js';
 import {PI,esc,clamp,mod,comma,percent,sum,ease,cardinal} from '../math.js';
 import {HULLS,stats,TYPES,vessel} from '../game/hulls.js';
 import {PORTS,seasonName,windAt,skyAt,nameOf} from '../game/atlas.js';
-import {FAMILIES,SOURCES} from '../game/registry.js';
+import {YARD,yardGoal as yardNeed} from '../game/yardAccess.js';
+import {edition,editionOf} from '../game/keel.js';
 import {ship,group,capacity,weight,upkeep,assigned,repairPrice,service} from '../game/company.js';
 import {lighter,layover,layoverFee} from '../game/calendar.js';
-import {NESTS,PRIZE_PORTS,PERMITS,collectionLead,claimable} from '../game/collection.js';
+import {NESTS,PRIZE_PORTS,PERMITS,AWARDS,collectionLead,claimable} from '../game/collection.js';
 import {currentScene} from '../game/campaign.js';
 import {WEATHER_NAME} from '../sim/world.js';
 import {ico,btn,iconBtn,emblem,pic,keycap,act,hint,flag,count,bn,ribbon,gauge,stat,row,price,portName,money,pad2} from './kit.js';
@@ -37,18 +38,34 @@ export const leadPort=k=>NESTS[k]?.at??PRIZE_PORTS[k]??PERMITS[k];
 // Imported designs can share a port's concession with an existing hull.
 const portTrades=['船坞','轧钢厂','守灯人','种植园','修械厂','测绘院','票号','航标工'];
 export const permitRumour=id=>'外港传闻 · '+(portTrades[id]||'当地工坊')+'在找出资人';
+export {yardNeed};
+function knownLead(c,k,id){
+ const s=HULLS[k],lead=collectionLead(c,k);
+ if(c.collection.includes(k)){
+  const stock={line:'同型不限',capital:'姊妹舰需大型船台',heritage:'唯一船契'};
+  return lead.replace(editionOf(s).stock+'。',stock[edition(s)]).replace('。',' · ');
+ }
+ if(c.permits.includes(k))return lead;
+ if(k in AWARDS)return c.collection.length>=AWARDS[k]?yardNeed(c,YARD.offshore)||'典藏馆 · 可领取':
+  (s.trait.source==='story'?'剧情赠舰 / ':'')+'典藏馆 · 入籍 '+AWARDS[k]+' 型';
+ if(k in PERMITS)return c.ports[id].built?yardNeed(c,YARD.offshore)||'造舰许可 · 可领取':'投资'+PORTS[id].name+' · '+PORTS[id].project;
+ if(k in PRIZE_PORTS)return PORTS[id].name+' · 猎旗限定 · 俘获首舰并获胜';
+ if(NESTS[k])return PORTS[id].name+'外海 · '+(c.seen[k]?'已标记 · '+(yardNeed(c,YARD.offshore)||'远洋勘探'):NESTS[k].title);
+ if(s.trait.source==='auction')return lead.replace('。可追踪提醒。','');
+ return lead;
+}
 export function hullLead(c,k,names=portNames(c)){
  const id=leadPort(k);
  if(id==null||names.has(id)||c.collection.includes(k)||c.permits.includes(k)||
-    k in PERMITS&&c.ports[id].built)return collectionLead(c,k);
+    k in PERMITS&&c.ports[id].built)return knownLead(c,k,id);
  if(NESTS[k])return '外港传闻 · '+NESTS[k].title;
- if(k in PRIZE_PORTS)return '外港有份猎旗委托。接舷拿下首舰，再赢下这场海战。';
- return permitRumour(id)+'。出资修港，可领造舰许可。';
+ if(k in PRIZE_PORTS)return '外港猎旗 · 俘获首舰并获胜';
+ return permitRumour(id)+' · 造舰许可';
 }
 export const knownHere=c=>Object.keys(NESTS).filter(k=>NESTS[k].at===c.at&&!c.collection.includes(k));
 export const localPrize=c=>Object.keys(PRIZE_PORTS).find(k=>PRIZE_PORTS[k]===c.at);
 export function resourceBar(c){
- return `<div class="resourceBar hflex">${['credits','steel','cores','renown','lore'].map((k,i)=>`<button ${act(['go:log:ledger','material:steel','material:cores','go:album','go:market:auction'][i])} class="hflex" ${hint(['查阅商会账本','在各港采购船材','采购舰船机芯','新港、履约、海战与投资积累声望','探听拍卖行的最高出价'][i])}>${ico(k,21)}<span>${comma(c[k])}</span><small>${nameOf(k)}</small></button>`).join('')}</div>`;
+ return `<div class="resourceBar hflex">${['credits','steel','cores','renown','lore'].map((k,i)=>`<button ${act(['go:log:ledger','material:steel','material:cores','go:album','go:market:auction'][i])} class="hflex" ${hint(['商会账本','钢材','机芯','舰谱','拍卖厅'][i])}>${ico(k,21)}<span>${comma(c[k])}</span><small>${nameOf(k)}</small></button>`).join('')}</div>`;
 }
 export function top(a){
  const c=a.c,port=PORTS[c.at];
@@ -56,11 +73,11 @@ export function top(a){
  <button ${act('go:port')} class="companyBrand hflex gap">${emblem(55)}<div><h3 class="ellipsis">${esc(c.company)}</h3><small>${port.name}　·　${seasonName(c.day)}　第 ${c.day} 天</small></div></button>
  ${a.page==='port'?taskPin():''}
  ${a.options.fullHUD||a.page!=='port'?resourceBar(c):`<div class="resourceBar hflex briefResources">
-  <button ${act('go:log:ledger')} class="hflex" ${hint('查看商会账本')}>${ico('credits',20)}<span>${comma(c.credits)}</span><small>银铢</small></button>
-  <button ${act('portServices')} class="hflex" ${hint('钢材、机芯、声望与见闻')}>${ico('cargo',19)}商会物资</button>
+  <button ${act('go:log:ledger')} class="hflex" ${hint('商会账本')}>${ico('credits',20)}<span>${comma(c.credits)}</span><small>银铢</small></button>
+  <button ${act('portServices')} class="hflex">${ico('cargo',19)}商会物资</button>
  </div>`}
  <div class="actions push">
- ${btn('wait',bn('停泊','clock'),'ghost','让商队和工坊继续运转 · N')+iconBtn('archive','save','存档与备份','ghost')+iconBtn('guide','info','船长手册 · F1','ghost')+iconBtn('menu','gear','菜单 · Esc','ghost')}
+ ${btn('wait',bn('停泊','clock'),'ghost','停泊 · N')+iconBtn('archive','save','存档与备份','ghost')+iconBtn('guide','info','按键表 · F1','ghost')+iconBtn('menu','gear','菜单 · Esc','ghost')}
  </div></div>`;
 }
 const primary=['port','market','dock','chart'];
@@ -77,10 +94,9 @@ export function navbar(a){
   ${a.page==='port'?'':`<button ${act('castOff')} class="navDepart">${ico('compass',26)}掌舵出海</button>`}</nav>`;
 }
 export function services(a){
- const detail={works:'加工原料、建造设施和升级产业',routes:'安排商船往返运货，查看交付记录',album:'收集舰型、造船与追踪',operations:'参加巡逻、勘探海域和追捕目标',log:'继续剧情、查阅新闻、战报与账本'};
- return `<h2>更多港务</h2><div class="portVault">${resourceBar(a.c)}</div><div class="extraServices"><button ${act('crew:open')}>${ico('person',25)}<b>旗舰与船长</b><span>任命船长、调整常令与珍藏配装</span></button>${secondary.map(([p,title,ic])=>
-  `<button ${act('go:'+p)}>${ico(ic,25)}<b>${title}</b><span>${detail[p]}</span>${ping(a,p)?flag('有更新','gold'):''}${keycap(pages.findIndex(q=>q[0]===p)+1)}</button>`).join('')}</div>
-  <div class="actions">${btn('drill:start',bn('精靠练习','compass'),'','使用当前旗舰，从黄旗前约 420 米练习。不会改变存档。')+btn('back','返回港务','primary push')}</div>`;
+ return `<h2>更多港务</h2><div class="portVault">${resourceBar(a.c)}</div><div class="extraServices"><button ${act('crew:open')}>${ico('person',25)}<b>旗舰与船长</b></button>${secondary.map(([p,title,ic])=>
+  `<button ${act('go:'+p)}>${ico(ic,25)}<b>${title}</b>${ping(a,p)?flag('有更新','gold'):''}${keycap(pages.findIndex(q=>q[0]===p)+1)}</button>`).join('')}</div>
+  <div class="actions">${btn('drill:start',bn('精靠练习','compass'))+btn('back','返回港务','primary push')}</div>`;
 }
 export function portShell(a,content){
  const p=a.page,flat=!['port','dock'].includes(p);
@@ -89,8 +105,8 @@ export function portShell(a,content){
  ${top(a)}<div class="coreRoom">${content}</div>${navbar(a)}</div>`;
 }
 export const head=(p,sub='',el='')=>{
- const [,name,ic,en]=pages.find(s=>s[0]===p);
- return `<header class="roomHead hflex gap"><div class="roomLabel hflex gap">${ico(ic,26)}<h2>${name}</h2><span class="eyebrow">${en}</span></div>${sub?`<p class="sub">${sub}</p>`:''}<div class="push actions">${el}</div></header>`;
+ const [,name,ic]=pages.find(s=>s[0]===p);
+ return `<header class="roomHead hflex gap"><div class="roomLabel hflex gap">${ico(ic,26)}<h2>${name}</h2></div>${sub?`<p class="sub">${sub}</p>`:''}<div class="push actions">${el}</div></header>`;
 };
 export function storyPin(a,names=portNames(a.c)){
  const c=a.c,q=currentScene(c,a.pack);
@@ -113,8 +129,9 @@ export function harbor(a){
   <div class="mateTalk"><i class="mateFace face-${course.mate}"></i><div><b>方小满</b><p>${esc(course.note)}</p></div></div>
   ${btn(course.key,bn(course.title,'next',18),'wide sml aqua')}
  </aside>`:'';
- const recommendation=course&&!mate?quickLink(course.key,course.icon,course.title,course.note):'';
- const repair=cost>0?quickLink('service:all','repair','整备主队',comma(cost)+' 银铢 · 修复全部战损'):'';
+ const recommendation=course&&!mate?quickLink(course.key,course.icon,course.title,course.key==='go:market:requests'?
+  c.contracts.filter(o=>o.at===c.at).map(o=>nameOf(o.k)+' × '+o.left).join(' · '):course.note):'';
+ const repair=cost>0?quickLink('service:all','repair','整备主队',comma(cost)+' 银铢'):'';
  const important=recommendation||repair;
  const continueStory=important&&currentScene(c,a.pack)?.ready?btn('story',bn(c.story?.at==='burial'&&!c.story.index?'读序章':'读主线','story',17),'sml shortStory'):'';
  if(repair)alerts.push(repair);
@@ -122,14 +139,14 @@ export function harbor(a){
  if(opening)alerts.push(quickLink('station:open','formation','出港阵位',c.fleet.length>1?'旗舰 1 艘　·　僚舰 '+(c.fleet.length-1)+' 艘':'旗舰独航'));
  else if(wild.length)alerts.push(quickLink('go:operations:survey','compass',c.seen[wild[0]]?'旧日相约':'远洋传闻',esc(NESTS[wild[0]].trace)));
  else if(c.routes.length){
-  const idle=c.routes.filter(q=>q.paused||q.status).length;
-  alerts.push(quickLink('go:routes:list','route',idle?'商队有新消息':'商队在航','已完成 '+c.autoTrips+' 趟运输。',c.routes.length+' 队'));
+  const moving=c.routes.filter(q=>q.run).length;
+  alerts.push(quickLink('go:routes:list','route','商队','已完成 '+c.autoTrips+' 趟','在航 '+moving+' / '+c.routes.length+' 队'));
  }
  const f=c.fleet.indexOf(v.id);
  const multiple=c.fleet.length>1&&f>=0;
  const focus=multiple?btn('berthFocus',
   '<span>'+bn(f===0?'看旗舰':'看这艘','target',18)+'</span><span>'+bn('看全队','fleet',18)+'</span>',
-  'sml berthFocus','切换当前船近景和全队远景　·　← → 选船',false,'aria-pressed="'+!!a.anchor?.berthClose+'"'):'';
+  'sml berthFocus','选船 · ← →',false,'aria-pressed="'+!!a.anchor?.berthClose+'"'):'';
  const sky=c.cruise&&skyPosition(c.cruise,berths[c.at],null);
  const light=sky?(sky.night?'夜间':sky.clock<9?'清晨':sky.clock>16?'傍晚':'白昼'):WEATHER_NAME[skyAt(c.day,c.at)];
  return `<div class="portStage fill">
@@ -138,9 +155,8 @@ export function harbor(a){
   <div class="portIdentity">
    <div class="eyebrow">${regions[c.at].name}海区　·　${pad2(c.at+1)}</div>
    <h1>${port.name}</h1>
-   <div class="portSub">${port.epithet}</div>
    <div class="portWeather hflex gap">${ico('compass',19)} ${light}　风往${cardinal(windAt(c.day))}　<span></span>　繁荣 ${r.prosperity|0}</div>
-   ${btn('portInfo','港务情报 '+ico('next',17),'sml ghost')+btn('station:open',bn('航行阵位','formation',16),'sml ghost','布置前哨与后卫，预演打捞和回旗')}
+   ${btn('portInfo','港务情报 '+ico('next',17),'sml ghost')+btn('station:open',bn('航行阵位','formation',16),'sml ghost')}
   </div>
   <div class="dockPins stack gap">${a.options.fullHUD?recommendation+storyPin(a,names)+alerts.slice(0,recommendation?1:2).join(''):
     important?important+continueStory:storyPin(a,names)||alerts[0]||''}</div>
@@ -150,7 +166,7 @@ export function harbor(a){
    <div class="hflex gapLg"><h1 class="ellipsis">${esc(v.name)}</h1>${focus}</div>
    <div class="hflex gap currentQuick">
     ${iconBtn('prevShip:-1','prev','上一艘 · ←','round',20)+iconBtn('prevShip:1','next','下一艘 · →','round',20)}
-    ${btn('manage:'+v.id,bn('管理舰船','gear',19),'')+btn('crew:open:'+v.id,bn('旗舰与船长','person',18),'')+iconBtn('photo','photo','鉴赏模式 · F9　拖动环视，滚轮缩放，双击复位','',20)}
+    ${btn('manage:'+v.id,bn('管理舰船','gear',19),'')+btn('crew:open:'+v.id,bn('旗舰与船长','person',18),'')+iconBtn('photo','photo','鉴赏模式 · F9','',20)}
    </div>
   </div>
 
@@ -158,29 +174,29 @@ export function harbor(a){
    <div class="hflex gapLg">
      ${stat('主队',c.fleet.length+' 艘')+stat('货舱',weight(c.cargo)+' / '+capacity(c))+stat('日养护',comma(upkeep(c)))}
    </div>
-   <div class="actions">${btn('loadCargo',bn('装货','cargo'),'big')+btn('castOff',bn('掌舵出海','compass',23)+ico('right',21),'big primary grow','W 切换至海上 · Z 起锚 · M 海图')}</div>
+   <div class="actions">${btn('loadCargo',bn('装货','cargo'),'big')+btn('castOff',bn('掌舵出海','compass',23)+ico('right',21),'big primary grow','掌舵出海 · W')}</div>
   </div>
  </div>`;
 }
 export function portInfo(a){
  const c=a.c,p=PORTS[c.at],r=c.ports[c.at];
  const list=bag=>Object.entries(bag).map(([k,n])=>flag(nameOf(k)+' '+n)).join(' ');
- return `<div class="hflex gap mb"><h2>${p.name}</h2>${flag(p.epithet,'gold')}</div><p class="dialogText">${p.text}</p>
+ return `<div class="hflex gap mb"><h2>${p.name}</h2></div>
  <p class="sub">${esc(seaward(c).detail)}</p>
  ${ribbon('每日吞吐','cargo')+row('本港产出',list(p.raw))+row('基本需求',list(p.burn))}
  ${ribbon(p.project,'workshop',flag(r.built?'已投入使用':'等待投资',r.built?'good':''))}
  <p>${p.bonus}</p>
- <div class="actions">${btn('drill:start','精靠练习','','本港实船演练，可随时重来，不影响商会')+btn('go:works','前往工坊')+btn('go:operations:survey','勘探附近海域','primary')}</div>`;
+ <div class="actions">${btn('drill:start','精靠练习')+btn('go:works','前往工坊')+btn('go:operations:survey','勘探附近海域','primary')}</div>`;
 }
 export function waitCard(a){
  const c=a.c,fee=layoverFee(c),n=a.restDays;
- return `<h2>停泊与短驳</h2><p class="dialogText">${ico('repair')} 重损船基础修复　${ico('workshop')} 工坊照常　${ico('ship')} 商路照常</p>
+ return `<h2>停泊与短驳</h2><p class="dialogText">${ico('repair')} 重损船基础修复${c.routes.some(q=>q.run)?'　'+ico('ship')+' 商队在航':''}</p>
  ${ribbon('停泊天数','clock',flag('今天 · 第 '+c.day+' 天'))}
  <div class="actions stretch" style="margin:8px 0 18px">${[1,2,3,5,7,14,30].map(x=>btn('rest:'+x,x+' 天',n===x?'active':'')).join('')}</div>
  ${row('预计离港日期','第 '+(c.day+n)+' 天')+row('停泊费　'+fee+' / 天',count(n*fee,'credits',true))}
- <p class="sub mt">拍卖截止　第 ${c.auctionEnd} 天${c.contracts.length?'　·　未结委托 '+c.contracts.length+' 份，照常计时':''}</p>
+ <p class="sub mt">拍卖截止　第 ${c.auctionEnd} 天${c.contracts.length?'　·　未结委托 '+c.contracts.length+' 份 · 计时中':''}</p>
  <div class="tint mt">短驳　1 天　·　免停泊费</div>
- <div class="actions">${btn('lighter','承接短驳','aqua','替港内驳船运货。周转困难时可获船员工会额外津贴。')+btn('layover','停泊 '+n+' 天','primary')}</div>`;
+ <div class="actions">${btn('lighter','承接短驳','aqua','周转困难 · 额外津贴')+btn('layover','停泊 '+n+' 天','primary')}</div>`;
 }
 // Harbor camera framing is model-dependent but has no authority over ship identity or costs.
 export class Anchorage{

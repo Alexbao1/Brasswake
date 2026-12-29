@@ -393,9 +393,9 @@ test('首屏左击/右击和误伤风险明确，J 开始、禁用与 G 冷却�
  const ace=el('[data-act="b:ultimate"]'),net=el('[data-act="b:skill"]');
  const line=el('#fireSolution');
  bridgeUpdate(d);
- assert.match(line.innerHTML,/右键只选舰/);
- assert.match(line.innerHTML,/左键开炮/);
- assert.match(line.innerHTML,/投弹也会伤到友舰/);
+ assert.match(line.innerHTML,/左键 开火 · 右键 选舰/);
+ assert.match(line.innerHTML,/投弹 · 友舰误伤风险/);
+ assert.equal(d.w.commands.length,0);
  assert.doesNotMatch(line.innerHTML,/满仓.*可能进入投弹带/);
  assert.match(net.innerHTML,/<kbd>G<\/kbd>/);
  assert.match(ace.innerHTML,/<kbd>J<\/kbd>穿阵轰炸/);

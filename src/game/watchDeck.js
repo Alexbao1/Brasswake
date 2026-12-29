@@ -57,8 +57,8 @@ const mechanism=v=>({device:v.info[0].trait.device,effect:v.n.deck?.active??0,de
 export function batteryBlock(v){
  if(!v.n.deck?.active&&!v.n.deck?.retract)return '';
  const u=mechanism(v);
- if(valvesClosed(u))return '护壳还没打开，舷炮封住了。';
- if(foldingBlocks(u))return u.effect?'水翼挡住炮口，按 G 收翼。':'水翼正在收回，等炮口露出来。';
+ if(valvesClosed(u))return '护壳封炮';
+ if(foldingBlocks(u))return u.effect?'水翼封炮':'水翼收回中';
  return '';
 }
 export const sealedBattery=v=>!!batteryBlock(v);
@@ -129,10 +129,10 @@ export function checkOpening(spec,hit,opening){
  const w=createBattle(spec);
  const u=w.ships.find(b=>b.id===w.flag),t=w.ships.filter(b=>b.team===1)[hit.index];
  if(opening==='fire'&&u&&('dx' in hit||'dz' in hit)){
-  if(!Number.isFinite(hit.dx)||!Number.isFinite(hit.dz))return '请选择海面';
+  if(!Number.isFinite(hit.dx)||!Number.isFinite(hit.dz))return '无效瞄点';
   return pointWindow(w,u,{x:u.x+hit.dx,z:u.z+hit.dz}).error;
  }
- if(!u||!t)return '目标已离开视野。';
+ if(!u||!t)return '目标失察';
  return opening==='skill'?checkDevice(w,u,t,hit.side):orderCheck(w,u,t,hit.side);
 }
 // No aiming by the true position of an unseen raider. Even an escort's
@@ -186,12 +186,12 @@ function blocksFire(v,origin,h,d){
 export function practiceVolley(v,f=-1,point){
  if(point!==undefined)return practiceVolleyAt(v,point,f);
  const {lead,n,info,c}=v,deck=readyDeck(v),side=broadside(f);
- if(!n.underway||c.battle||c.encounter||n.report||n.job||n.patch)return {error:'先等甲板腾出来。'};
+ if(!n.underway||c.battle||c.encounter||n.report||n.job||n.patch)return {error:'甲板作业中'};
  const blocked=batteryBlock(v);
  if(blocked)return {error:blocked};
- if(deck[side]>.022)return {error:sideName(f)+'还要装填 '+Math.ceil(deck[side])+' 秒。'};
+ if(deck[side]>.022)return {error:sideName(f)+'装填 '+Math.ceil(deck[side])+' 秒。'};
  const s=viewBank(info[0],f),guns=gunMounts(s);
- if(!guns.length)return {error:'这边没有炮。'};
+ if(!guns.length)return {error:'本舷无炮'};
  const rounds=[],base=lead.h+Math.sign(f)*PI*.5,watch=trainingOf(v.vessels[0]);
  const scatter=1-.30*watch.gunnery;
  // Adjacent gun numbers shared almost every range bit. Use two draws per
@@ -202,8 +202,8 @@ export function practiceVolley(v,f=-1,point){
   const origin=gunOrigin(lead,m,f);
   const range=s.range*(.69+spread(-.052,.052)*scatter);
   const end=splash(origin,h,range),d=dist(origin,end);
-  if(end.land&&shores.some(b=>dist(end,b.quay)<195))return {error:sideName(f)+'正对码头。换一边，朝外海试炮。'};
-  if(d<12||blocksFire(v,origin,h,d))return {error:sideName(f)+'有人或障碍，换一边试炮。'};
+  if(end.land&&shores.some(b=>dist(end,b.quay)<195))return {error:sideName(f)+'正对码头'};
+  if(d<12||blocksFire(v,origin,h,d))return {error:sideName(f)+'炮线有障碍'};
   rounds.push({...origin,y:m.y,tx:end.x,ty:end.land?1.7:.2,tz:end.z,land:end.land,flight:d/s.velocity});
  }
  deck[side]=s.reload;n.deck=deck;
@@ -225,8 +225,8 @@ function seaSight(v,point,side){
  const u={x:lead.x,z:lead.z,h:lead.h,rudder:lead.rudder||0,s,...guns,ammo:'solid',crew:1,
   port:deck.port,star:deck.star,training:trainingOf(v.vessels[0]),deployment:seaDeployment(v)};
  const w={rules:BATTLE_RULES,weather:v.weather==='wind'?'squall':v.weather};
- const error=!n.underway||c.battle||c.encounter||n.report||n.job||n.patch?'先等甲板腾出来。':
-  ![-1,0,1].includes(side)?'请选择炮舷':batteryBlock(v);
+ const error=!n.underway||c.battle||c.encounter||n.report||n.job||n.patch?'甲板作业中':
+  ![-1,0,1].includes(side)?'无效炮舷':batteryBlock(v);
  const check=(a,b)=>{
   if(!within(b)||!open(b,.25)||!clear(a,b,0))return '岸边或礁石挡住炮线';
   if(blocksFire(v,a,direction(a,b),dist(a,b)))return '友舰挡住炮线';
@@ -250,7 +250,7 @@ export function practiceVolleyAt(v,point,side=0){
   // Keep the real shore hit if a dispersed shell falls short of open
   // water. The trial has no friendly damage solver, so block that line.
   const end=splash(origin,h,d);
-  if(end.land&&shores.some(b=>dist(end,b.quay)<195))return {error:'码头在炮线内，请换个方向。'};
+  if(end.land&&shores.some(b=>dist(end,b.quay)<195))return {error:'炮线内有码头'};
   if(blocksFire(v,origin,h,dist(origin,end)))return {error:'友舰挡住炮线'};
   rounds.push({...origin,y:m.y,tx:end.land?end.x:at.x,ty:end.land?1.7:.2,tz:end.land?end.z:at.z,
    land:end.land,flight:dist(origin,end)/plan.speed});
@@ -287,49 +287,49 @@ function furlSide(n){
 }
 export function seaDevice(v){
  const {n,c,lead,wind}=v,s=v.info[0],deck=readyDeck(v),key=s.trait.device;
- if(!n.underway||c.battle||c.encounter||n.report||n.patch)return {error:'甲板上正忙。'};
+ if(!n.underway||c.battle||c.encounter||n.report||n.patch)return {error:'甲板作业中'};
  if(n.studding){
   furlSide(n);
   return {name:'收侧帆',note:'侧帆收好了。',duration:0};
  }
  if(key==='ray'&&deck.active>0){
   const u=mechanism(v);
-  if(!canFold(u))return {error:'水翼刚展开，稍等再按 G 收翼。'};
+  if(!canFold(u))return {error:'展翼中'};
   deck.retract=u.deployment;deck.active=0;
-  return {name:'收回水翼',note:'翼面收起后就能开炮。',duration:0};
+  return {name:'收回水翼',note:'收翼中 · 暂停开炮',duration:0};
  }
  if(deck.skill>.01)return {error:s.trait.action+'还要等 '+Math.ceil(deck.skill)+' 秒。'};
- if(n.job&&!(key==='winch'&&n.job.kind==='lift'))return {error:'先等甲板上的活儿干完。'};
+ if(n.job&&!(key==='winch'&&n.job.kind==='lift'))return {error:'甲板作业中'};
  const sail=sailingSkill(s,lead.h,wind,n.gear);
  let duration=0,note='';
  if(sail){
   if(sail.error)return {error:sail.error};
-  if(!sail.backJib&&v.weather==='wind')return {error:'风太猛，先别张侧帆。'};
-  if(n.anchor!=='up'||lead.warp)return {error:'先起锚，收回小艇。'};
+  if(!sail.backJib&&v.weather==='wind')return {error:'风力过强'};
+  if(n.anchor!=='up'||lead.warp)return {error:lead.warp?'拖带中':'未起锚'};
   duration=sail.duration;
   if(!sail.backJib)n.studding=true;
   const names=relay(v);
-  note=(sail.backJib?'打舵，让前帆帮忙转过去。':'侧帆撑起来了，再按 G 收。')+(names.length?'　已向 '+names.join('、')+' 打旗。':'');
+  note=(sail.backJib?'前帆反压':'侧帆已展')+(names.length?' · 传旗 '+names.join('、'):'');
  }else if(key==='freight'){
   const q=xy(lead,-s.length*.74);
   if(!within(q)||!open(q,3))return {error:'船尾没地方放桶。'};
   n.decoy={...q,until:n.time+8};
-  note='桶放下去了。趁追兵过去查看，转向！';
+  note='已放桶';
  }else if(key==='winch'){
-  if(n.job?.kind!=='lift')return {error:'靠近浮货，抛锚后按 F 打捞，再开绞盘。遇敌时可发射鲸索。'};
-  duration=9;note='绞盘带上劲了，收索快一倍。';
+  if(n.job?.kind!=='lift')return {error:'未在打捞'};
+  duration=9;note='绞盘 · 收索 2×';
  }else if(key==='crown'){
   if(Math.max(deck.port,deck.star)<.61)return {error:'两舷都装好炮了。'};
   const side=deck.port>deck.star?'port':'star';deck[side]=0;
   note=(side==='port'?'左':'右')+'舷装填完毕。';
  }else if(['kite','swift','bastion','auger','clipper','vigil','ray','nautilus'].includes(key)){
-  if(n.anchor!=='up'||n.gear<=0||n.split||lead.warp)return {error:'起锚后挂前进挡，再发动。'};
-  if(key==='swift'&&lead.speed<3)return {error:'先提到 5.9 节。'};
+  if(n.anchor!=='up'||n.gear<=0||n.split||lead.warp)return {error:lead.warp?'拖带中':n.anchor!=='up'?'未起锚':n.split?'分车中':'无前进车令'};
+  if(key==='swift'&&lead.speed<3)return {error:'航速不足 5.9 节'};
   if(key==='swift')n.turnLeft=PI*.5;
-  if(key==='vigil')note='旗舰已熄灯。开炮会暴露，敌船靠到 117 米内也能发现你。';
+  if(key==='vigil')note='旗舰熄灯 · 开炮或敌距 ≤ 117 米暴露';
   duration=activeLimit(s);
  }else return {error:s.trait.action+(needsDeckTarget(s,n)?
-  '需要看见 '+DEVICE_REACH[key]+' 米内的敌船。':'需在海战中使用。')};
+  ' · 目视敌舰 ≤ '+DEVICE_REACH[key]+' 米':' · 海战限定')};
  delete deck.retract;
  deck.skill=s.trait.cool;deck.active=duration;n.deck=deck;
  return {name:s.trait.action,note,duration};
@@ -353,7 +353,7 @@ export function runDeck(v,dt){
    const wind=sailingSkill(v.info[0],v.lead.h,v.wind,n.gear);
    if(n.anchor!=='up'||!wind||wind.error||v.lead.warp||v.weather==='wind'){
     furlSide(n);
-    v.hail=v.weather==='wind'?'风太猛，侧帆收了！':'风向变了或主帆已收，侧帆收回。';
+    v.hail=v.weather==='wind'?'强风 · 已收侧帆':'已收侧帆';
    }else{
     d.active=Math.max(4,d.active);d.skill=Math.max(d.skill,d.active);
    }

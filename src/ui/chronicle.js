@@ -27,7 +27,7 @@ export function cutscene(a){
  const questions=x.choices;
  const hintFor=q=>{
   if(x.id==='invoice'&&q.go==='dock')
-   return p.nodes.dock.where.includes(c.at)?'':'靠泊赤炉港后去船台找白昼。';
+   return p.nodes.dock.where.includes(c.at)?'':'白昼 · 赤炉港船台';
   if(x.id==='silver'&&q.effects?.some(e=>e.kind==='ship'&&e.type==='dawn')){
    const award=knows(c,'dawn')?'同型舰已入籍，改领 2 只机芯和 7 份钢材。':
     c.fleet.length>=MAX_FLEET?'主队已满，白昼编入预备队。':'白昼加入主队。';
@@ -42,7 +42,7 @@ export function cutscene(a){
   <div class="fill storyGrade"></div>${face}
   <header class="bookTop row">
    <div><div class="eyebrow">${esc(p.title)}　/　${chapterName(x.chapter??0)}</div><h2>${esc(x.title)}</h2></div>
-   <div class="hflex gap">${btn('skipScene','跳过剧情','ghost','略过本次演出')+iconBtn('menu','gear','菜单 · Esc')}</div>
+   <div class="hflex gap">${btn('skipScene','跳过剧情','ghost')+iconBtn('menu','gear','菜单 · Esc')}</div>
   </header>
   ${done?'':'<button class="advanceText" data-act="read:1" aria-label="继续阅读"></button>'}
   <div class="dialogue ${done?'questionTime':''}">
@@ -84,13 +84,13 @@ const openingRecaps={
 };
 function logStory(a){
  const p=a.pack,c=a.c,r=c.story,q=currentScene(c,p);
- if(!r)return empty('自由航海没有旧约。在「航海日志」可回查舰队的经历。','story');
+ if(!r)return empty('自由航海 · 无旧约','story');
  const locked=blocked(r,q),meridian=p.id==='meridian-v1';
  const i=clamp(a.memory==null||a.memory<0?r.history.length-1:a.memory,0,r.history.length-1),entry=r.history[i];
  const links=r.history.map((h,index)=>`<button class="historyLink ${i===index?'on':''}" ${act('mem:'+index)}>
     <small>${chapterName(p.nodes[h.id].chapter)}　·　D${h.day}</small>
     <b>${esc(p.nodes[h.id].title)}</b>
-   </button>`).reverse().join('')||empty('完成一幕之后可以在这里重读。','book');
+   </button>`).reverse().join('')||empty('暂无回顾','book');
  const art=entry?p.nodes[entry.id].art:locked?'funeral':q?.art;
  return `<div class="roomBody memoirRoom">
   <section class="panel stack pad">
@@ -101,17 +101,17 @@ function logStory(a){
    <div class="memoirHead" style="${applyArt(art||'funeral')}"><div class="eyebrow">${esc(p.title)}</div><h2>${esc(entry?p.nodes[entry.id].title:'剧情记录')}</h2></div>
    <div class="scroll grow memoirText" data-scroll="memory-${i}">
     ${entry?`<p>${esc((p.id==='lowtide-v1'&&openingRecaps[entry.id])||p.nodes[entry.id].goal||p.nodes[entry.id].title)}</p>
-    <details class="mt"><summary>重读原文</summary>`+historyLines(p,entry).map(({name,text})=>`<p>${name?`<b>${esc(name)}　</b>`:''}${esc(text)}</p>`).join('')+'</details>':`<p>还没有写下的章节。${q?.ready&&!locked?'可继续当前的对话。':''}</p>`}
+    <details class="mt"><summary>重读原文</summary>`+historyLines(p,entry).map(({name,text})=>`<p>${name?`<b>${esc(name)}　</b>`:''}${esc(text)}</p>`).join('')+'</details>':`<p>暂无章节</p>`}
    </div>
   </article>
   <aside class="panel stack pad">
    ${sideHead('story',r.done?(meridian?'第一章终':'旧约已了'):'当前章节')}
    <h3>${esc(locked?'等待起货':titleOf(c,p))}</h3>
-   <p class="sub mb mt">${esc(r.done?p.endings[r.ending].summary:locked?'取回货箱后再靠港。':q.goal)}</p>
+   <p class="sub mb mt">${esc(r.done?p.endings[r.ending].summary:locked?'待取回货箱':q.goal)}</p>
    ${locked?'':btn('story',r.done?(meridian?'重读章末':'重读尾声'):q.ready?'继续阅读':'在海图上标记','primary')}
    ${ribbon('已收录的物证','glass',flag(r.clues.length+' 件'))}
    <div class="scroll grow" data-scroll="clues">
-   ${r.clues.slice().reverse().map(k=>`<div class="clue"><b>${esc(p.clues[k][0])}</b><p class="sub">${esc(p.clues[k][1])}</p></div>`).join('')||'<p class="sub">搜集的物证与细节将在这里留档。</p>'}
+   ${r.clues.slice().reverse().map(k=>`<div class="clue"><b>${esc(p.clues[k][0])}</b><p class="sub">${esc(p.clues[k][1])}</p></div>`).join('')||'<p class="sub">暂无物证</p>'}
    </div>
   </aside>
  </div>`;
@@ -119,7 +119,7 @@ function logStory(a){
 function letters(a){
  const {c,pack:p}=a,r=c.story;
  const keys=r.letters.slice().reverse();
- if(!keys.length)return `<div class="paper grow stack center">${empty('信箱还是空的。远航途中别忘了来看看。','book')}</div>`;
+ if(!keys.length)return `<div class="paper grow stack center">${empty('暂无来信','book')}</div>`;
  const chosen=keys.includes(a.letter)?a.letter:keys[0],entry=p.letters[chosen];
  return `<div class="roomBody postRoom">
  <div class="panel pad stack">
@@ -138,7 +138,7 @@ function ledger(a){
   <section class="paper pad stack">
   ${sideHead('credits','收支明细',flag('最近 '+c.ledger.length+' 笔'))}
   <div class="ledgerHead"><span>航海日</span><span>类别</span><span>事项</span><span>金额</span><span>余额</span></div>
-  <div class="scroll grow" data-scroll="credits">${c.ledger.map(x=>`<div class="ledgerRow"><small>D${x.day}</small><span>${flag(esc(x.kind))}</span><div>${esc(x.what)}</div><span>${money(x.delta)}</span><span>${comma(x.post)}</span></div>`).join('')||empty('还没有收支记录。','credits')}</div>
+  <div class="scroll grow" data-scroll="credits">${c.ledger.map(x=>`<div class="ledgerRow"><small>D${x.day}</small><span>${flag(esc(x.kind))}</span><div>${esc(x.what)}</div><span>${money(x.delta)}</span><span>${comma(x.post)}</span></div>`).join('')||empty('暂无收支','credits')}</div>
   </section>
   <aside class="panel pad stack">
     ${sideHead('trade2','商会账本')}
@@ -146,7 +146,7 @@ function ledger(a){
     ${row('银铢余额',count(c.credits))+row('随船存货成本',count(worth(c.cargo)))+row('在库货物成本',count(sum(c.ports,p=>worth(p.hold))))+row('现货与商约已实现毛利',money(c.tradeProfit))}
     ${ribbon('各项累计净收支','credits')}
     ${Object.entries(c.report).map(([k,v])=>row(esc(k),money(v))).join('')}
-    <div class="tint mt">商队按实收实付入账 · 库存按成本计</div>
+
     </div>
   </aside>
  </div>`;
@@ -176,7 +176,7 @@ function companyLog(a){
  </aside>
  <section class="paper stack pad">
  ${sideHead(battles?'battle':'book',battles?'海战记录':'航海日志',battles?flag('保留最近 16 场'):select('logFilter',[['','全部事件'],...options],a.logFilter))}
- <div class="scroll grow" data-scroll="log-${a.tab.log}-${a.logFilter}">${log||empty('航海记还在等待你的冒险。','book')}</div>
+ <div class="scroll grow" data-scroll="log-${a.tab.log}-${a.logFilter}">${log||empty('暂无记录','book')}</div>
  </section></div>`;
 }
 function pilotRecord(a){
@@ -195,9 +195,9 @@ function pilotRecord(a){
   <div class="scroll grow">
    ${row('跨港航次',b.trips)+row('实航里程',lengthText(b.metres))+row('亲自掌舵',lengthText(b.hand))+
     row('无碰撞航次',b.clear)+row('双缆靠泊',b.berths)+row('累计减免',money(b.paid))}
-   <div class="pilotRules" data-tip="跨港抵达时有货即可计入，途中捞的货也算。各港记录首次签章的旗舰和最小靠泊偏差。">跨港载货 · 先付全额航费</div>
+   <div class="pilotRules">靠港载货 · 全额航费</div>
    ${row('双缆靠泊','返 13%')+row('双缆且无碰撞','返 24%')}
-   <div class="pilotRules" data-tip="带缆返 13%，无碰撞带缆返 24%，两者不叠加。全程无碰撞且亲自掌舵满七成航程另返 6%，外锚地接驳也适用。">无碰撞且手动掌舵 ≥ 70% 航程　另返 6%（含接驳）</div>
+   <div class="pilotRules">无碰撞且手动掌舵 ≥ 70% 航程　另返 6%（含接驳）</div>
   </div></aside>
  <section class="paper stack pad">
  ${sideHead('book','八港签章',signed===8?flag('八港通航','gold'):flag('无碰撞 · 载货 · 双缆'))}
@@ -217,7 +217,7 @@ function eventPlan(c,e){
  switch(e.kind){
   case 'intercept':
    return {art:'wake',words:'黑旗船队在航道中央横过身子，炮门一扇扇打开。对方要你为身后的船交一笔买路钱。',list:[
-    ['sortie:intercept','展开战列，迎上去。','获胜后本航段会得到一段时间的巡防保护。',true],
+    ['sortie:intercept','展开战列，迎上去。','胜利 · 本航段巡防',true],
     ['evade:pay','付钱买路，照原定日期靠港。','花费 '+comma(e.bid)+' 银铢。',false,c.credits<e.bid],
     ['evade:dodge','熄掉桅灯，绕远海。','耽误两天，追加开销 '+comma(Math.min(c.credits,Math.round(e.bid*.22)))+' 银铢。']
    ]};
@@ -240,12 +240,12 @@ function eventPlan(c,e){
    const z=NESTS[e.type],s=HULLS[e.type],[k,n]=z.need,v=qty(c.cargo,k)+qty(c.ports[c.at].hold,k),cost=Math.round(s.price*.288);
    const limit=yardGoal(c,YARD.offshore);
    if(limit)return {art:'dawn',title:z.title,words:z.find,list:[
-    ['adopt:wait','先把位置记下来。',limit+'大船台开放后，重返这里免勘探费。']
+    ['adopt:wait','先把位置记下来。','大船台 · '+limit+' · 重访免费']
    ]};
    return {art:'dawn',title:z.title,words:z.find,list:[
     ['adopt:supplies',z.method+'。',nameOf(k)+' ×'+n+'　·　现有 '+v+' 箱。',false,v<n],
     ['adopt:pay',z.offer+'。','需要 '+comma(cost)+' 银铢。',false,c.credits<cost],
-    ['adopt:wait','在海图留下记号，我会再来。','从本港「海事 → 远洋勘探」重返这里，免勘探费。']
+    ['adopt:wait','在海图留下记号，我会再来。','本港重访免费']
    ]};
   }
  }
@@ -256,7 +256,7 @@ export function encounter(a){
  return `<div class="fill incident solid">
   <div class="sceneBg" style="${applyArt(p.art)}"></div>
   <div class="incidentShade fill"></div>
-  <div class="incidentUtilities actions">${iconBtn('guide','info','船长手册')+iconBtn('menu','gear','菜单')}</div>
+  <div class="incidentUtilities actions">${iconBtn('guide','info','按键表')+iconBtn('menu','gear','菜单')}</div>
   <div class="paper stack incidentSheet">
    <div class="eyebrow">OFFSHORE　·　第 ${c.day} 天　${portName(c.at)}</div>
    <h1>${esc(p.title||e.title)}</h1><p>${esc(p.words)}</p>
@@ -275,7 +275,7 @@ export function chapterAction(a,k,v){
    if(!r){a.go('log','news');break}
    const s=currentScene(c,a.pack);
    if(r.done)a.go('ending');
-   else if(blocked(r,s))a.say('取回货箱后再靠港。');
+   else if(blocked(r,s))a.say('待取回货箱');
    else if(s.ready)a.go('cut');
    else {a.to=s.where[0];a.go('chart')}
    break;
@@ -300,7 +300,7 @@ export function chapterAction(a,k,v){
     else if(blocked(r,next))a.go('port');
     else {a.to=next.where[0];a.go('port');a.say(next.goal)}
    });
-   if(choice.battle)a.confirm(choice.battle.name||'准备海战',`<p class="dialogText">${esc(choice.hint||choice.battle.tip||'即将与敌军接战。')}</p><p class="mt sub">主队 ${c.fleet.length} 艘　·　来敌 ${choice.battle.enemies.length} 艘。也可以暂离故事，在船坞整备。</p>`,action,'进入海战');
+   if(choice.battle)a.confirm(choice.battle.name||'准备海战',`<p class="dialogText">${esc(choice.hint||choice.battle.tip||'即将与敌军接战。')}</p><p class="mt sub">主队 ${c.fleet.length} 艘　·　来敌 ${choice.battle.enemies.length} 艘</p>`,action,'进入海战');
    else action();
    break;
   }

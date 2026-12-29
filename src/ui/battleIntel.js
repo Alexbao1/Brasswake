@@ -83,7 +83,7 @@ export function watchNote(w,u,leader,level=intelLevel(w,u)){
  }
  const range=contactRange(w,leader,u,level);
  if(level==='silhouette')return {level,ally:false,title:contactName(w,u,level),tag:'远望',
-  line:range||'方向待测',order:'靠近或派船侦察',hull:'船型与伤势不明'};
+  line:range||'方向待测',order:'船型未辨明',hull:'船况不明'};
  const known=level==='identified';
  const closing=leader?((u.x-leader.x)*(u.vx-leader.vx)+(u.z-leader.z)*(u.vz-leader.vz))/Math.max(1,dist(leader,u)):0;
  const motion=closing< -1?'正在接近':closing>1?'正在远离':'距离平稳';
@@ -111,13 +111,78 @@ export function publicMessage(w,text){
  return text;
 }
 
+// Short statuses for existing command failures. Narrative and log entries
+// keep their original wording, and hidden targets are always redacted first.
+const statuses=new Map([
+ ['请先选中友舰','未选友舰'],['请向僚舰发送分队旗令','僚舰受委任'],
+ ['请指定仍在视野内的敌舰','未选可见敌舰'],['请指定有效的敌舰','目标无效'],
+ ['请确认命令和收令舰','命令或收令舰无效'],['请选择旗令与收令分队','未选旗令或分队'],
+ ['请明确选择收令舰','未选收令舰'],['请选择全队阵形','未选阵形'],['请选择海面','航点无效'],
+ ['请确认目标','目标无效'],['装置已展开，请先收回','装置已展开'],['请指定敌舰','未选敌舰'],
+ ['请选择另一艘友舰','需其他友舰'],['先选中要修正射击的敌舰','未选敌舰'],
+ ['先选中看得见的敌舰','未选可见敌舰'],['本舰看不清目标，靠近或等烟散','本舰视线受阻'],
+ ['岛礁侵入放飞通道，转向或驶离后再放飞','放飞通道受阻 · 岛礁'],
+ ['岛礁侵入回收通道，转向或驶离后再放飞','回收通道受阻 · 岛礁'],
+ ['等艏炮复位','艏炮复位中'],['等当前绝技结束','绝技生效中'],['等火箭架放空','火箭发射中'],
+ ['等舰尾绞盘收妥','绞盘收回中'],['等风筒停稳','风筒转动中'],['等待上批艇队返航','艇队未归'],
+ ['先展帆','帆力不足'],['先转出顶风区','正顶风'],['风从正后方吹来，侧帆吃不到风','正顺风 · 侧帆无力'],
+ ['帆船不能倒车，收帆后仍会滑行','帆船无倒挡'],['需要留一份烟幕','需烟幕 ×1'],
+ ['船头左右 45°、335 米以内需要一艘留有拖距的友舰','舰艏 ±45° · 335 米内无可拖友舰'],
+ ['正被登舰、绞缠或钻破时才能弃货','需被登舰、绞缠或钻破'],
+ ['撤离 · 请令追击舰归队','撤离 · 追击舰未归队'],['撤离 · 解开缆索','撤离 · 缆索未解'],
+ ['撤离 · 甩开追兵','撤离 · 追兵未脱离'],['撤离令收回，继续执行战斗任务','撤离已取消'],
+ ['快艇正在撤离，留意它的航向。','快艇正在撤离'],['快艇转舵避战，护好日志。','快艇转舵避战'],
+ ['后帆正调回常位，留意推力和船头偏转。','后帆回位中'],
+ ['请选择有效海面','落点无效'],['请把准星移到海面','海面外'],
+ ['请单选开炮的船','仅限单舰开炮'],['请单独指定施放绝技的船','仅限单舰施放'],
+ ['先击伤目标，再空投登舰队','敌舰舰体须 ≤ 89%'],['需要先发现敌舰','未目击敌舰'],
+ ['先恢复甲板作业','甲板停用'],['先等锻炉送完弹匣','弹匣运送中'],
+ ['起降甲板正忙，等机群离架或落稳','起降甲板正忙'],
+ ['先带起船速，给自己留出退路','航速不足'],['先让船向前跑起来，免得引火上身','航速不足 · 自燃风险'],
+ ['双炮转不过去，调正船头至 ±24°','舰艏射界 ±24°'],['让目标航路落在船头 ±12° 内','舰艏射界 ±12°'],
+ ['给两舷都装好弹再借炮班','需双舷就绪'],['先放桩，等外堡坐稳','需下桩停稳'],
+ ['360 米内没有看得到灯号、又能开火的友舰','360 米内无可应射友舰'],
+ ['先带速，再掩护退路','航速不足'],['先让镜帆艇出水、展帆','镜帆艇未展开'],
+ ['等外壳闭合再泄压','外壳未闭合'],['让敌船靠近左舷或右舷','目标在舷侧外'],
+ ['先直航，让飞轮蓄满力','飞轮未蓄满'],['先带速，给飞轮留出水流','航速不足'],
+ ['先展开水翼加速，至少留四秒翼程','需展翼加速 · 余程 ≥ 4 秒'],
+ ['把目标转到聚光镜前方','目标不在镜前'],['敌舰已背向你，等它迎面驶来','需敌舰迎向本舰'],
+ ['等艇队回舰后再派出','艇队未归'],['先等喷管停火','喷管工作中'],
+ ['先等聚光镜收回','聚光镜未收回'],['船身移动中，落点将离开射界','落点将离开射界']
+]);
+function shortStatus(s){
+ return statuses.get(s)??s.replace(/^选择 (\d+–\d+) 米内敌舰$/,'目标距离 $1 米')
+  .replace(/^靠近至 (\d+) 米内$/,'射程 $1 米')
+  .replace(/^先前进至 ([\d.]+) 节$/,'需前进 $1 节')
+  .replace(/^(飞轮蓄能 \d+%) · 直航至满再发动$/,'$1')
+  .replace(/^升撤离旗，全队收拢。驶离交火区后保持脱离 (\d+) 秒$/,'全队收拢 · 脱离须持续 $1 秒')
+  .replace(/^(「.*」抱闸 · 转过 \d+°)，留意余滑$/,'$1 · 余转')
+  .replace(/^(后帆(?:收紧|松一格|松两格))，([^。]+)。([^，]+)，水手稍后调回常位。$/,'$1 → 常位 · $2 · $3');
+}
+export function battleStatus(w,text){
+ const safe=publicMessage(w,text);
+ if(!safe)return safe;
+ // Officer rejections can carry a player-chosen ship name, which may
+ // itself contain the separator. Only shorten the actual error suffix.
+ if(safe.includes(' · ')){
+  const failed='舰技未执行，';
+  for(const u of w.ships){
+   if(u.team||!u.name||!safe.startsWith(u.name+' · '))continue;
+   const suffix=safe.slice(u.name.length+3);
+   const label=suffix.startsWith(failed)?'舰技失败 · '+shortStatus(suffix.slice(failed.length)):shortStatus(suffix);
+   if(label!==suffix)return u.name+' · '+label;
+  }
+ }
+ return shortStatus(safe);
+}
+
 export function watchJournal(w,count=3){
  const lines=[];
  for(let i=w.journal.length-1;i>=0&&lines.length<count;i--){
   const entry=w.journal[i],actor=entry.actor&&unit(w,entry.actor);
   if(actor?.team&&intelLevel(w,actor)!=='identified'||entry.team===1&&!actor)continue;
   if(w.ships.some(t=>t.team&&entry.message.includes('「'+t.name+'」')&&intelLevel(w,t)==='unknown'))continue;
-  lines.unshift({...entry,message:publicMessage(w,entry.message)});
+  lines.unshift({...entry,message:battleStatus(w,entry.message)});
  }
  return lines;
 }

@@ -50,7 +50,7 @@ export function bill(v,full=false){
    ${row(sailborn?'随船配件':'原装配件',stockEquipment)}
    ${sailborn?row('当前动力',driveNames[stats(v).drive]+' · '+driveName(v.fit[1])):''}
    <details class="paintGrade"><summary>漆面鉴定</summary>
-   ${row('交付时漆面磨损',`<span class="folioWear" ${hint('数值越小，接船时的漆面越新。')}>${wear(q)}</span>`)}
+   ${row('交付时漆面磨损',`<span class="folioWear">${wear(q)}</span>`)}
    ${row('花纹 № '+index,finishes[q.tone]+' · '+details[q.flag])}
    </details>
    </div>`:''}
@@ -59,7 +59,7 @@ export function bill(v,full=false){
 export function wearRow(v){
  const q=v.keel;if(!q)return '';
  const e=editionOf(HULLS[v.type]);
- return `<button class="careLink row" data-act="dockTab:record" ${hint(e.stock+'。到港修船能消除磨损，原来的漆面成色不变。磨损超过 25% 后，每天的养护费会涨，最多增加 28%。')}>
+ return `<button class="careLink row" data-act="dockTab:record" ${hint('磨损 >25% · 日养护最高 +28%')}>
   <span>${flag(e.name,'gold')}　${tuning(v).name}</span>
   <span class="${fouling(v)?'gold':''}">磨损 ${stateOf(v)} ${ico('next',14)}</span>
  </button>`;
@@ -71,7 +71,7 @@ export function inspectOffer(a,type,kind,slot=0){
  if(limit)return a.say(limit,true);
  const lot=yard?null:kind==='sale'?c.auctions[slot]:auctionList(c,c.round+1)[slot];
  const v=yard?berth(c,type,slot):lot?inspect(lot.type,lot.paper||lotPaper(c,lot.type,c.round)):null;
- if(!v)return a.say('这艘船已经卖出去了',true);
+ if(!v)return a.say('已售出',true);
  if(kind==='sale')a.auction=slot;
  a.exhibit(v.type,{kind,slot,lot,v});
 }
@@ -84,7 +84,7 @@ export function selection(a){
  return `<div class="row mb"><h3>${title}</h3><small class="sub">${heading}</small></div>
  ${yard&&edition(s)==='line'&&yardStage(c)>=YARD.steam?`<div class="actions stretch slipTabs">${choices.map((n,i)=>{
    const open=berth(c,k,i);
-   return btn('slip:'+i,open?n:'已交付','sml '+(slot===i?'active':''),open?condition(paperWear(open.keel)):'下一批再来看看',!open);
+   return btn('slip:'+i,open?n:'已交付','sml '+(slot===i?'active':''),open?condition(paperWear(open.keel)):'',!open);
  }).join('')}</div>`:''}`;
 }
 export function offerTerms(a){
@@ -95,9 +95,9 @@ export function offerTerms(a){
  ${!yard&&lot.prior?row('前任船主',esc(lot.prior)):''}
  </div>
  <div class="showAction actions">
- ${yard?btn('material','船材')+btn('orderHull:'+k,slot===0||slot===SAIL_SLIP?'请船厂建造':'买下这艘船','primary grow'):
+ ${yard?btn('material','船材')+btn('orderHull:'+k,slot===0||slot===SAIL_SLIP?'建造':'买下','primary grow'):
  btn('back',sale?'返回拍卖厅':'返回预展','primary grow')}
- ${btn('trial','试航','aqua','先试着开一圈。不会花钱，也不会耽误行程。')}
+ ${btn('trial','试航','aqua')}
  </div>`;
 }
 export function saleTag(v){

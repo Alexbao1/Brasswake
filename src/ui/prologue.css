@@ -4,4 +4,4 @@
 .bellWords{position:absolute;left:10%;right:10%;bottom:8%;border-block:1px solid #c6a071b8;box-shadow:0 0 35px #06172055;background:linear-gradient(95deg,#081823ec,#0b2330d9);padding:24px 4%}
 .bellWords b{color:#e8c385;font:600 21px 'Microsoft Yahei';letter-spacing:3px}.bellWords p{font:25px/1.65 'Microsoft Yahei';margin:14px 0;color:#f8ecd4}
 .bellWords .actions{justify-content:flex-end}.bellOrders{position:absolute;z-index:8;top:15%;left:50%;transform:translateX(-50%);padding:9px 25px;color:#fff2d5;background:linear-gradient(90deg,transparent,#071b26ee 8% 92%,transparent);font-size:17px;text-shadow:0 2px 3px #000;letter-spacing:1px;pointer-events:none;white-space:nowrap}
-.bellOrders kbd{color:#fff0ba;border:1px solid #c59751;padding:0 5px;font-weight:bold}
+.bridgeView[data-bell-state=wait] [data-act="b:skill"]:enabled{outline:2px solid #e5bf78;outline-offset:1px}

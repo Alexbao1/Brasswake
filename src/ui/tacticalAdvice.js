@@ -1,4 +1,4 @@
-import {angle,D,direction,dist,timer} from '../math.js';
+import {angle,D,direction,dist} from '../math.js';
 import {abilityArc,checkDevice,manualTarget,DEVICE_REACH,REQUIRE_TARGET,SUPPORT,patient,mountWindow,smokeScreens} from '../sim/devices.js';
 import {rotary,mountState} from '../sim/navalMounts.js';
 import {withdrawalLine} from '../sim/navalWithdrawal.js';
@@ -9,14 +9,14 @@ import {toKnots} from '../sim/navalMotion.js';
 import {underSail,splitDrive} from '../sim/navalSail.js';
 import {chargeError,readyToRush} from '../sim/battleTactics.js';
 import {helmLocked} from '../sim/navalHelm.js';
-import {helmKeys,windAngle,NO_GO} from '../game/propulsion.js';
+import {windAngle,NO_GO} from '../game/propulsion.js';
 import {payOut} from '../game/whaler.js';
 import {bargeTime} from '../game/ordnance.js';
 import {canBrake} from '../game/flywheel.js';
 import {canFold} from '../game/biometry.js';
 import {bowWarning} from './bowWarning.js';
 import {intelLevel} from '../sim/battleIntel.js';
-import {contactName,publicMessage} from './battleIntel.js';
+import {contactName,battleStatus} from './battleIntel.js';
 
 export const sideName=s=>s<0?'左舷':'右舷';
 // Old bridges used the unscaled log. Keep metres per second in the simulation.
@@ -39,9 +39,9 @@ export function openingScreen(w,u){
  if(count<(w.goal==='survive'&&w.flag===u.id?4:8))return null;
  // The selected opponent in the return-fire line can be pointing away
  // while a different vessel has the opening. Name the actual gun line.
- if(intelLevel(w,threat)!=='identified')return {key:'N',tone:'warning',text:'敌炮朝向这里，Shift + N 放烟。'};
+ if(intelLevel(w,threat)!=='identified')return {key:'N',tone:'warning',text:'敌炮指向本舰 · ⇧N 烟幕'};
  const name=[...threat.name],label=name.length<=8?threat.name:'…'+name.slice(-6).join('');
- return {key:'N',tone:'warning',text:'「'+label+'」舷炮将就位，Shift + N 放烟。'};
+ return {key:'N',tone:'warning',text:'「'+label+'」舷炮将就位 · ⇧N 烟幕'};
 }
 const ram=u=>u.device==='auger'||u.device==='bastion';
 const bow=u=>u.device==='manta'||u.device==='lance';
@@ -75,34 +75,34 @@ export function deviceSolution(w,u,locked){
  const hitWindow=ready&&!!visible&&!action;
  const risk=hitWindow&&bow(u)?bowWarning(w,u,visible):null;
  const underway=w.rules>=10&&u.effect>0&&['kite','bastion','auger','clipper','vigil','nautilus','ray','swift'].includes(u.device);
- const status=progress?progress.status:pending?'瞄准中':risk?'慎射 · 有友舰':
+ const status=progress?progress.status:pending?'瞄准中':risk?'友舰在炮线内':
   underway&&!action?'生效中 '+Math.ceil(u.effect)+' 秒':
   ready?(freeAim?'向前喷射':train?'转架约 '+(Math.ceil(train.train*10)/10).toFixed(1)+' 秒':
    hitWindow&&(bow(u)||u.device==='mortar')?'可发射':'可用'):
   u.cool>0?(turret?'装填 ':'冷却 ')+Math.ceil(u.cool)+' 秒':!visible&&offensive?'未对准':
    error.includes('米内无目标')?'未对准':error.includes('转架限位')?'转架限位':error||'待命';
- return {name,action,ready,pending,status:publicMessage(w,status),hitWindow,risk,target:visible,ally,offensive,support,limited,range,angle,freeAim,
-  turret,train,alternate,detail:progress?.detail||(limited&&!action?(turret?'转架':'艏')+' ±'+angle+'° · '+range+' m':support||offensive&&!action?range+' m':'')};
+ return {name,action,ready,pending,status:battleStatus(w,status),hitWindow,risk,target:visible,ally,offensive,support,limited,range,angle,freeAim,
+  turret,train,alternate,detail:progress?.detail||(limited&&!action?(turret?'转架':'艏')+' ±'+angle+'° · '+range+' 米':support||offensive&&!action?range+' 米':'')};
 }
 
 export function enemyMount(w,t,u){
  if(intelLevel(w,t)!=='identified')return '';
  if(t.chase?.guns.some(g=>!g.fired))return '敌艏炮瞄准中';
  if(mountState(w,t)?.pending)return t.device==='winch'?'敌鲸叉已升起':'敌臼炮瞄准中';
- if(ram(t))return t.effect>0?'敌舰正在冲刺':'留意敌舰撞角';
+ if(ram(t))return t.effect>0?'敌舰正在冲刺':'敌舰有撞角';
  if(!REQUIRE_TARGET.includes(t.device)||specialName(w,t))return '';
  if(!checkDevice(w,t,u))return '敌'+t.s.trait.action+'可用';
  return '';
 }
 
 export function objective(w){
- if(w.withdrawal)return withdrawalLine(w);
- if(w.goal==='survive')return '守住旗舰 '+timer(Math.max(0,w.limit-w.time));
+ if(w.withdrawal)return battleStatus(w,withdrawalLine(w));
+ if(w.goal==='survive')return '守住旗舰'; // The adjacent clock is already a countdown.
  if(w.gate){
-  const flag=live(w,w.flag);
+  const flag=live(w,w.bell?.cargo??w.flag);
   if(!flag)return '';
   const dx=Math.max(0,w.gate.x-flag.x),dz=Math.max(0,Math.abs(flag.z-w.gate.z)-w.gate.r);
-  return (w.goal==='guard'?'护送领航船':'旗舰突围')+' · 距出口 '+Math.ceil(Math.hypot(dx,dz))+' 米';
+  return (w.bell?'护送'+flag.name:w.goal==='guard'?'护送领航船':'旗舰突围')+' · 距出口 '+Math.ceil(Math.hypot(dx,dz))+' 米';
  }
  if(['capture','flag'].includes(w.goal)){
   const t=live(w,w.priority);
@@ -111,114 +111,109 @@ export function objective(w){
  return '';
 }
 
+// Only expose operating limits, exclusive inputs and costs. Full trait
+// descriptions and scenario tips are not active firing solutions.
 export function deviceTip(u,w){
- const pick=w?.rules>=13?'点选敌舰':w?.rules>=12?'右键选舰':'点选敌舰';
- if(w?.rules>=12&&u.device==='hive')return (w.rules>=13?'点选敌舰。':'右键选定敌舰。')+'G 放飞四架旋翼机投网，J 派攻击机沿橙色航线投弹。等前一批离架就能再起飞，炸弹也会伤及友船。';
- if(w?.rules>=10&&u.device==='bastion')return pick+'，Shift + E 全速拦撞。对准后按 G 冲刺，7 秒内锁舵。舰艏正撞侧舷可破坏轮机，偏离船中则会撞偏对方。';
- if(w?.rules>=10&&u.device==='auger')return pick+'，Shift + E 全速拦撞。按 G 冲刺 10 秒，仍能修正航向。用钻头撞进侧舷会持续破舱 6 秒，对方可抢修。';
+ if(!u)return '';
  if(underSail(w,u)){
-  if(u.device==='swift')return '船头迎风、航速掉下来时，先按 W 展帆。按 G 后按住 A 或 D，借前帆转出红区，持续 9 秒。';
-  if(u.device==='kite')return '风从侧面吹来时，先按 W 展帆，再按 G 张侧帆。持续 9 秒，横风下帆力最多提高 24%。顶风时先转出红区。';
+  if(u.device==='swift')return '前帆 · 9 秒';
+  if(u.device==='kite')return '侧帆 · 9 秒';
  }
- return u.s.trait.combat;
-}
-export function weaponsTip(u,w){
- if(!u)return '先选中一艘友舰，查看它的武器射界。';
- if(underSail(w,u)&&['swift','kite'].includes(u.device))return 'G '+u.s.trait.action+'。'+deviceTip(u,w);
- const a=abilityArc(u,w);
- if(w?.rules>=6&&u.device==='winch')return 'G 瞄前舱，Shift + G 瞄后舱。鲸叉能向左右各转 108°，对准后才发射。别让友舰挡在中间。';
- if(w?.rules>=6&&u.device==='mortar')return 'G 臼炮能越过礁石，左右各转 79°。下令时已选好落点，敌舰变速可能躲开。';
- if(a<180)return 'G '+u.s.trait.action+'覆盖舰艏 ±'+a+'°，射程 '+DEVICE_REACH[u.device]+' 米。Q 另用两侧舷炮。';
- if(ram(u))return w?.rules>=10?deviceTip(u,w):'G '+u.s.trait.action+(u.device==='bastion'?'会锁定一段航向。':'期间仍能转舵。')+'先预判交点，留出冲刺距离。';
- if(SUPPORT.includes(u.device))return 'G '+u.s.trait.action+'支援 '+DEVICE_REACH[u.device]+' 米内的友舰。两舷可独立掩护。';
- return w?.rules>=13?'两舷分别装填。按 Q 瞄准，点船头前的水面，留出炮弹飞行的时间。右键退出瞄准。':
-  '两舷分别装填。用 Q 齐射时，让目标落入有炮的一侧。敌舰的舰艏也可能带炮。';
+ if(w?.rules>=10){
+  if(u.device==='bastion')return '冲刺 · 7 秒内锁舵';
+  if(u.device==='auger')return '冲刺 10 秒 · 可修正航向';
+ }
+ if(w?.rules>=12&&u.device==='hive')return '旋翼机 ×4 · '+DEVICE_REACH.hive+' 米';
+ if(w?.rules>=6&&u.device==='winch')return 'G 前舱 · ⇧G 后舱';
+ const reach=DEVICE_REACH[u.device];
+ const arc=abilityArc(u,w);
+ return [arc<180?(w&&rotary(w,u)?'转架':'舰艏')+' ±'+arc+'°':'',
+  reach?(SUPPORT.includes(u.device)?'友舰 ':'')+reach+' 米':''].filter(Boolean).join(' · ');
 }
 
-// The prompt is an option, never a victory test or a bonus. Prefer a
-// vulnerable prize over a tempting kill shot, and show actual Q/G targets.
+export function weaponsTip(u,w){
+ if(!u)return '未选舰船';
+ const detail=deviceTip(u,w);
+ return 'G '+(u.s.trait.action||'舰技')+(detail?' · '+detail:'');
+}
+
+// Repeated state can light a control without adding a second line of text.
+const inline=(text,key)=>({text,key,inline:true});
+const rush=u=>u.device==='bastion'?'锁舵冲刺':'钻艏冲刺';
 export function suggest(w,u,{target:t,ready,assigned,mount:g},reason){
  if(w.withdrawal){
   const a=w.withdrawal;
-  if(a.reason==='recall')return {text:'按 Tab 传令后列掩护，召回追击舰。'};
-  if(a.reason==='rally')return {text:a.auto?'正在减速等队，注意掩护落单僚舰。':'让落单舰与最近友舰相距 260 米内。'};
-  if(a.reason==='cable')return {text:g.action==='松开鲸索'?'按 G 松开鲸索，驶离交火区。':'仍有船被缠住，保持掩护。'};
-  if(a.reason==='pursuit'||a.reason==='fire')return {text:u.smokes?'拉开距离，Shift + N 放烟断后。':'拉开距离，借岛礁遮住敌舰炮线。'};
-  return {text:a.reason==='clear'?'保持脱离，重新遇敌会中断。':a.auto?'正领航脱离，可随时接舵。':'正在手动撤离，保持航速并等候僚舰。'};
+  if(a.reason==='recall')return inline('追击舰未归队');
+  if(a.reason==='rally')return {text:a.auto?'减速等队':'归队间隔 ≤ 260 米'};
+  if(a.reason==='cable')return g.action==='松开鲸索'?{key:'G',text:g.action}:inline('缆索未解');
+  if(a.reason==='pursuit'||a.reason==='fire')return inline(a.reason==='fire'?'仍在受击':'追兵未脱离');
+  return inline(a.reason==='clear'?'脱离中':a.auto?'自动撤离':'手动撤离');
  }
  if(u.charge){
-  if(helmLocked(w,u))return {text:'锁舵中，约 '+Math.ceil(u.effect)+' 秒后可转向。'};
+  if(helmLocked(w,u))return {text:'锁舵 '+Math.ceil(u.effect)+' 秒'};
   if(t?.id===u.charge.target&&ram(u)&&g.ready&&intelLevel(w,t)==='identified'&&readyToRush(w,u,t))
-   return {key:'G',text:u.device==='bastion'?'舰艏已对准，G 锁舵冲刺。':'舰艏已对准，G 冲刺时仍能转舵。'};
-  return {text:underSail(w,u)?'正在拦撞，转舵或收帆可接管。':'正在拦撞，按 A 或 D 可接管。'};
+   return {key:'G',text:'舰艏已对准 · '+rush(u)};
+  return inline('拦撞中');
  }
  const prize=w.goal==='capture'&&live(w,w.priority);
  if(prize&&intelLevel(w,prize)==='identified'&&canBoard(prize)){
-  if(u.board===prize.id)return {text:'正接舷夺船，留意友舰误击。'};
-  return t===prize&&assigned?{key:'B',text:'目标已弱，按 B 接舷夺船。'}:{text:(w.rules===12?'右键选中':'点选')+'任务目标，按 B 接舷夺船。'};
+  if(u.board===prize.id)return {text:'接舷中 · 友舰误伤风险'};
+  return t===prize&&assigned?{key:'B',text:'B 接舷'}:{text:'目标可接舷'};
  }
- if(g.pending){
-  if(g.turret)return {text:u.device==='winch'?g.status==='鲸叉飞行中'?'鲸叉已离架，等待命中。':'留出叉路，短暂遮挡会推迟发射。':'正在对准预计弹着点，急转可能超出限位。'};
-  return {text:'艏炮瞄准中，急转会偏离射线。'};
- }
- if(g.action)return {key:'G',text:'按 G 可'+g.action+'。'};
- if(g.support&&g.ready&&g.ally)return {key:'G',text:'G 可支援「'+g.ally.name+'」。'};
+ if(g.pending)return inline(g.turret?g.status:'艏炮瞄准中');
+ if(g.action)return inline(g.action,'G');
+ if(g.support&&g.ready&&g.ally)return {key:'G',text:'支援 · '+g.ally.name};
  const sail=underSail(w,u),stopped=Math.abs(u.speed)<.5;
  const intoWind=sail&&Math.abs(windAngle(u.h,w.wind))<=NO_GO;
- const keys=w.rules>=7&&helmKeys(u.s.drive);
- const pivot=splitDrive(w,u)&&keys.stop+'后按住 A 或 D 可原地转向。';
- if(!t&&!assigned&&pivot&&stopped&&u.hold)return {text:pivot};
- if(!t&&(!intoWind||assigned))return {text:assigned?'已丢失目标，可解除锁定。':
-  keys?'W '+keys.more+'，S '+keys.less+'。按住 A 左转、D 右转。':
-  w.rules>=6?'W / S 换挡，按住 A 左转、D 右转。':'点海面移动，发现敌舰后点击锁定。'};
- if(g.risk)return {text:'艏炮可能误伤「'+g.risk.name+'」，留意炮线。'};
- if(g.alternate)return {text:'前舱叉路不通，Shift + G 可瞄后舱。'};
+ const pivot=splitDrive(w,u);
+ if(!t&&!assigned&&pivot&&stopped&&u.hold)return inline('差速转向');
+ if(!t&&(!intoWind||assigned))return inline(assigned?'目标丢失':'未目击敌舰');
+ if(g.risk)return {tone:'warning',text:'艏炮误伤风险 · '+g.risk.name};
+ if(g.alternate)return {text:'前舱受阻 · ⇧G 后舱'};
  if(g.hitWindow&&g.target===t&&(g.limited||!ready.length)){
-  if(bow(u))return {key:'G',text:'按 G 发射，瞄准时保持艏向。'};
-  if(u.device==='mortar')return {key:'G',text:'G 高抛越礁，留意目标转向。'};
-  if(u.device==='winch')return {key:'G',text:'G 瞄准前舱，Shift + G 瞄后舱。'};
-  return {key:'G',text:'按 G 使用'+g.name+'。'};
+  if(bow(u))return inline('艏炮可发射','G');
+  if(u.device==='mortar')return inline('高抛可用','G');
+  if(u.device==='winch')return {key:'G',text:'G 前舱 · ⇧G 后舱'};
+  return inline(g.name,'G');
  }
- if(w.rules>=13&&ready.length)return {key:'Q',text:'Q 瞄准，左键点海面开炮。'};
- if(ready.length>1)return {key:'Q',text:'按 Q，两舷可各自开火。'};
- if(ready.length)return {key:'Q',text:'按 Q 用'+sideName(ready[0].side)+ready[0].count+' 门炮齐射。'};
+ if(ready.length>1)return inline('双舷可射','Q');
+ if(ready.length)return inline(sideName(ready[0].side)+' '+ready[0].count+' 门可射','Q');
  if(intoWind){
-  if(!u.hold&&(u.auto||u.path.length||u.guide))return {text:'逆风时自动左右交替斜着走，叫作换舷。'};
-  if(u.device==='swift'&&g.ready)return {key:'G',text:'G 调帆，按住 A 或 D 转出罗盘红区。'};
-  return {text:'W 展帆，按住 A 或 D 转出罗盘红区。'};
+  if(!u.hold&&(u.auto||u.path.length||u.guide))return {text:'迎风换舷'};
+  if(u.device==='swift'&&g.ready)return {key:'G',text:'顶风 · 前帆可用'};
+  return {text:'顶风 · 帆力不足'};
  }
- if(w.rules>=6&&stopped&&u.hold)return {text:pivot||'按 W '+(keys?keys.more:'前进')+'，船动起来再转向。'};
- if(t&&intelLevel(w,t)==='silhouette')return {text:'只看见舰影。派船靠近，辨清船型。'};
+ if(w.rules>=6&&stopped&&u.hold)return inline(pivot?'差速转向':sail?'收帆':'停车');
+ if(t&&intelLevel(w,t)==='silhouette')return inline('舰影未辨明');
  if(g.limited&&!u.cool){
-  if(dist(u,t)>g.range)return {text:g.name+'射程 '+g.range+' 米，可接近。'};
+  if(dist(u,t)>g.range)return inline(g.name+'射程 '+g.range+' 米');
   const turn=turning(g.train?.yaw??angle(direction(u,t)-u.h),g.angle*D);
-  if(turn)return {text:g.name+'对准此舰还差'+turn+'。'};
+  if(turn)return {text:g.name+' · '+turn};
   const error=checkDevice(w,u,t);
-  if(error)return {text:publicMessage(w,error)+'，可调整航线。'};
+  if(error)return inline(battleStatus(w,error));
  }
  if(ram(u)&&!u.cool){
-  if(w.rules<10)return {text:'预判交点后可用 G 冲刺。'};
+  if(w.rules<10)return inline(rush(u));
   const blocked=chargeError(w,u,t);
-  if(blocked)return {text:blocked+'。'};
+  if(blocked)return {text:battleStatus(w,blocked)};
   if(assigned&&g.ready&&intelLevel(w,t)==='identified'&&readyToRush(w,u,t))
-   return {key:'G',text:u.device==='bastion'?'G 锁舵冲刺，留心对手转向。':'G 钻艏冲刺，仍能转舵。'};
-  return {text:(assigned?'':w.rules===12?'右键选舰，':'点敌舰，')+'Shift + E 拦撞，对准后 G 冲刺。'};
+   return {key:'G',text:rush(u)+'就绪'};
+  return {text:'⇧E 拦撞 · G '+rush(u)};
  }
  if(w.rules>=4&&u.device==='regent'&&g.ready){
   const plan=layeredPlan(w,u);
-  if(plan.target?.kind==='decoy')return {text:'G 分层齐射会优先攻击诱饵。'};
+  if(plan.target?.kind==='decoy')return {text:'分层齐射目标 · 诱饵'};
   if(plan.target&&spotted(w,plan.target,u.team)&&u[sideKey(plan.side)]>.021){
    const name=sideName(plan.side);
-   if(plan.target!==t)return {text:'G 将用'+name+'向「'+contactName(w,plan.target)+'」补射。'};
-   return {key:'G',text:name+'装填中，可按 G 用另一层炮位补射。'};
+   if(plan.target!==t)return {text:name+'补射 · '+contactName(w,plan.target)};
+   return {key:'G',text:name+'装填中 · G 补射'};
   }
  }
- if(reason==='装填中'||w.rules>=13&&reason?.includes('装填'))return {text:u.fireAtWill?'舷炮装填中，已开自动炮击。':
-  w.rules>=13?'装填时也可按 Q 瞄准。':'舷炮装填后可按 Q 开火。'};
+ if(reason==='装填中'||w.rules>=13&&reason?.includes('装填'))return inline(u.fireAtWill?'自动炮击 · 装填中':'装填中');
  if(reason==='射界外'){
-  const onAxis=Math.abs(Math.sin(direction(u,t)-u.h))<.092;
-  return {text:onAxis?w.rules>=6?'按住 A 左转、D 右转，松开后舵回正。':'A / D 选择舷炮方向，E 可追击。':'若用'+sideName(sideOf(u,t))+'炮，还需'+bankTurn(u,t)+'。'};
+  const turn=bankTurn(u,t);
+  return inline(sideName(sideOf(u,t))+'射界外'+(turn?' · '+turn:''));
  }
- if(reason==='距离过远'||reason==='超出射程')return {text:sideName(sideOf(u,t))+'炮射程 '+Math.floor(reach(u,sideOf(u,t)))+' 米。'};
- return {text:publicMessage(w,reason)||'可按 E 追击，或手动操舵。'};
+ if(reason==='距离过远'||reason==='超出射程')return {text:sideName(sideOf(u,t))+'射程 '+Math.floor(reach(u,sideOf(u,t)))+' 米'};
+ return reason?{text:battleStatus(w,reason)}:inline('待命');
 }

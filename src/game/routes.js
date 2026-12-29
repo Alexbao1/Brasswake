@@ -112,7 +112,7 @@ function routeProblem(c,q){
  for(const id of ids)if(assigned(c,id))return '船只已经分配给其他航线';
  const after=c.fleet.filter(id=>!ids.includes(id));
  if(!after.length)return '至少一艘舰船要留在主队';
- if(capacity(c,after)<weight(c.cargo))return '主队剩余货舱不足，请先卸货';
+ if(capacity(c,after)<weight(c.cargo))return '主队剩余货舱不足';
  if(q.out.mode==='empty'&&q.back.mode==='empty')return '来回至少有一程要指定货物';
  return '';
 }
@@ -156,12 +156,12 @@ export function editRoute(c,id,data){
  return '';
 }
 export function scheduleRoute(c,data){
- if(!inPort(c))return '请先靠港再分派商路';
+ if(!inPort(c))return '未靠港';
  const q={boat:data.boat,guard:data.guard||0,from:data.from??c.at,to:data.to,style:data.style||'normal',
   floor:clamp(Math.trunc(+data.floor||0),-10000,50000),out:policy(data.out),back:policy(data.back),allowEmpty:!!data.allowEmpty,reverse:false,run:null,paused:false,
   total:0,cash:0,status:'',history:[],completed:0,deliveries:0,outbound:0};
  const err=routeProblem(c,q);if(err)return err;
- if(!tradingPort(c,q.to))return '先由主队在目的港靠一次岸，再派商船。';
+ if(!tradingPort(c,q.to))return '主队未靠过目的港';
  q.id=c.nextRoute++;c.routes.push(q);
  const ids=routeBoats(q),oldFlag=c.fleet[0];c.fleet=c.fleet.filter(id=>!ids.includes(id));
  reconcileWatch(c,oldFlag);
@@ -216,7 +216,7 @@ export function pauseRoute(c,id){
 function release(c,q){
  for(const v of group(c,routeBoats(q))){
   stamp(c,v,'商路卸任，转入预备队');
-  entry(c,'已回队 · '+v.name,'可在舰队页重新安排。','舰籍');
+  entry(c,'商路结束 · '+v.name,'已归队','舰籍');
  }
  c.routes=c.routes.filter(r=>r!==q);
 }
@@ -227,7 +227,7 @@ export function recall(c,id){
  return '';
 }
 export function redirect(c,id,empty=true){
- const q=c.routes.find(r=>r.id===id);if(!q||q.run)return '靠港后可以更改';
+ const q=c.routes.find(r=>r.id===id);if(!q||q.run)return '未靠港';
  const k=q.reverse?'back':'out';
  const old=q[k];q[k]={mode:empty?'empty':'auto'};q.paused=false;
  depart(c,q);q[k]=old;

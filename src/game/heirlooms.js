@@ -110,28 +110,28 @@ export function checkRelics(c){
 // Supplying an empty key explicitly removes the part named by replace.
 export function quoteRelic(c,id,key,replace=''){
  const v=ship(c,id);
- if(!v||!validRelicFit(v))return {error:'请选择在册舰船'};
- if((key!==''&&!known(key))||(!key&&!replace))return {error:'请选择一件珍藏'};
+ if(!v||!validRelicFit(v))return {error:'未选在册舰船'};
+ if((key!==''&&!known(key))||(!key&&!replace))return {error:'未选珍藏'};
  const prior=v.relics||[],slot=replace?prior.indexOf(replace):prior.length;
  if(replace&&(!known(replace)||slot<0))return {error:'这件配件已不在本舰'};
  if(prior.includes(key))return {error:'本舰已装有这件配件'};
- if(slot>=relicSlots(v))return {error:'请指定要换下的配件'};
+ if(slot>=relicSlots(v))return {error:'替换件未指定'};
  const donor=key?relicOwner(c,key):null;
  const next=prior.slice();
  if(key)next[slot]=key;else next.splice(slot,1);
  const preview={...v,relics:next},other=donor&&{...donor,relics:donor.relics.filter(k=>k!==key)};
  const seal=JSON.stringify([v.id,v.type,v.name,prior,key,replace,donor?.id,donor?.name,donor?.relics]);
  let error='';
- if(!inPort(c))error='靠港后才能换装珍藏';
- else if(assigned(c,v.id))error='本舰正在商路上，请先召回';
+ if(!inPort(c))error='未靠港';
+ else if(assigned(c,v.id))error='本舰在商路上';
  else if(key&&!RELICS[key].earned(c))error=RELICS[key].source;
- else if(donor&&assigned(c,donor.id))error='原舰正在商路上，请先召回';
+ else if(donor&&assigned(c,donor.id))error='原舰在商路上';
  else if(key==='locker'||replace==='locker'){
   let space=free(c);
   for(const [before,after] of [[v,preview],[donor,other]]){
    if(before&&c.fleet.includes(before.id))space+=stats(after).cargo-stats(before).cargo;
   }
-  if(space<0)error='主队将超载，请先卸下 '+(-space)+' 箱';
+  if(space<0)error='主队超载 '+(-space)+' 箱';
  }
  return {v,key,replace,donor,preview,other,error,seal};
 }
@@ -144,7 +144,7 @@ export function changeRelic(c,id,key,replace='',seal){
  if(!checkRelics(c))return '商会珍藏记录异常';
  const q=quoteRelic(c,id,key,replace);
  if(q.error)return q.error;
- if(seal!==undefined&&q.seal!==seal)return '配件归属有变，请重新确认';
+ if(seal!==undefined&&q.seal!==seal)return '配件归属有变';
  const {v,donor,preview,other}=q;
  const name=RELICS[key||replace].name;
  if(donor)setParts(c,donor,other,'将「'+name+'」移交给「'+v.name+'」');

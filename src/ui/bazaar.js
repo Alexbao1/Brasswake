@@ -48,7 +48,7 @@ function sparkline(rates,sz=77,h=23){
  const step=sz/Math.max(1,n-1),range=Math.max(1,high-low);
  const points=rates.map((x,i)=>[(i*step).toFixed(2),(3+(h-6)*(high-x)/range).toFixed(2)].join(',')).join(' ');
  const clr=n<2||high===low?'#95aaae':rates.at(-1)>rates[0]?'#7fdccb':'#f29a82';
- return `<svg width="${sz}" height="${h}" viewBox="0 0 ${sz} ${h}" ${hint('近 '+n+' 天的本港基础收购价　'+low+' ~ '+high)}>
+ return `<svg width="${sz}" height="${h}" viewBox="0 0 ${sz} ${h}" ${hint('近 '+n+' 天 · 本港基础收购价　'+low+' ~ '+high)}>
   <polyline points="${high===low?'0,'+(h/2)+' '+sz+','+(h/2):points}" fill="none" stroke="${clr}" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 }
 function tradingSide(a){
@@ -63,8 +63,7 @@ function showroom(a,book){
    k==='grain'&&mealMarked(c)?'船粮':c.contracts.some(o=>o.k===k)?'交货':
    rec.last.includes(k)||SHOCKS[rec.news]?.[k]?'急收':a.buy&&p.raw[k]?'产地':'';
   const ask=a.buy?prices(c,at,k).ask:firstSell(c,at,k);
-  const detail=k==='grain'?'能卖给粮商，也能留给厨子做下一趟的船饭。':GOODS[k].desc;
-  const desc=nameOf(k)+'　'+(a.buy?'市集余货 '+available:'可卖 '+available)+' 箱\n'+detail;
+  const desc=nameOf(k)+'　'+(a.buy?'市集余货 '+available:'可卖 '+available)+' 箱';
   return `<button type="button" ${act('ware:'+k)} class="cargoTile${available?'':' gone'}" aria-pressed="${k===a.item}" ${hint(desc)}>
    <span class="cargoPrint">${ware(k,128)}</span>${tag?`<span class="cargoSeal">${tag}</span>`:''}
    <span class="cargoLabel"><b>${nameOf(k)}</b>${available?count(ask):'<small>—</small>'}</span>
@@ -75,7 +74,7 @@ function showroom(a,book){
    <div class="hflex gap"><small>${a.buy?'首箱买价':'首箱卖价'}</small>${tradingSide(a)}</div>
   </div>
   <div class="cargoRack">${tiles}
-   <button type="button" class="cargoLedger" ${act('cargoLedger:1')} ${hint('查看库存和近日行情')}>
+   <button type="button" class="cargoLedger" ${act('cargoLedger:1')}>
     ${ico('book',52)}<b>${book.away.length?'各港比价':'本港行情'} ${ico('next',17)}</b>
    </button>
   </div>
@@ -93,7 +92,7 @@ function orderList(a,book){
   return {k,own,vault,ask,bid,away,mark,delta:compare?away-ask:null,stock:rec.stock[k],level};
  });
  if(a.sortBy!=='list')rows.sort((l,r)=>r[a.sortBy]-l[a.sortBy]);
- const cell=(title,key)=>`<button ${act('sortBy:'+key)} class="${a.sortBy===key?'good':''}" ${hint('按'+title+'排序')}>${title}${a.sortBy===key?'↓':''}</button>`;
+ const cell=(title,key)=>`<button ${act('sortBy:'+key)} class="${a.sortBy===key?'good':''}" ${hint(title+'排序')}>${title}${a.sortBy===key?'↓':''}</button>`;
  return `<section class="paper pad stack tradeList${compare?'':' localLedger'}">
   <div class="row">
    <div class="hflex gap">${btn('cargoLedger:0',ico('left',17)+' 看货','sml gold')}<h3>${p.name}</h3></div>
@@ -118,8 +117,8 @@ function tradeTotal(a,max=maxQty(a),book=marketBook(a)){
   const holdFull=a.buy&&!a.storage&&free(c)<=0,out=!c.ports[c.at].stock[k];
   const alt=qty(a.storage?c.cargo:c.ports[c.at].hold,k);
   const why=!a.buy?(a.storage?'私仓':'船上')+'没有'+nameOf(k):
-   holdFull?'货舱已满 · 可改存私仓':out?nameOf(k)+' 已售罄':
-    '还差 '+comma(quote(c,c.at,k,1,true)-c.credits)+' 银铢才能买一箱'+nameOf(k)+'。';
+   holdFull?'货舱已满':out?nameOf(k)+' 已售罄':
+    '每箱还差 '+comma(quote(c,c.at,k,1,true)-c.credits)+' 银铢';
   return `<p class="sub">${why}</p>
    ${btn('trade',!a.buy?'卖出':a.storage?'买下存仓':'买下装船','wide primary mt','',true)}
    ${holdFull?btn('go:market:inventory','去货舱卸货','wide mt'):!a.buy&&alt?btn('storage:'+Number(!a.storage),a.storage?'卖船上的':'卖私仓里的','wide mt'):''}`;
@@ -135,12 +134,12 @@ function tradeTotal(a,max=maxQty(a),book=marketBook(a)){
   !a.buy&&pledged(c,k)>qty(c.cargo,k)+qty(c.ports[c.at].hold,k)-n?'卖完不够交货':'';
  return `<div class="tradeDue row interactive" ${hint(math)}><span>${a.buy?'应付':'实收'}</span>
   ${valid?count(value,'credits',true):'<small class="bad">可'+(a.buy?'买':'卖')+' 1 到 '+max+' 箱</small>'}</div>
-  <div class="row tradeGain interactive" ${hint(local?'':a.buy?'按今天的收购价估算，没扣航费。':'已扣进货成本。')}>
-   <span>${local?a.storage?'买完库里有':'装完还能装':a.buy?portName(to)+' 预计毛利':'毛利'}</span>
+  <div class="row tradeGain interactive" ${hint(local?'':a.buy?'今日价 · 未扣航费':'已扣进价')}>
+   <span>${local?a.storage?'购后库存':'购后余舱':a.buy?portName(to)+' 预计毛利':'毛利'}</span>
    ${note&&valid?flag(note,'bad'):''}${!valid?'—':local?after+' 箱':money(estimate)}
   </div>
   ${btn('trade',label+'　'+n+' 箱',a.buy?'wide primary mt':'wide aqua mt',
-   valid?'预计搬运 '+freightPlan(spotLots(a)).seconds.toFixed(1)+' 秒，搬完结算。':'',!valid)}`;
+   valid?'装卸 '+freightPlan(spotLots(a)).seconds.toFixed(1)+' 秒 · 完工结算':'',!valid)}`;
 }
 function spotLots({item:key,amount:n,buy,storage}){
  const place=storage?'vault':'ship';
@@ -152,18 +151,18 @@ export function updateAmount(a){
 }
 
 function sample(k){
- return `<cargo-sample class="interactive" tabindex="0" role="group" data-item="${k}" aria-label="${nameOf(k)}货样，可拖动或用方向键转动">
+ return `<cargo-sample class="interactive" tabindex="0" role="group" data-item="${k}" aria-label="${nameOf(k)}货样 · ← →">
   <div class="cargoDais"></div>${ware(k,168)}
   <canvas width="576" height="366" aria-hidden="true"></canvas>
-  <button type="button" data-turn="-1" aria-label="向左转" ${hint('向左转 · 也可拖动货样')}>${ico('prev',22)}</button>
-  <button type="button" data-turn="1" aria-label="向右转" ${hint('向右转 · 也可拖动货样')}>${ico('next',22)}</button>
+  <button type="button" data-turn="-1" aria-label="向左转">${ico('prev',22)}</button>
+  <button type="button" data-turn="1" aria-label="向右转">${ico('next',22)}</button>
  </cargo-sample>`;
 }
 function priceBook(a,book){
  const c=a.c,k=a.item,{to}=book;
  if(!book.away.length)return btn('go:chart',ico('chart',18)+' 查海图','wide sml mt');
  const best=book.away.map(p=>({id:p.id,bid:firstSell(c,p.id,k),n:qty(c.ports[p.id].hold,k)})).sort((x,y)=>y.bid-x.bid);
- return `<div class="priceByPort">${best.map(p=>`<button class="${p.id===to?'on':''}" ${act('toCompare:'+p.id)} ${hint('收购价 · 你的私仓有 '+p.n+' 箱')}>${portName(p.id)}<b>${p.bid}</b></button>`).join('')}
+ return `<div class="priceByPort">${best.map(p=>`<button class="${p.id===to?'on':''}" ${act('toCompare:'+p.id)} ${hint('收购价 · 私仓 '+p.n+' 箱')}>${portName(p.id)}<b>${p.bid}</b></button>`).join('')}
   ${btn('go:chart',to==null?'查海图':portName(to)+' 航路','sml')}
  </div>`;
 }
@@ -187,8 +186,8 @@ function mealSlip(a,book){
  const sample={...c,cargo:{...c.cargo,grain}};
  const saving=to==null?null:legInfo(sample,c.at,to,c.fleet,a.sailStyle)?.ration||0;
  const need=Math.max(0,kept+1-n),transfer=Math.min(need,free(c),qty(c.ports[c.at].hold,'grain'));
- const note=need?(marked?'这趟得先交货，厨子不会动这批粮。':kept?'先留够交货的份，还差 '+need+' 箱。':'先装一箱麦粮上船。'):
-  saving===0?'这趟用不着动船粮。':'靠港时用掉一箱，只管这一趟。';
+ const note=need?(marked?'交货优先 · 船粮停用':kept?'扣除订单还缺 '+need+' 箱':'船上缺麦粮'):
+  saving===0?'本趟不消耗':'本趟靠港消耗 1 箱';
  const choose=marked?btn('cargoMeal:0','撤回船粮','wide mt aqua'):
   !need?btn('cargoMeal:1','留一箱当船粮','wide mt primary','',saving===0):
   !free(c)?btn('go:market:inventory','去货舱卸货','wide mt'):
@@ -196,7 +195,7 @@ function mealSlip(a,book){
   btn('cargoNeed:grain:'+Math.min(free(c),need),'去买麦粮','wide mt primary');
  return `<div class="cargoSlip">
   <div class="row"><h4>船粮</h4>${wareName('grain',1,38)}</div>
-  <div class="row mt">${to==null?'下一趟去外港，能省些伙食费。':`<span>去${portName(to)}${need?'备足后可省':'能省'}</span>${count(saving,'credits',true)}`}</div>
+  <div class="row mt">${to==null?'外港伙食费减免':`<span>去${portName(to)}${need?' · 备足省 ':'能省'}</span>${count(saving,'credits',true)}`}</div>
   <p class="sub mt">${note}</p>
   ${choose}
  </div>`;
@@ -208,7 +207,7 @@ function craftSlip(a,list,selected){
  const choose=list.length>1?`<div class="actions cargoChoices">${list.map(r=>btn('cargoUse:'+r.key,r.name,'sml '+(r.key===q.key?'active':''))).join('')}</div>`:'';
  const material=q.contents.map(x=>{
   const ready=Math.min(x.n,Math.max(0,x.available-x.held));
-  return `<span class="cargoNeed interactive" ${hint(nameOf(x.k)+'　有 '+x.available+' 箱'+(x.held?'，要留 '+x.held+' 箱交货':''))}>
+  return `<span class="cargoNeed interactive" ${hint(nameOf(x.k)+'　有 '+x.available+' 箱'+(x.held?' · 交货留 '+x.held+' 箱':''))}>
    ${ware(x.k,38)}<span>${nameOf(x.k)}<small class="${x.lack?'bad':'good'}">${ready} / ${x.n}</small></span></span>`;
  }).join('');
  const error=kit?(kit.missing?'备料和开工还缺 '+kit.missing:''):q.error;
@@ -219,19 +218,19 @@ function craftSlip(a,list,selected){
   `<small class="${difference>0?'good':'bad'}">${difference>0?'比现货省 ':'比现货多花 '}${comma(Math.abs(difference))} 银铢</small>`:
   `<small>船坞现货 ${comma(q.retail)} 银铢</small>`;
  const action=q.owned?btn('cargoFit:'+recipe,'去船坞试装','wide aqua mt'):complete?btn('cargoUse:back','船板完好 · 回去看货','wide mt'):
-  kit?btn('cargoSource:'+recipe+':'+kit.cost,'买齐缺料入仓　'+comma(kit.cost)+' 银铢','wide mt aqua','只买缺的原料，是否动工由你决定。',!!kit.missing):
-  btn('cargoCraft:'+recipe,patch?'用料补船板':'用料做备件','wide primary mt','先用本港私仓的货，再用船上的。',!!q.error);
+  kit?btn('cargoSource:'+recipe+':'+kit.cost,'买齐缺料入仓　'+comma(kit.cost)+' 银铢','wide mt aqua','',!!kit.missing):
+  btn('cargoCraft:'+recipe,patch?'用料补船板':'用料做备件','wide primary mt','私仓优先',!!q.error);
  const detail=q.owned?flag('已有备件','good'):patch?(complete?'':flag('船体恢复 '+percent(q.repair),'good')):price(q.cost,c);
  return `<div class="cargoSlip">
   ${choose}<div class="row"><h4 class="cargoMake interactive" ${hint(q.shipName)}><span class="ellipsis">${esc(q.shipName)}</span> · ${q.name}</h4>${detail}</div>
   ${q.owned?'':`<div class="cargoNeeds">${material}</div>`}
   ${patch?'':`<p class="sub">${q.effect}</p>`}
-  ${patch||q.owned?'':`<div class="row interactive" ${hint('按已有原料的进价、补料费和工钱算。两种做法用的钢材和机芯一样多。')}>
-   ${comparison}${btn('cargoFit:'+recipe,'去船坞试装'+ico('next',14),'sml ghost','在船坞先试装，确认后才付钱。')}
+  ${patch||q.owned?'':`<div class="row interactive" ${hint('原料进价 + 补料费 + 工钱 · 钢材、机芯等量')}>
+   ${comparison}${btn('cargoFit:'+recipe,'去船坞试装'+ico('next',14),'sml ghost')}
   </div>`}
   ${!complete&&!q.owned&&error?`<small class="bad">${error}</small>`:''}
   ${action}
-  ${work.length?`<div class="cargoWorkshop">${ico('workshop',18)}${work.map(w=>btn('cargoWorkshop:'+w.id,nameOf(Object.keys(w.output)[0]),'sml ghost',w.name+' · 去工坊加工')).join('')}</div>`:''}
+  ${work.length?`<div class="cargoWorkshop">${ico('workshop',18)}${work.map(w=>btn('cargoWorkshop:'+w.id,nameOf(Object.keys(w.output)[0]),'sml ghost',w.name)).join('')}</div>`:''}
  </div>`;
 }
 function exchange(a,book){
@@ -262,13 +261,13 @@ function contract(a,o,signed,book){
  const bonus=o.premium+(has(c,'express')?320:0)+(c.benefits.witness?480:0);
  return `<article class="supplyOrder">
   <div class="hflex between"><span class="hflex gap">${ware(k,46)}<b>${nameOf(k)} × ${o.left}</b>${flag(label,same?'good':'')}</span><small class="${late?'bad':''}">第 ${o.due} 天到期</small></div>
-  <div class="sub mt">${known?esc(o.name)+'　·　'+(same?'本港':days+' 天能到'):'货单 '+o.id+'　·　卸货口还没上图'}</div>
+  <div class="sub mt">${known?esc(o.name)+'　·　'+(same?'本港':days+' 天'):'货单 '+o.id+'　·　卸货口未上图'}</div>
   ${row('每箱 '+o.unit+'　·　交齐奖 '+comma(bonus),count(o.left*o.unit+bonus))}
   ${signed?`<div class="sub">已交 ${o.n-o.left} / ${o.n} 箱　·　随船及收货港库存 ${stocked} 箱${gauge((o.n-o.left)/o.n)}</div>`:''}
   <div class="actions mt">
-   ${btn('stockOrder:'+o.id,'备货','sml','先看本港的买价和箱数，再决定买多少。')}
+   ${btn('stockOrder:'+o.id,'备货','sml')}
    ${same?'':btn('dest:'+o.at,known?'航线':'查海图','sml')}
-   ${signed?same?btn('deliver:'+o.id,'交货 '+n+' 箱','sml primary push','先交本港私仓里的货，再用船上的。',!n):flag(late?'可能赶不上':'已接单',late?'bad':'good'):btn('sign:'+o.id,'接单','sml gold push','同时最多接四单，接单后价格就定了。',c.contracts.length>=4)}
+   ${signed?same?btn('deliver:'+o.id,'交货 '+n+' 箱','sml primary push','私仓优先',!n):flag(late?'可能赶不上':'已接单',late?'bad':'good'):btn('sign:'+o.id,'接单','sml gold push','上限 4 单',c.contracts.length>=4)}
   </div>
  </article>`;
 }
@@ -276,9 +275,9 @@ function contracts(a,book){
  const c=a.c;
  return `<div class="roomBody contractsRoom">
  <section class="paper stack pad">
- ${sideHead('quest','各港收货单',flag('接单就定价','gold'))}
+ ${sideHead('quest','各港收货单',flag('接单锁价','gold'))}
  <div class="scroll grow" data-scroll="requests">
- <div class="requestGrid">${c.requests.filter(o=>book.reported(o.at)).map(o=>contract(a,o,false,book)).join('')||empty('今天的单接完了，明天再来。','quest')}</div></div>
+ <div class="requestGrid">${c.requests.filter(o=>book.reported(o.at)).map(o=>contract(a,o,false,book)).join('')||empty('暂无收货单','quest')}</div></div>
  </section>
  <aside class="panel stack pad">
  ${sideHead('book','我的商约',flag(c.contracts.length+' / 4'))}
@@ -296,13 +295,13 @@ function inventory(a,book){
    <div class="actions mt">
     ${btn('move:'+k+':'+Number(aboard)+':1',aboard?'卸 1':'装 1','sml','',can<=0)+btn('move:'+k+':'+Number(aboard)+':'+can,(aboard?'卸 ':'装 ')+can,'sml','',can<=0)}
     ${btn('cargoUseBag:'+k+':'+Number(!aboard),'自用','sml gold')}
-    ${btn('sellBag:'+k+':'+Number(!aboard),'卖出 '+count(value),'sml push','先看本港报价，确认后再卖。')}
+    ${btn('sellBag:'+k+':'+Number(!aboard),'卖出 '+count(value),'sml push','本港报价')}
    </div></div>`;
- }).join('')||empty(aboard?'货舱还空着。':'本港空仓','cargo');
+ }).join('')||empty(aboard?'空舱':'本港空仓','cargo');
  return `<div class="roomBody storesRoom">
   <section class="stack pad panel">${sideHead('cargo','主队货舱',flag(weight(c.cargo)+' / '+capacity(c)))+gauge(weight(c.cargo)/capacity(c))}
    <div class="scroll grow mt" data-scroll="cargo">${stock(c.cargo,true)}</div>
-   <div class="row mt"><span>成本 ${count(worth(c.cargo))}</span>${btn('unload','全部卸货','sml','把船上的货都存进本港私仓。',!weight(c.cargo))}</div>
+   <div class="row mt"><span>成本 ${count(worth(c.cargo))}</span>${btn('unload','全部卸货','sml','卸入本港私仓',!weight(c.cargo))}</div>
   </section>
   <section class="stack pad paper">${sideHead('warehouse',portName(at)+' · 私仓',flag(weight(r.hold)+' 箱','gold'))}
    <div class="scroll grow" data-scroll="vault">${stock(r.hold,false)}</div>
@@ -310,14 +309,13 @@ function inventory(a,book){
   </section>
   <aside class="stack pad panel">${sideHead('chart','其他港口的存货')}
    <div class="scroll grow">${c.ports.filter(p=>p.id!==at&&(book.known.has(p.id)||weight(p.hold))).map(p=>`<button class="otherVault" ${act('dest:'+p.id)}>
-    ${row(portName(p.id),weight(p.hold)+' 箱')}<small>${describe(Object.fromEntries(Object.entries(p.hold).map(([k,d])=>[k,d.q])))||'空仓'}</small></button>`).join('')||empty('外港还没存货。','warehouse')}</div>
-   <div class="tint mt">${ico('workshop',17)} 工坊优先取料　${ico('ship',17)} 商队跨港转运</div>
+    ${row(portName(p.id),weight(p.hold)+' 箱')}<small>${describe(Object.fromEntries(Object.entries(p.hold).map(([k,d])=>[k,d.q])))||'空仓'}</small></button>`).join('')||empty('外港无库存','warehouse')}</div>
   </aside>
  </div>`;
 }
 export function market(a){
  const c=a.c,t=a.tab.market;
- const sub=t==='auction'?'第 '+(c.round+1)+' 场':t==='local'?PORTS[c.at].name:t==='requests'?'已交齐 '+c.ordersDone+' 单':'船上还能装 '+free(c)+' 箱';
+ const sub=t==='auction'?'第 '+(c.round+1)+' 场':t==='local'||t==='inventory'?'':t==='requests'?'已交齐 '+c.ordersDone+' 单':'剩余舱位 '+free(c)+' 箱';
  const pages=[['spot','现货交易'],['local','船具与材料'],['auction','海事拍卖'],['requests','商约　'+c.contracts.length+'/4'],['inventory','货舱与仓库']];
  return `<div class="room marketHall">
  ${head('market',sub,tabs('go:market',pages,t))}
@@ -347,7 +345,7 @@ export function bazaarAction(a,key,v,t,j){
    a.item=v;a.storage=!!+t;a.buy=false;a.amount=maxQty(a);
    a.tab.cargoUse={at,item:v,key:'auto'};a.tab.cargoLedger=null;a.go('market','spot');break;
   }
-  case 'cargoMeal':a.run(()=>reserveMeal(c,v==='1'),v==='1'?'这一趟，留一箱麦粮给厨子。':'麦粮放回货堆了。');break;
+  case 'cargoMeal':a.run(()=>reserveMeal(c,v==='1'),v==='1'?'船粮已留 · 1 箱':'已取消船粮');break;
   case 'cargoNeed':a.item=v;a.buy=true;a.storage=false;a.amount=+t;shop();break;
   case 'cargoSource':case 'cargoCraft':case 'cargoFit':{
    const q=craftQuote(c,v);
@@ -391,7 +389,7 @@ export function bazaarAction(a,key,v,t,j){
   }
   case 'unload':{
    const lots=Object.entries(c.cargo).map(([key,{q:n}])=>({key,n,from:'ship',to:'vault'}));
-   handleFreight(a,lots,()=>unloadAll(c),'船上的货已全部存进本港私仓');break;
+   handleFreight(a,lots,()=>unloadAll(c),'已卸入本港私仓');break;
   }
   case 'sellBag':a.buy=false;a.storage=!!+t;a.item=v;a.amount=maxQty(a);shop();break;
   case 'buyBag':a.buy=true;a.storage=false;a.item=v;a.amount=Math.max(1,+t||1);shop();break;
@@ -402,13 +400,13 @@ export function bazaarAction(a,key,v,t,j){
   }
   case 'sign':{
    const o=c.requests.find(o=>o.id===+v);
-   if(o&&marketBook(a).reported(o.at))a.run(()=>sign(c,+v),'接单成功，每箱的价格已定');
+   if(o&&marketBook(a).reported(o.at))a.run(()=>sign(c,+v),'已接单 · 已锁价');
    break;
   }
   case 'deliver':{
    const o=c.contracts.find(o=>o.id===+v);
    const n=o&&o.at===at?Math.min(o.left,qty(c.ports[at].hold,o.k)+qty(c.cargo,o.k)):0;
-   handleFreight(a,n?supplyLots(c,{[o.k]:n},'market'):[],()=>deliver(c,+v),'这批货款已收到',null,'money');break;
+   handleFreight(a,n?supplyLots(c,{[o.k]:n},'market'):[],()=>deliver(c,+v),'货款已收',null,'money');break;
   }
   default:return false;
  }

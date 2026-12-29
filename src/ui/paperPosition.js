@@ -6,40 +6,40 @@ import {pencilCross} from './plotChart.js';
 
 export function handCaption(n){
  const p=sheetOrigin(n);
- return p.kind==='port'?'未标纸位 · 从外锚地量向':'手标　'+gridWords(gridOffset(n,p));
+ return p.kind==='port'?'未标纸位 · 外锚地起算':'手标　'+gridWords(gridOffset(n,p));
 }
 export function receiptCard(n,readOnly=false){
  if(n.ember){
   const {left,lamp,prints}=n.ember,p=prints.at(-1);
-  const stamp=p?.combat?'战时双角':'烬膜';
-  const action=readOnly?'':btn('nav:remeasure',keycap('R')+'测角','sml ghost','收起海图，拿烬镜');
+  const stamp=p?.combat?'战时双角':'双角';
+  const action=readOnly?'':btn('nav:remeasure',keycap('R')+'测角','sml ghost');
   const lines=p?p.pair.map(a=>`<strong>${esc(a.name)} <span>${readAngle(a.alt)}</span></strong>`).join(''):'';
   const paper=p?btn('nav:cross',readOnly?'试量交会':'海图交会','sml primary'):'';
   const time=at=>Math.max(0,Math.round((n.time-at)/60));
   const age=at=>time(at)?time(at)+' 分前':'刚才';
   return `<section class="plotReceipt emberSlip">
-   <div class="slipTitle"><b>${stamp}　${left} / 3</b>${action}${paper}</div>
+   <div class="slipTitle"><b>烬膜　${left} / 3</b>${action}${paper}</div>
    ${p?`<div class="slipValues">${lines}</div>`:''}
    ${lamp?`<div class="shoreBearing">${esc(lamp.name)}　${heading(lamp.bearing)}　约 ${Math.round(lamp.range)} 米 <span>${age(lamp.at)}</span></div>`:''}
-   <div class="slipFoot">${p?'双角 · '+age(p.at):'尚未印片'}　·　1 格 0.05 海里</div>
+   <div class="slipFoot">${p?stamp+' · '+age(p.at):'未印片'}　·　0.05 海里 / 格</div>
   </section>`;
  }
  const r=sightReceipt(n);
  const label=r?.combat?'战时测位读数':readOnly?'接战前读数':'测位读数';
- const action=readOnly?'':btn('nav:remeasure',keycap('R')+'测位','sml ghost','收起海图，拿六分仪');
+ const action=readOnly?'':btn('nav:remeasure',keycap('R')+'测位','sml ghost');
  return `<section class="plotReceipt">
   <div class="slipTitle"><b>${label}</b>${action}</div>
   ${r?`<div class="slipZero">${r.base}外锚地起算<span>误差约 ${r.precision} 米</span></div>
   <div class="slipValues">${gridWords(r).split('　').map(v=>'<strong>'+v+'</strong>').join('')}</div>`:
-  '<div class="slipZero">本航次还没有读数</div>'}
-  <div class="slipFoot">日志 1 格 = 0.05 海里</div>
+  '<div class="slipZero">无读数</div>'}
+  <div class="slipFoot">0.05 海里 / 格</div>
  </section>`;
 }
 export function plotNote(n){
  if(handChart(n))return receiptCard(n)+'<p class="handOrigin" data-paper-source>'+handCaption(n)+'</p>';
  const {run,radius}=paperLog(n);
  return `<section class="paperWatch">
-  <div><b data-paper-source>${sheetSource(n)}</b>${btn('nav:remeasure',keycap('R')+'测位','sml ghost','收起海图，拿六分仪')}</div>
+  <div><b data-paper-source>${sheetSource(n)}</b>${btn('nav:remeasure',keycap('R')+'测位','sml ghost')}</div>
   <small><span>计程 ${run.toFixed(1)} 海里</span><span>累计误差约 ${logRange(radius)}</span></small>
  </section>`;
 }

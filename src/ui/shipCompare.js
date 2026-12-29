@@ -8,19 +8,19 @@ import {gearFraction,toKnots} from '../sim/navalMotion.js';
 import {stat} from './kit.js';
 
 const round=n=>Number(n.toFixed(1));
-const middleSpeed='中挡直航速度（标称航速的 '+Math.round(gearFraction(2)*100)+'%）';
-export const turnTip='按'+middleSpeed+'估算横风下满舵转弯的半径。半径越小，转弯所需的水面越窄。';
-export const coastTip='按'+middleSpeed+'估算。收帆或收车停推后，沿直线滑至 0.25 米/秒。未抛锚，也没有倒车。';
+const middleSpeed='中挡 · 标称航速 '+Math.round(gearFraction(2)*100)+'%';
+export const turnTip=middleSpeed+' · 横风满舵';
+export const coastTip=middleSpeed+' · 收帆 / 收车停推至 0.25 米/秒 · 未抛锚、未倒车';
 export const stopping=s=>Math.round(coastRun(s,s.speed*gearFraction(2)).distance);
 export function keyNumbers(s){
  const sail=s.drive==='sail';
  return '<div class="candidateStats">'+
-  stat(sail?'标称帆速':'静风航速',round(toKnots(s.speed))+' 节',sail?'横风满帆的参考航速。':'静风下的标称航速。')+
+  stat(sail?'标称帆速':'静风航速',round(toKnots(s.speed))+' 节',sail?'横风满帆':'')+
   stat('转弯半径',turnRadius(s)+' 米',turnTip)+
-  stat('日养护',s.wage+' 银铢','这艘船每天航行所需的养护费。')+
-  stat('货舱容量',s.cargo+' 箱','货物以箱计量。每装一箱货，占一个舱位。')+
+  stat('日养护',s.wage+' 银铢')+
+  stat('货舱容量',s.cargo+' 箱')+
   stat('单舷炮',s.guns+' 门')+
-  stat('舷侧装甲',s.armor+' 点','装甲点数越高，炮弹越难打穿舷侧。')+'</div>';
+  stat('舷侧装甲',s.armor+' 点')+'</div>';
 }
 
 // Read both sides of a refit. A right-only change must never look like a
@@ -84,8 +84,8 @@ function body(diff,mode){
  if(!diff)return '';
  const {title,base,rows}=diff;
  const visible=mode==='summary'?summary(rows):rows;
- const note=visible.some(row=>row.name==='转弯半径')?'转弯半径按横风、半速、满舵估算。':'';
- const hint=mode==='all'?'':mode==='summary'?'按住 Shift 查看全部 '+rows.length+' 项':'松开 Shift 收起';
+ const note=visible.some(row=>row.name==='转弯半径')?'半径 · 横风中挡满舵':'';
+ const hint=mode==='all'?'':mode==='summary'&&rows.length>visible.length?'Shift · 全部 '+rows.length+' 项':mode==='full'?'Shift · 展开中':'';
  return `<header><b>${esc(title)}</b><small>对照${esc(base)}</small></header>
  ${rows.length?'<div class="diffHeader"><span>项目</span><span>当前</span><span>预览</span><span>变化</span></div>'+visible.map(row=>row.html).join(''):'<p>主要性能相同</p>'}
  ${hint||note?'<small>'+(hint?'<b class="diffHint">'+hint+'</b>':'')+note+'</small>':''}`;
@@ -124,18 +124,23 @@ function placeCard(a,button,card){
  }
  const panel=selector=>box(screen.querySelector?.(selector));
  const {x,y,right,bottom}=box(button);
- // Prefer water between panels. If the complete table cannot fit,
- // protect the hovered control first, then minimize covered panel area.
- const panes=['.charterSheet','.shipOptions','.charterTabs','.auctionRoom > aside',
-  '.auctionRoom > .scroll','.auctionOffer','.auctionName','.yardRoom > .scroll',
-  '.wharfDetails','.wharfShips','.showroomSheet','.showroomHead','.captainBar','.navbar']
-  .map(panel).filter(p=>p&&p.right>p.x&&p.bottom>p.y);
+ // Borrow the bidder column, or the part of the yard list away from
+ // the hovered hull. Neither should cover the lot being inspected.
+ const auction=panel('.auctionFeature [data-starter-view]');
+ const yard=panel('.yardFeatured [data-starter-view]');
+ const preview=auction||yard;
+ const view=preview||panel('.starterArt [data-starter-view]');
+ const active=p=>p&&p.right>p.x&&p.bottom>p.y;
+ const bars=['.captainBar','.barLower','.roomHead'].map(panel).filter(active);
+ const panes=['.charterSheet','.shipOptions','.charterTabs','.auctionRoom > .scroll',
+  '.auctionOffer','.auctionName','.wharfDetails','.wharfShips','.showroomSheet','.showroomHead'];
+ if(!auction)panes.push('.auctionRoom > aside');
+ if(!yard)panes.push('.yardRoom > .scroll');
+ const panels=panes.map(panel).filter(active);
  const target={x,y,right,bottom};
- const view=panel('.starterArt [data-starter-view]');
- // Keep the preview's centre clear. A taller Shift table can extend
- // into empty header space, but controls still outrank the model.
- const controls=view?[...screen.querySelectorAll('.creation button,.creation input')]
-  .map(box).filter(p=>p.right>p.x&&p.bottom>p.y):[];
+ const selector=auction?'.auctionRoom > aside button,.auctionFeature button':
+  yard?'.yardFeatured button':'.creation button,.creation input';
+ const controls=view?[...screen.querySelectorAll(selector)].map(box).filter(active):[];
  const axis=view&&(view.x+view.right)/2;
  const xs=new Set([10,W-w-10]),ys=new Set([10,H-h-10,(y+bottom-h)/2]);
  if(view){
@@ -143,7 +148,7 @@ function placeCard(a,button,card){
   ys.add(view.bottom-h-8);
   for(const p of controls){ys.add(p.y-h-10);ys.add(p.bottom+10)}
  }
- for(const p of [target,...panes]){
+ for(const p of [target,...panels,...bars]){
   xs.add(p.x-w-12);xs.add(p.right+12);
   ys.add(p.y-h-12);ys.add(p.bottom+12);
  }
@@ -153,9 +158,11 @@ function placeCard(a,button,card){
   const overlap=p=>Math.max(0,Math.min(l+w,p.right+6)-Math.max(l,p.x-6))*
    Math.max(0,Math.min(t+h,p.bottom+6)-Math.max(t,p.y-6));
   const dx=view?Math.abs(l+w/2-axis):0;
-  const modelCost=view?Math.max(0,W-dx)+(l+w/2<axis?12:0):0;
-  const cost=(overlap(target)?1e12:0)+(controls.some(overlap)?1e10:0)+
-   panes.reduce((sum,p)=>sum+overlap(p),0)+modelCost+
+  const modelCost=preview?8*overlap(view):view?Math.max(0,W-dx)+(l+w/2<axis?12:0):0;
+  const controlCost=preview?controls.reduce((sum,p)=>sum+16*overlap(p),0):controls.some(overlap)?1e10:0;
+  const cost=(overlap(target)?1e12:0)+controlCost+
+   bars.reduce((sum,p)=>sum+48*overlap(p),0)+
+   panels.reduce((sum,p)=>sum+overlap(p),0)+modelCost+
    (Math.abs(l+w/2-(x+right)/2)+Math.abs(t+h/2-(view?(view.y+view.bottom)/2:(y+bottom)/2)))/(W+H);
   if(cost<best){best=cost;left=l;top=t}
  }

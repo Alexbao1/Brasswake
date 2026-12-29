@@ -90,7 +90,7 @@ test('全向 · 实际横推与尾迹各自独立，盲航不报海流',t=>{
  assert.equal(css['--wake'],'1');
  assert.match(nodes.currentSet.innerHTML,/横漂/);
  assert.doesNotMatch(nodes.currentSet.innerHTML,/偏移|节/);
- assert.match(handbook({},'sailing'),/单桨.*桨流.*鳍尾.*滑行.*明轮与双轴.*全向/s);
+ assert.match(handbook({},'sailing'),/左车.*右车.*Shift \+ A \/ D.*左移/s);
 });
 
 test('P 保向 · 普通点击一度，Shift 点击五度，跨北向和分车保护',t=>{
@@ -107,8 +107,8 @@ test('P 保向 · 普通点击一度，Shift 点击五度，跨北向和分车�
  n.split={port:1,starboard:0};
  click('right',{shiftKey:true});
  assert.ok(Math.abs(n.hold/D+3)<1e-8);
- assert.match(handbook({},'sailing'),/自动加速.*远海.*关闭缩距/);
- assert.match(handbook({},'sailing'),/18 秒.*180 米.*转动视角不影响倍速.*近岸.*远海缩距.*设置.*远航.*关闭缩距/s);
+ assert.match(handbook({},'sailing'),/航向 ±1°.*Shift.*航向 ±5°/s);
+ assert.doesNotMatch(handbook({},'sailing'),/18 秒|180 米|自动加速|远海缩距/);
 });
 
 test('P 保向 · 已交舵可微调并回到一倍速，引航、路径、作业、分车均拦截',t=>{
@@ -181,7 +181,8 @@ test('精调 · 慢船估计与给令各自独立，锁定、独航和不可读�
  delete n.split;convoy.info.pop();draw({});
  assert.ok(nodes.paceLimit.hidden);
  assert.ok(pace.every(b=>!b.disabled));
- assert.match(handbook({},'sailing'),/微调动力.*每格 5%.*空心菱形/);
+ assert.match(handbook({},'sailing'),/>P<.*帆装与动力/);
+ assert.doesNotMatch(handbook({},'sailing'),/每格 5%|空心菱形/);
 });
 
 test('精调 · 下令 55% 后收起 P，罗盘仍显示给令，普通档恢复档名',t=>{

@@ -102,7 +102,7 @@ test('本港投资、短驳、日历、商队和同港靠岸不代替航行。�
  assert.equal(invest(c),'');assert.equal(c.renown,4);
  assert.equal(c.ports[0].built,true);
  assert.equal(claimable(c,'ark'),false);
- assert.match(claim(c,'ark'),/三趟/);
+ assert.match(claim(c,'ark'),/航次 0 \/ 3 · 已靠港 1 \/ 3/);
  for(let i=0;i<12;i++)lighter(c);
  assert.equal(c.day,13);assert.equal(c.auctions[0].type,'organ');
  c.autoTrips=99;c.ordersDone=33;
@@ -111,7 +111,7 @@ test('本港投资、短驳、日历、商队和同港靠岸不代替航行。�
  dock(c,1);assert.equal(yardStage(c),YARD.sail);assert.ok(claim(c,'ark'));
  dock(c,0);assert.equal(yardStage(c),YARD.steam);assert.ok(claim(c,'ark'));
  dock(c,1);assert.equal(yardStage(c),YARD.steam);
- assert.match(yardGoal(c,YARD.offshore),/没靠过/);
+ assert.match(yardGoal(c,YARD.offshore),/已靠港 2 \/ 3/);
  dock(c,2);assert.equal(yardStage(c),YARD.offshore);
  assert.equal(claimable(c,'ark'),true);
  assert.equal(claim(c,'ark'),'');
@@ -126,14 +126,14 @@ test('第一座外港只换帆，两趟可改分轴，三趟三港才开双胀�
   dock(c,0);
   const saved=structuredClone(c);
   for(const owned of c.ships)for(const engine of [1,2]){
-   assert.match(equip(c,owned,1,engine),/外港/);
+   assert.match(equip(c,owned,1,engine),engine===1?/双胀蒸汽机 · 大船台 · 3 趟 \/ 3 港/:/分轴舵机 · 2 趟 \/ 2 港/);
    assert.equal(stats(owned).drive,'sail');
   }
   assert.deepEqual(c,saved);assert.equal(yardStage(c),YARD.local);
   assert.equal(equip(c,v,1,3),'');assert.equal(stats(v).drive,'sail');
   dock(c,1);
   const firstLeg=structuredClone(c);
-  assert.match(equip(c,v,1,1),/大船台/);assert.match(equip(c,v,1,2),/再跑一趟/);
+  assert.match(equip(c,v,1,1),/大船台/);assert.match(equip(c,v,1,2),/分轴舵机 · 2 趟 \/ 2 港/);
   assert.deepEqual(c,firstLeg);
   dock(c,0);fund(c);
   assert.equal(yardStage(c),YARD.steam);assert.equal(equip(c,v,1,2),'');
@@ -155,7 +155,7 @@ test('早期存档已经持有的轮机能换回。改帆或换装既有机器�
  const cash=c.credits;assert.equal(equip(c,v,1,1),'');
  assert.equal(equip(c,v,1,0),'');assert.equal(c.credits,cash);
  assert.equal(stats(v).drive,'sail');assert.equal(yardStage(c),YARD.local);
- assert.match(equip(c,v,1,2),/外港/);again(c);
+ assert.match(equip(c,v,1,2),/分轴舵机 · 2 趟 \/ 2 港/);again(c);
 });
 
 test('首趟跨港只开四种纯帆船。报价、送达、读档一致，同型旗舰与伙伴不重复计入收藏',()=>{
@@ -211,7 +211,7 @@ test('第二趟保留便宜帆装，新造、寄售与海试按原条件开启�
  assert.equal(yardStage(c),YARD.steam);
  assert.ok(saleTypes(c).every(k=>edition(HULLS[k])==='line'));
  const before=structuredClone(c);
- assert.match(commission(c,'kite',0,sail.keel.stamp),/验船/);
+ assert.match(commission(c,'kite',0,sail.keel.stamp),/该舰已离台/);
  for(const slot of [null,-1,1.5,4,'1',NaN])assert.ok(commission(c,'kite',slot));
  assert.ok(commission(c,'unknown'));assert.ok(commission(c,'constructor'));
  assert.ok(commission(c,'lantern',SAIL_SLIP));

@@ -27,12 +27,12 @@ function landing({cargo=true,tie=true,impacts=0,hand=700}={}){
 test('航费按全额验资，少一银铢时海上提示免费返航，在港提示先筹款',()=>{
  const {c,r}=landing();
  const a={c,pack};
- assert.match(voyagePlan(a,r),/靠港先付全额航费/);
+ assert.match(voyagePlan(a,r),/靠港全额航费/);
  c.credits--;
  assert.match(voyagePlan(a,r),/航费还差 1 银铢/);
  const before=structuredClone(c);
  const reason=moor(c,1);
- assert.match(reason,/还差 1 银铢.*M.*外锚地.*白鲸湾.*免费返航/);
+ assert.match(reason,/还差 1 银铢.*白鲸湾免费返航/);
  assert.doesNotMatch(reason,/卖货|短驳/);
  assert.deepEqual(c,before);
  c.credits++;
@@ -40,7 +40,7 @@ test('航费按全额验资，少一银铢时海上提示免费返航，在港�
  assert.equal(c.voyage.cost,r.cost);
  assert.equal(c.credits,Math.floor(.3*r.cost));
  const retry=sail(c,0);
- assert.match(retry,/航费还差 .*卖货.*短驳/);
+ assert.match(retry,/^航费还差 [\d,]+ 银铢$/);
  assert.doesNotMatch(retry,/返航/);
 });
 
@@ -72,8 +72,8 @@ test('引水簿按到港载货量签章，满七成手航的额外返还也适�
   assert.equal(!!p.signed,stamp);
   assert.equal(!!n.deliveries.ports[1],stamp);
   const book=logbook({c,pack,tab:{log:'pilots'}});
-  assert.match(book,/途中捞的货也算/);
-  assert.match(book,/带缆返 13%.*无碰撞带缆返 24%.*七成航程.*6%.*外锚地接驳/);
+  assert.match(book,/靠港载货 · 全额航费/);
+  assert.match(book,/双缆靠泊.*返 13%.*双缆且无碰撞.*返 24%.*手动掌舵 ≥ 70%.*6%（含接驳）/s);
   if(situation.cargo===false){
    const card=passageCard({c,pack},c.voyage);
    assert.match(card,/data-act="loadCargo"/);

@@ -70,7 +70,7 @@ function firstReceipt(c,item,n,value,contract=false){
 }
 export function trade(c,k,n,buy=true,store=false){
  const at=c.at,rec=c.ports[at],dest=store?rec.hold:c.cargo;
- if(!GOODS[k]||!Number.isInteger(n)||n<1)return '请输入正整数数量';
+ if(!GOODS[k]||!Number.isInteger(n)||n<1)return '数量须为正整数';
  if(buy&&!store&&free(c)<n)return '可用货舱不足，或可直接入库';
  if(!buy&&qty(dest,k)<n)return '货物不足';
  const quoteNow=quote(c,at,k,n,buy);
@@ -195,7 +195,7 @@ export function deliver(c,id,limit=Infinity){
  if(o.at!==c.at)return '收货地为'+receiptLabel(c,o);
  const key=o.k,local=c.ports[o.at];
  const n=Math.min(o.left,qty(c.cargo,key)+qty(local.hold,key),limit);
- if(n<1||!Number.isInteger(n))return '请先备妥'+nameOf(key);
+ if(n<1||!Number.isInteger(n))return nameOf(key)+'不足';
  const fromHold=n>qty(local.hold,key); // supply takes warehouse stock first
  const paid=supply(c,{[key]:n});o.left-=n;
  local.stock[key]+=n;

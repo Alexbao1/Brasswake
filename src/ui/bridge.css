@@ -254,25 +254,21 @@
 /* Only a paused lesson uses the scrim. At sea the small gold pointer
    stays on the actual control, with no overlay intercepting helm input. */
 .bridgeView #battleLesson{
- position:relative;margin:19px 0 0 7px;width:336px;padding:9px 15px 14px;
+ position:relative;margin:12px 0 0 7px;width:fit-content;max-width:340px;padding:7px 10px;
  background:linear-gradient(115deg,#113b40fa,#071e2af5 74%);
  border:1px solid #dba860;border-radius:12px;pointer-events:none;
  box-shadow:inset 0 0 0 4px #0c2731,inset 0 0 0 5px #e8bf7561,0 8px 17px #01151e94;
 }
-.bridgeView #battleLesson header{
- display:flex;align-items:center;gap:8px;color:#f4d697;font-size:17px;letter-spacing:.08em;
-}
 .bridgeView #battleLesson .btn{
- min-height:34px;padding:0 9px;pointer-events:auto;font-size:15px;
+ min-height:34px;min-width:34px;padding:0 6px;pointer-events:auto;font-size:15px;
  color:#d0e0dd;background:#061e27a1;border:1px solid #c6b08b6e;border-radius:16px;
 }
 .bridgeView #battleLesson .btn:hover{color:#ffeca7;border-color:#ffcf82}
-.bridgeView #battleLesson p{color:#fff5de;margin:5px 3px 8px;line-height:1.48;font-size:18px;text-wrap:pretty}
 .bridgeView #battleLesson .lessonKey{
- display:flex;align-items:center;gap:10px;color:#ffe6ad;font-size:17px;
- padding:8px 3px 2px;border-top:1px solid #e3b56857;
+ display:flex;align-items:center;gap:9px;color:#ffe6ad;font-size:17px;
 }
-.bridgeView #battleLesson .lessonKey small{color:#b5d4d4;font-size:15px}
+.bridgeView #battleLesson .lessonKey strong{white-space:nowrap}
+.bridgeView #battleLesson .lessonKey small{color:#c9dfdf;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
 .bridgeView #battleLesson kbd{
  display:inline-block;font:700 18px Georgia,serif;padding:3px 7px;color:#43290c;
  background:linear-gradient(#fff3ca,#ecb461);box-shadow:0 2px #4e3012;border:1px solid #dda451;text-shadow:none;

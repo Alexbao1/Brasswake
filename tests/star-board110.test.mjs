@@ -85,10 +85,10 @@ test('位置线移出局部图只提示全图，原来的取景和两次读数�
  const focus={x:87000,z:-35000};
  const pos=pixel(b,focus);
  for(let i=0;i<8;i++)b.fire('wheel',b.sheet,{...b.point(b.sheet,...pos),deltaY:-1});
- assert.match(b.speech(),/位置线移出了画面/);
+ assert.match(b.speech(),/位置线在视野外/);
  precision(unproject(b,...pos),focus);
  assert.deepEqual([b.controls.digit00.value,b.controls.digit10.value],['20','37']);
- b.tap('all');assert.match(b.speech(),/点下两线交点/);assert(!b.marks.length);
+ b.tap('all');assert.match(b.speech(),/布线\s*2 \/ 2/);assert(!b.marks.length);
  b.tap(b.sheet,...pixel(b,zero));
  assert.match(b.speech(),/未能落笔/);assert.equal(b.exits.length,0);
  b.tap(b.sheet,...pixel(b,{x:.15,z:.2}));
@@ -106,11 +106,11 @@ test('输入、转鼓、轮滚和拖尺彼此独立，60 进位，残缺与海�
  b.tap('minus01');assert.equal(b.controls.digit01.value,'00');
  b.enter('digit02','60');assert.match(b.speech(),/0–59/);
  b.tap(b.sheet);assert(!b.marks.length);
- b.enter('digit02','12');b.enter('digit00','71');assert.match(b.speech(),/海图之外/);
+ b.enter('digit02','12');b.enter('digit00','71');assert.match(b.speech(),/位置线在图外/);
  b.tap(b.sheet);assert(!b.marks.length);
  b.enter('digit00','');b.tap(b.sheet);assert(!b.marks.length);
  move(b,'rail0',[.34,.5],[.58,.5]);
- assert.match(b.speech(),/点下两线交点/);
+ assert.match(b.speech(),/布线\s*2 \/ 2/);
  assert.notEqual(b.controls.digit00.value,'');
  assert.equal(b.controls.digit10.value,'37');
  assert.equal(b.marks.length,0);
@@ -182,7 +182,7 @@ test('没有印片或旧航次，只能看空白海图和退出，不抛错或�
  const n={ember:{left:3,prints:[null,{pair:[]},plate(NaN)]}};
  assert.equal(impressions(n).length,0);assert.equal(impressions({}).length,0);
  const b=fixture(t,n,trial());
- assert.match(b.speech(),/暂无双角印片/);
+ assert.match(b.speech(),/无双角印片/);
  b.tap(b.sheet);b.fire('wheel','rail1',{deltaY:1});b.tap('clear');
  assert(b.controls.digit02.disabled&&b.controls.prev.disabled&&b.controls.next.disabled);
  assert.equal(b.marks.length,0);

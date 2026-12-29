@@ -1,4 +1,4 @@
-import {esc,heading} from '../math.js';
+import {esc} from '../math.js';
 import {btn,keycap as key,ico} from './kit.js';
 import {mirrorDiagram,bearingDiagram,tackDiagram} from './lessonFigures.js';
 import {sightError,inTolerance} from '../game/sextant.js';
@@ -25,87 +25,82 @@ function phase(v){
  if(nearBayStory(v.c)&&(p==='hail'||returned(v.c)&&v.c.firstRun.crew==='away'))return '';
  return p;
 }
-const tag=(title,words,action,body='',target='',speaker='小满',mood='warm')=>({title,words,body,action,target,speaker,mood});
+const tag=(title,action='',body='',target='')=>({title,body,action,target});
+const dialogue=(title,speaker,words,action,target='')=>({...tag(title,action,'',target),speaker,words});
 const practice=(v)=>{
  const t=v.practice??=tackTrial();
  const choices=button('left',key('A')+'左转')+button('right',key('D')+'右转');
- if(t.done)return tag('迎风走之字','瞧，风从正前方吹来，咱们照样能绕着往前走。',button('continue',v.review?'收起练习':'收起纸船','primary'),tackDiagram(t),'','小满','happy');
- if(t.first)return tag('换舷','趁船还有劲儿，让船头迎着风转过去。等帆在另一边鼓起来，咱们就换好舷了。',button('tack',key('K')+'换舷','primary'),tackDiagram(t));
- return tag('先拿纸船试试',t.drive?'帆刚鼓起来。再朝这边转一点，试试看！':'船还没起锚。你转转我这只纸船，看帆什么时候鼓起来。',choices,tackDiagram(t));
+ if(t.done)return tag('换舷完成',button('continue',v.review?'收起练习':'收起纸船','primary'),tackDiagram(t));
+ if(t.first)return tag('纸船',button('tack',key('K')+'换舷','primary'),tackDiagram(t));
+ return tag('纸船',choices,tackDiagram(t));
 };
 
 function sightCard(v){
  const q=v.instrument;
- if(!q&&nearBayStory(v.c))return tag('找白布箱','咱们找的是装着我爹日志的箱子。许叔说，往东南偏东走约零点七海里，找那块白布。',press('B','保持 114°','lock')+press('R','试测船位','sight'),'','[data-act="nav:lock"]');
- if(!q)return tag('白鲸湾外的木箱','我叫小满，跟船记账的。打鱼的老许瞧见几只木箱，往东南偏东漂了。离锚地约零点七海里。',press('B','让舵手保持 114°','lock')+press('R','试测船位','sight'),'','[data-act="nav:lock"]','方小满 · 记账学徒');
+ if(!q){
+  const action=press('B','保持 114°','lock')+press('R','试测船位','sight');
+  return nearBayStory(v.c)?
+   dialogue('白布箱','小满','我爹的日志裹着白布。许叔说，箱子在锚地东南偏东，约零点七海里。',action,'[data-act="nav:lock"]'):
+   dialogue('白鲸湾','方小满 · 记账学徒','老许瞧见木箱了。锚地东南偏东，约零点七海里。',action,'[data-act="nav:lock"]');
+ }
  if(q.fix){
-  if(!q.slip?.fisher)return tag('记下船位','我把角度和时间记在一块儿，回头好核对船位。',q.slip?press('Enter','保持这个方向','adoptGlass'):press('R','收起','foldGlass'));
+  if(!q.slip?.fisher)return tag('船位已记',q.slip?press('Enter','保向','adoptGlass'):press('R','收起','foldGlass'));
   const diff=offsetError(q);
-  const note=diff===0?'起锚以后，舵手会让船头朝 '+heading(q.slip.course+q.trim)+'。风和水流都能把船推偏，记得抬头看看。':'青针是交给舵手的方向。照咱们刚才算的方向调回来吧。';
-  return tag('把方向交给舵手',note,diff===0?press('Enter','设定航向','adoptGlass'):press(diff>0?'↑':'↓',diff>0?'往右拨':'往左拨',diff>0?'trimGlass/up':'trimGlass/down'),bearingDiagram(q),diff===0?'[data-act="nav:adoptGlass"]':'#glassCourse');
+  if(diff===0)return tag('方位吻合',press('Enter','保向','adoptGlass'),'','[data-act="nav:adoptGlass"]');
+  return tag('校向',press(diff>0?'↑':'↓',diff>0?'右调':'左调',diff>0?'trimGlass/up':'trimGlass/down'),bearingDiagram(q),'#glassCourse');
  }
 
  const target=q.kind==='sun'?'太阳':q.kind==='star'?'北辰':q.kind==='moon'?'月亮':'灯火';
- if(q.inspect)return q.ready?tag('套住了','别怕跟丢，右边的镜片里还能看见它。',press('R','带到海平线','sight'),'','#readGlass'):
-  tag('找'+target,'金箭头指的那边就是'+target+'。瞧见了就用圆圈套住它。',key('左键拖动')+'　或用方向键');
+ if(q.inspect)return q.ready?tag(target,press('R','对齐','sight'),'','#readGlass'):
+  tag(target,key('拖动')+'　'+key('方向键'));
  const delta=sightError(q.line,q.index),ok=inTolerance(delta);
- if(ok&&q.ready)return tag('对准了','就这儿！角度和时间我一起记。',press('R','记下船位','sight'),mirrorDiagram(q),'#readGlass','小满','happy');
- return tag('对准海平线','等光点贴住那条横线，我就能记下'+target+'的高度了。',q.ready?press(delta>0?'↓':'↑',delta>0?'把光点往下移':'把光点往上移',delta>0?'trimGlass/down':'trimGlass/up'):'等镜子稳下来',mirrorDiagram(q),'#glassIndex');
+ if(ok&&q.ready)return tag('已对齐',press('R','记数','sight'),mirrorDiagram(q),'#readGlass');
+ return tag('海平线',q.ready?press(delta>0?'↓':'↑',delta>0?'下调':'上调',delta>0?'trimGlass/down':'trimGlass/up'):'稳定中',mirrorDiagram(q),'#glassIndex');
 }
 
 function atSea(v,p){
  const {c,n,lead:l}=v;
  if(p==='letter'||p==='sight')return sightCard(v);
  if(p==='wind')return practice(v);
- if(p==='weigh')return tag('起锚','纸船我收好了。你来起锚吧。',press('Z','起锚','anchor'),'','[data-act="nav:anchor"]');
- if(p==='sail'){
-  if(n.anchor==='weigh')return tag('收锚链','锚还在水里，帆先别放。','等锚收好');
-  return tag('展帆','先放一点帆。等船动起来，舵就管用了。',press('W','展帆一挡','ahead'),'','[data-act="nav:ahead"]');
- }
+ const anchor=()=>tag('离港',press('Z','起锚','anchor'),'','[data-act="nav:anchor"]');
+ const sail=()=>tag('起航',press('W','展帆一挡','ahead'),'','[data-act="nav:ahead"]');
+ if(p==='weigh')return anchor();
+ if(p==='sail')return n.anchor==='weigh'?tag('起锚中'):sail();
  if(p==='cruise'){
   if(n.path.length||v.instrument)return null;
-  if(n.anchor==='weigh'||n.anchor==='drop')return tag('收放锚链','等锚机停下来。','稍等片刻');
-  if(n.anchor==='down')return tag('再出发','锚还没收呢。',press('Z','起锚','anchor'),'','[data-act="nav:anchor"]');
-  if(!n.gear)return tag('帆还收着','先放一挡帆，看看风从哪边来。',press('W','展帆','ahead'),'','[data-act="nav:ahead"]');
-  if(closeWind(v))return tag('帆在抖','帆布在抖，船也越来越慢。风正对着船头，得斜着走。',press('K','换舷','tack'));
-  const where=searchStatus(n);
-  if(nearBayStory(c)){
-   if(where.past)return tag('回头找找','从锚地算才零点七海里。咱们是不是开过头了？',press('M','看海图','map'));
-   if(where.near)return tag('找白布','我看左边。你帮我瞧瞧右边有没有白布？',press('O','望远镜　拖动环视','spy'));
-  }
-  if(where.past)return tag('回头找找','老许说离锚地才零点七海里。咱们怕是开过头了。',press('M','看海图','map'));
-  if(where.near)return tag('找木箱','我盯着左边。你用望远镜找找右边？',press('O','望远镜　拖动环视','spy'));
-  if(n.hold==null)return tag('掌舵','你来掌舵吧。对准了就交给舵手。想自己开，动一下舵就行。',key('A')+key('D')+' 转舵　'+key('B')+' 保向');
-  if(n.gear===1)return tag('再展一挡','前面还远，帆再放开些吧。我看着箱子。',press('W','再展一挡','ahead'),'','[data-act="nav:ahead"]');
-  if(v.rate===1&&n.legMiles<250)return tag('朝 '+heading(n.hold)+' 走','舵手只管方向。海流能把咱们推偏，看见木箱就喊我。',press('Space',v.paused?'继续':'暂停','pause'));
-  return tag('找木箱','从锚地算起，零点七海里。我去船头盯着。',press('V','或滚轮换视角','view')+press('N','纸笔','book'));
+  if(n.anchor==='weigh'||n.anchor==='drop')return tag(n.anchor==='weigh'?'起锚中':'抛锚中');
+  if(n.anchor==='down')return anchor();
+  if(!n.gear)return sail();
+  if(closeWind(v))return tag('顶风',press('K','换舷','tack'));
+  const where=searchStatus(n),crate=nearBayStory(c)?'白布箱':'木箱';
+  if(where.past)return tag('已过搜索区',press('M','海图','map'));
+  if(where.near)return tag(crate,press('O','望远镜','spy'));
+  if(n.hold==null)return tag(crate,key('A')+key('D')+' 转舵　'+key('B')+' 保向');
+  if(n.gear===1)return tag(crate,press('W','再展一挡','ahead'),'','[data-act="nav:ahead"]');
+  return tag('寻找'+crate);
  }
  if(p!=='lift'||n.path.length||v.instrument)return null;
  switch(salvageStep(n,v.goal())){
-  case 'working':return tag('打捞中',nearBayStory(c)?'绳子绷紧了……我来搭把手！':'你歇会儿，我来数箱子。',n.job.label+'　'+Math.ceil(n.job.total-n.job.elapsed)+' 秒');
-  case 'chain':return tag('稳住','等锚链停了再动。','等船停稳');
-  case 'lift':return tag('木箱靠过来了',v.c.ships.find(b=>b.id===v.c.fleet[0])?.type==='winch'?'把吊钩放下去，我来扶绳。':'我去放小艇。等我把绳拴上，咱们一块儿拉！',press('F','捞货','use'),'','#actionAtSea [data-act^="nav:contact:"]','小满','happy');
-  case 'weigh':return tag('还差一小段','还够不着。收了锚再往前挪一点。',press('Z','起锚','anchor'));
-  case 'anchor':return tag('抛锚','够近了，抛锚吧。',press('Z','抛锚','anchor'),'','[data-act="nav:anchor"]');
-  case 'stop':return tag('收帆','够得着了！快收帆，咱们还要往前滑一截。',press('X','全收帆','stop'),'','[data-act="nav:stop"]','小满','urgent');
-  case 'coast':return tag('等船慢下来','先让船滑一段。靠近了，慢到三节左右再抛锚。','看航速　'+(Math.abs(l.speed)*1.944).toFixed(1)+' 节');
-  case 'ahead':return tag('还得靠近','还差一点。放一挡帆，慢慢靠过去。',press('W','展一点帆','ahead'));
-  case 'reef':{
-   const onCourse=n.hold!=null&&passByCrates(n,v.goal(),v.sightings?.fog)==='alongside';
-   const tip=onCourse?'咱们正对着箱子。先收一挡，舵别动。':'先收一挡，慢点靠过去。';
-   return {...tag('看到木箱了',n.gear===2?tip:'太快了！先收一挡，别冲过头。',press('S','收一挡','astern'),'','[data-act="nav:astern"]'),askReef:n.gear===2};
-  }
+  case 'working':return tag(n.job.label,Math.ceil(n.job.total-n.job.elapsed)+' 秒');
+  case 'chain':return tag('锚机作业');
+  case 'lift':return tag('靠妥',press('F','打捞','use'),'','#actionAtSea [data-act^="nav:contact:"]');
+  case 'weigh':return tag('距离过远',press('Z','起锚','anchor'));
+  case 'anchor':return tag('打捞',press('Z','抛锚','anchor'),'','[data-act="nav:anchor"]');
+  case 'stop':return tag('打捞',press('X','全收帆','stop'),'','[data-act="nav:stop"]');
+  case 'coast':return tag('滑行中',(Math.abs(l.speed)*1.944).toFixed(1)+' 节');
+  case 'ahead':return tag('靠近木箱',press('W','展帆','ahead'));
+  case 'reef':return {...tag('木箱在望',press('S','收一挡','astern'),'','[data-act="nav:astern"]'),askReef:n.gear===2};
   case 'watch':{
    const side=passByCrates(n,v.goal(),v.sightings?.fog);
    const look=press('H','观察','bearing');
-   if(side==='alongside')return {...tag('慢慢靠近',n.hold!=null?'照这个方向走就行。我去拿绳子，等我喊你收帆。':'先稳住船头。等我喊你再收帆。',
+   if(side==='alongside')return {...tag('接近木箱',
      v.reefReceipt&&n.gear===1?'<strong class="reefCheck" role="status">✓　一档帆</strong>':''),watchingReef:true};
-   if(side==='past')return tag('开过头了','木箱落在船尾了。咱们绕回来，慢点儿。',look+'　'+key('A')+key('D')+' 转舵');
+   if(side==='past')return tag('木箱在船尾',look+'　'+key('A')+key('D')+' 转舵');
    if(side==='left'||side==='right'){
     const right=side==='right',hand=right?'右':'左';
-    return tag('快错过了','木箱在'+hand+'边。往'+hand+'打一点舵就松手，看看船头。',press(right?'D':'A',hand+'舵',right?'starboard':'port')+look);
+    return tag('木箱在'+hand+'舷',press(right?'D':'A',hand+'舵',right?'starboard':'port')+look);
    }
-   return tag('找找木箱','我这儿看不清了。你拿镜子瞧瞧？',press('O','望远镜','spy'));
+   return tag('搜索木箱',press('O','望远镜','spy'));
   }
   default:return null;
  }
@@ -113,24 +108,23 @@ function atSea(v,p){
 
 const adjacent=[[30,'左前'],[31,'正前'],[32,'右前'],[39,'左舷'],[40,'你'],[41,'右舷'],[48,'左后'],[49,'正后'],[50,'右后']];
 function crewCard(v,p){
- const {c,n}=v,ship=c.ships.find(b=>b.id===c.firstRun.ship);
+ const {c,n}=v;
  if(p==='hail'){
   const first=c.ships.find(b=>b.id===1);
   const line=!n.collected.includes(0)&&!n.cacheRest?.[0]?'我是梅芙。等你们捞完，这一船粮都快发芽啦！让我来？我有绞盘。':first.type==='winch'?'你那吊臂稳！往后搭个伙？大件你吊，散货我捞。':'船长，搭个伙？我船上有绞盘。下回绳子扔过来，我帮你拉。';
-  return tag('打捞队来船',line,button('join','好，来排船位','primary'),'','','梅芙 · 湾岸打捞队');
+  return dialogue('打捞队来船','梅芙',line,button('join','入队','primary'));
  }
- if(p==='post')return tag('遇敌分工','「'+ship.name+'」我来开。碰上劫船的，我护着你、冲上去拦，还是守在后头？',
-  STANDING.map(k=>btn('nav:mentor:'+k,TACTICS[k].short,'sml',TACTICS[k].desc)).join(''),'','','梅芙 · 小船船长');
+ if(p==='post')return tag('梅芙 · 遇敌分工',STANDING.map(k=>btn('nav:mentor:'+k,TACTICS[k].short,'sml')).join(''));
  if(p==='place'){
   const squares=adjacent.map(([cell,name])=>cell===40?'<strong>▲<br>你</strong>':button('cell'+cell,name)).join('');
-  return tag('给梅芙选船位','你在正中间。我这条小船，跟你哪边？','点一个空位','<div class="practiceGrid">'+squares+'</div>','','梅芙');
+  return tag('梅芙 · 船位','','<div class="practiceGrid">'+squares+'</div>');
  }
  const slot=adjacent.find(([cell])=>cell===n.custom?.[c.firstRun.ship])?.[1];
- if(p==='hoist')return tag('升旗传令','隔着水她听不见。咱们升旗，请她去'+(slot||'选的船位')+'。',btn('nav:form:custom',ico('flag',17)+' 升旗 · 自定阵形','primary sml'),'','#navForm');
+ if(p==='hoist')return tag('梅芙 · '+(slot||'船位'),btn('nav:form:custom',ico('flag',17)+' 升旗','primary sml'),'','#navForm');
  if(p==='reply'){
   const flag=flagState(n);
-  return flag?.execute?tag('梅芙回旗了','她回旗了！咱们一落旗，她就知道该去'+(slot||'新船位')+'了。',press('C','落旗执行','lower'),'','#seaSignal [data-act="nav:lower"]','小满','happy'):
-   tag('等梅芙回旗','船位传过去了。等她答应再落旗。',(slot||'新船位')+'　·　等回旗　'+Math.ceil(flag?.left||0)+' 秒');
+  return flag?.execute?tag('梅芙已回旗',press('C','落旗执行','lower'),'','#seaSignal [data-act="nav:lower"]'):
+   tag('梅芙 · '+(slot||'船位'),'回旗　'+Math.ceil(flag?.left||0)+' 秒');
  }
  return null;
 }
@@ -160,10 +154,10 @@ export function teachNow(v){
    v.lessonTarget=focus;v.targetSelector=q.target;
   }
  }
- const face=q.speaker.startsWith('梅芙')?likenessOf(captainOf('maeve')):'<i class="mateFace face-'+q.mood+'" aria-hidden="true"></i>';
- const end=v.review?'收起练习':p==='hail'?'入队并跳过教学':p==='post'||p==='place'||p==='hoist'||p==='reply'?'跳过编队':'跳过教学';
- const html=`<header><b>${q.title}</b><button data-act="nav:mentor:skip">${end}</button></header>
-  <div class="mateTalk">${face}<div><b>${q.speaker}</b><p>${esc(q.words)}</p></div></div>
+ const face=q.speaker==='梅芙'?likenessOf(captainOf('maeve')):'<i class="mateFace face-warm" aria-hidden="true"></i>';
+ const end=v.review?'退出':p==='hail'?'入队并跳过':['post','place','hoist','reply'].includes(p)?'跳过编队':'跳过';
+ const html=`<header><b>${esc(q.title)}</b><button data-act="nav:mentor:skip">${end}</button></header>
+  ${q.words?`<div class="mateTalk">${face}<div><b>${q.speaker}</b><p>${esc(q.words)}</p></div></div>`:''}
   ${q.body}${q.action?'<footer>'+q.action+'</footer>':''}`;
  if(host._shown!==html){host.innerHTML=html;host._shown=html}
 }
@@ -199,7 +193,7 @@ export function runLesson(v,cmd){
   if(v.instrument)v.action('foldGlass');
   if(v.scope)v.action('spy');
   const next=suggestReentry(c);
-  if(!next||!safeToTeach(v)||v.review||!['done','away'].includes(f.crew)){a.say('现在腾不开手，等会儿再试。');return}
+  if(!next||!safeToTeach(v)||v.review||!['done','away'].includes(f.crew)){a.say('暂不可用');return}
   v.resetInput();v.practice=null;
   if(next==='review'){
    // Tabletop practice is local to the view. Preserve the voyage's
@@ -215,8 +209,8 @@ export function runLesson(v,cmd){
    if(p==='hail')join(v);
    if(v.instrument)v.action('foldGlass');
    if(p==='reply'&&n.signal?.form==='custom')v.action('recall');
-   bypassLesson(c);n.guide=false;v.helmGreeting=null;
-   a.say('想再练，按 L 翻首航手记。');
+   bypassLesson(c);n.guide=false;
+
   }
  }else if(p==='wind'){
   if(cmd==='continue'){

@@ -66,4 +66,4 @@ export function skyIsClear(sky,weather,polar=false){
  // The horizon hides the last sliver of the disc. A tower can still be seen.
  return sky.altitude>=D*(polar?2:1.5);
 }
-export const hiddenSky=(weather,sky)=>weather==='wind'?'雨太密了。找盏近处的灯，或等雨小些再量。':weather==='fog'?'雾遮住了天，靠近亮着的灯塔也能量。':sky?.masked?'云挡住了，等那朵云过去再量。':'日月贴着海面，看不清。先按罗盘走一段。';
+export const hiddenSky=(weather,sky)=>weather==='wind'?'雨幕遮挡':weather==='fog'?'浓雾遮挡':sky?.masked?'云层遮挡':'天体过低';

@@ -39,7 +39,7 @@
  padding:3px 11px; font-size:15px; background:#56472a52;
 }
 #navPanel .mapPanel [data-place-origin]:is(:hover,[aria-pressed=true]) {background:#ffd58c;color:#102f36}
-#navPanel .mapPanel .ruledLog canvas[data-pen=origin] {cursor:crosshair;outline:2px solid #ffdb91}
+#navPanel .mapPanel canvas[data-pen=origin] {cursor:crosshair;outline:2px solid #ffdb91}
 
 #navPanel .plotReceipt.emberSlip .slipTitle b{letter-spacing:.015em;margin-right:auto}
 #navPanel .plotReceipt.emberSlip .slipTitle button{padding:0 8px}

@@ -13,12 +13,12 @@ const condition=h=>Math.floor(h*100+1e-8)+'%';
 const name=v=>'「'+v.name+'」';
 
 function blocked(c,n,convoy){
- if(!c||n!==c.cruise||!n?.underway||!Number.isFinite(n.time)||n.time<0)return '出海后才能抢修。';
- if(convoy?.drill||n.exerciseFront!=null||n.practiceShift!=null)return '练习时不作抢修。';
- if(c.battle||c.encounter||n.report||convoy?.forced!=null)return '先处理眼前的敌情。';
- if(n.job)return '先等甲板上的活儿做完。';
- if(n.lines)return '已系好缆绳，靠港后可去船坞整修。';
- if(n.anchor!=='down'||n.gear||n.path?.length||!stopped(n.fleet?.[0]))return '先按 X 减速，按 Z 抛锚，等船停稳。';
+ if(!c||n!==c.cruise||!n?.underway||!Number.isFinite(n.time)||n.time<0)return '未出海';
+ if(convoy?.drill||n.exerciseFront!=null||n.practiceShift!=null)return '练习中';
+ if(c.battle||c.encounter||n.report||convoy?.forced!=null)return '有敌情';
+ if(n.job)return '甲板作业中';
+ if(n.lines)return '已系缆';
+ if(n.anchor!=='down'||n.gear||n.path?.length||!stopped(n.fleet?.[0]))return n.anchor!=='down'?'未抛锚':'船未停稳';
  return '';
 }
 
@@ -51,7 +51,7 @@ function offer(convoy){
  if(n.patch)return {error:'抢修班已经开工。',v:ship(c,n.patch.id),q:n.patch};
  const v=target(c,n);
  if(!v)return {error:c.fleet.some((id,i)=>i&&needsWork(ship(c,id))&&!stopped(n.fleet[i]))?
-  '等受损的僚舰停稳再抢修。':'海上最多修到 72%，其余损伤请回港整修。'};
+  '僚舰未停稳':'海上抢修上限 72%'};
  const q=job(c,v);
  return {v,q,error:c.credits<q.fee?'抢修'+name(v)+'还差 '+comma(q.fee-c.credits)+' 银铢。':''};
 }
@@ -61,9 +61,9 @@ export function patchQuote(convoy){
  const active=!!convoy.n.patch;
  const seconds=Math.ceil(q.total-q.elapsed);
  const label='抢修'+name(v)+(active?' · '+seconds+' 秒':'');
- return {label,enabled:!error,hint:name(v)+'完好度 '+condition(q.from)+' → '+condition(q.to)+
-  '，'+(active?'还需':'约 ')+seconds+' 秒，完工付 '+comma(q.fee)+' 银铢。'+
-  (!active&&error?error:'起锚就停工，不收费。')};
+ return {label,enabled:!error,hint:name(v)+' '+condition(q.from)+' → '+condition(q.to)+
+  ' · '+(active?'':'约 '+seconds+' 秒 · ')+'完工付 '+comma(q.fee)+' 银铢 · '+
+  (!active&&error?error:'起锚取消 · 免费')};
 }
 export function beginPatch(convoy){
  const {q,error}=offer(convoy);

@@ -57,7 +57,7 @@ test('饭驳 · 抛锚与停稳分开，接驳可中止，接完起锚收声',()
  assert.match(read().note,/停稳/);
  n.fleet[0].speed=.1;
  assert.match(read().actions,/nav:contact:b0/);
- assert.match(read().actions,/半天伙食费/);
+ assert.match(read().actions,/伙食 −0\.5 天/);
  n.job={kind:'barge',elapsed:1,total:7,id:0};
  assert.match(mealCue(v,null).actions,/递缆.*progress.*nav:abort/);
  n.job.elapsed=5;

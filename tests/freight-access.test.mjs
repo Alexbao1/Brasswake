@@ -40,7 +40,7 @@ test('出海靠回白鲸湾取得小船后，商队不再替新手扫描全港�
  for(const tab of ['new','list']){
   a.tab.routes=tab;
   const html=routes(a);
-  assert.match(html,/先跑一趟外港/);assert.match(html,/go:market:requests/);
+  assert.match(html,/新商路 · 需靠过外港/);assert.match(html,/go:market:requests/);
   assert.doesNotMatch(html,/routeConfirm|route:to|预计卖得|往返预计|被劫|undefined/);
   for(const p of berths.slice(1))assert.ok(!html.includes(p.name));
  }

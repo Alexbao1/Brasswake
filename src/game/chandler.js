@@ -30,8 +30,8 @@ export function counterQuote(c,id,key,n=1){
  if(!item||!Number.isInteger(n)||n<1||n>99||item.kind==='part'&&n!==1)return null;
  const cost={credits:item.credits*n,steel:item.steel||0,cores:item.cores||0};
  const missing=shortage(c,cost);
- const error=c.cruise?.underway||c.battle||c.encounter?'靠港后再采购':
-  item.owned?'本船已有':item.kind==='part'&&assigned(c,id)?'请先召回这艘船':missing?'还差 '+missing:'';
+ const error=c.cruise?.underway||c.battle||c.encounter?'未靠港':
+  item.owned?'本船已有':item.kind==='part'&&assigned(c,id)?'商队在航':missing?'还差 '+missing:'';
  // Bind the button to the displayed port, ship, quantity and balance. Replaying
  // the same click after spending money cannot buy another batch.
  const ticket=[c.at,id,key,n,c.credits,c.steel,c.cores,cost.credits].join('.');
@@ -39,7 +39,7 @@ export function counterQuote(c,id,key,n=1){
 }
 export function buyChandler(c,id,key,n,ticket){
  const q=counterQuote(c,id,key,n);
- if(!q||q.ticket!==ticket)return '订单已变，请重新选购';
+ if(!q||q.ticket!==ticket)return '订单已变';
  if(q.error)return q.error;
  if(q.item.kind==='supply')return materials(c,key,n);
  const v=c.ships.find(s=>s.id===id),{slot,part,name}=q.item;

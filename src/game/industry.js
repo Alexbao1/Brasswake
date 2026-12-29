@@ -59,7 +59,7 @@ export function make(c,id,n=1,at=c.at,remote=false){
  return '';
 }
 export function setAuto(c,id,n=1,at=c.at){
- const p=PORTS[at],rec=c.ports[at];if(!rec.built)return '先投资本港工程，才能雇用驻港工头';
+ const p=PORTS[at],rec=c.ports[at];if(!rec.built)return '未投资本港工程';
  if(id!==-1&&!p.makers.includes(id))return '驻港工头只接本地工坊订单';
  rec.automation=id;rec.batch=clamp(Math.floor(n),1,12);rec.stalled='';
  if(id!==-1)autoStart(c,rec);return '';

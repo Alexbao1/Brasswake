@@ -5,7 +5,7 @@ import {pencil,splitReading} from '../game/sightPlot.js';
 import {btn,keycap} from './kit.js';
 
 const get=id=>document.getElementById(id);
-const pin=(key,name,t)=>btn('nav:glassPen:'+key,name,'sml',t);
+const pin=(key,name,label)=>btn('nav:glassPen:'+key,name,'sml','',false,label?'aria-label="'+label+'"':'');
 const rule=(y,deg,min)=>{
  const major=y===0;
  const span=major?54:43,unit=major?'°':'′',offset=major?min/60:0;
@@ -30,7 +30,7 @@ const rule=(y,deg,min)=>{
 function scale(index){
  const [deg,min]=splitReading(index);
  return `<div class="paperInHand brassReading"><b>弧尺 · 度</b>
- <svg viewBox="0 0 444 250" role="img" aria-label="弧尺和鼓轮。上面取指针左边最近的整度，下面读指针正对的分。">
+ <svg viewBox="0 0 444 250" role="img" aria-label="弧尺和鼓轮">
  <defs><linearGradient id="readBrass"><stop stop-color="#775031"/><stop offset=".12" stop-color="#c4985d"/><stop offset=".45" stop-color="#ffe1a5"/><stop offset=".7" stop-color="#efd597"/><stop offset="1" stop-color="#7c593b"/></linearGradient></defs>
  <g stroke="#513620" fill="#2d2116" text-anchor="middle" font-family="Georgia,serif" font-size="21" font-weight="bold">
  ${rule(0,deg,min)}${rule(135,deg,min)}
@@ -39,12 +39,12 @@ function scale(index){
  </svg></div>`;
 }
 export function logDial(q){
- const pad=[1,2,3,4,5,6,7,8,9,'erase',0,'clear'].map(k=>pin(k,k==='erase'?'⌫':k==='clear'?'清空':k+'')).join('');
+ const pad=[1,2,3,4,5,6,7,8,9,'erase',0,'clear'].map(k=>pin(k,k==='erase'?'⌫':k==='clear'?'清空':k+'',k==='erase'?'退格':'')).join('');
  return scale(q.shot.read)+`<section class="glassBoard logAngle" aria-label="记下读数">
   <header><b>观测簿</b> ${q.line.name}　${dialTime(q.line)}</header>
   <output id="glassDigits" aria-live="polite">__°　__′</output>
   <div class="drumKeys">${pad}</div>
-  <p id="glassAdvice" role="status">整度在上，分在下。</p>
+  <p id="glassAdvice" role="status"></p>
   <footer>${btn('nav:sight',keycap('Enter')+'记下','primary')}${btn('nav:foldGlass','收起')}</footer>
  </section>`;
 }
@@ -54,23 +54,23 @@ export function keyReading(q,k){
  else if(/^\d$/.test(k))q.digits=(q.digits.length>=4?'':q.digits)+k;
  const s=q.digits.padEnd(4,'_');
  get('glassDigits').textContent=s.slice(0,2)+'°　'+s.slice(2)+'′';
- get('glassAdvice').textContent='按 Enter 记下。';
+ get('glassAdvice').textContent='';
 }
 const range=(s,r)=>s.fisher?(r/mile).toFixed(1)+' 海里':Math.round(r)+' 米';
 export function plotForm(q){
  const s=q.sheet;
  const leg=s.fisher?`<small>白鲸湾外锚地　07:30</small><p>日方位 ${heading(daylightLine)}　向右 11°<br/>渔船看见木箱，约 0.7 海里。</p>`:
- `<small>上一次推算处起笔</small><p>校正　${s.range?heading(s.course)+'　'+range(s,s.range):'在同一格，点圆心'}</p>`;
+ `<small>上次推算点</small><p>校正　${s.range?heading(s.course)+'　'+range(s,s.range):'同格　0 米'}</p>`;
  return `<div class="paperInHand pencilPaper">
- <canvas class="interactive" id="sightSheet" width="976" height="976" aria-label="以图心为起点，点击或拖动铅笔"></canvas>
- <div>一格 ${range(s,s.tick)}　·　北朝上</div></div>
+ <canvas class="interactive" id="sightSheet" width="976" height="976" aria-label="航次日志量图"></canvas>
+ <div>${range(s,s.tick)} / 格　·　北 ↑</div></div>
  <section class="glassBoard fixPlot">
  <header><b>航次日志</b>　${s.fisher?'老许的口信':'校正船位'}</header>
  <div class="fieldLeg">${leg}</div>
- <output id="sightPencil">点图落笔</output>
- <div class="paperNudge">${pin('left','←','左转一度')}${pin('right','→','右转一度')}${pin('up','↑','伸长一格')}${pin('down','↓','缩短一格')}</div>
- <p id="glassAdvice" role="status">左右转笔，上下量距。</p>
- <footer>${btn('nav:sight',keycap('Enter')+'落笔','primary')}${btn('nav:foldGlass','放下')}</footer>
+ <output id="sightPencil">未落笔</output>
+ <div class="paperNudge">${pin('left','←','左转 1°')}${pin('right','→','右转 1°')}${pin('up','↑','距离 +1 格')}${pin('down','↓','距离 −1 格')}</div>
+ <p id="glassAdvice" role="status"></p>
+ <footer>${btn('nav:sight',keycap('Enter')+'落笔','primary')}${btn('nav:foldGlass','收起')}</footer>
  </section>`;
 }
 function graph(s,canvas){
@@ -121,7 +121,7 @@ function graph(s,canvas){
  g.restore();
  const delta=Math.round(angle(s.h-s.zero)/D);
  const prefix=s.fisher?'　'+(delta>=0?'右':'左')+Math.abs(delta)+'°':'';
- get('sightPencil').textContent=s.made?heading(s.h)+prefix+'　'+range(s,s.r):'点图落笔';
+ get('sightPencil').textContent=s.made?heading(s.h)+prefix+'　'+range(s,s.r):'未落笔';
 }
 export function movePencil(q,key,big=false){
  const s=q.sheet;
@@ -129,7 +129,7 @@ export function movePencil(q,key,big=false){
  if(!turn&&!run)return;
  pencil(s,s.h+turn*D*(big?5:1),s.r+run*s.tick*(big?5:1));
  graph(s,get('sightSheet'));
- get('glassAdvice').textContent='按 Enter 落笔。';
+ get('glassAdvice').textContent='';
 }
 export function mountPencil(s){
  const canvas=get('sightSheet');
@@ -137,7 +137,7 @@ export function mountPencil(s){
   const r=canvas.getBoundingClientRect();
   const x=((e.clientX-r.left)/r.width-.5)*488,y=((e.clientY-r.top)/r.height-.5)*488;
   pencil(s,Math.hypot(x,y)<5?s.h:Math.atan2(y,x),clamp(Math.hypot(x,y)/20,0,10)*s.tick);
-  graph(s,canvas);get('glassAdvice').textContent='按 Enter 落笔。';
+  graph(s,canvas);get('glassAdvice').textContent='';
  };
  canvas.onpointerdown=e=>{
   if(e.button!==0)return;

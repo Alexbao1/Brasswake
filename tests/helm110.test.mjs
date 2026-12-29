@@ -47,7 +47,7 @@ test('Long watch waits on both elapsed seconds and speed, then survives drag, zo
 test('Manual helm can pay off either way with no tender in fair and squall conditions',()=>{
  for(const boat of ['freight','kite','swift','winch'])for(const storm of [true,false]){
   const v=afloat(boat,storm,0);
-  assert.match(orderLaunch(v),/港湾/);assert.match(warpOff(v.n,v.info[0]),/离岸/);
+  assert.match(orderLaunch(v),/超出放艇水域/);assert.match(warpOff(v.n,v.info[0]),/离岸/);
   assert.equal(drive(v.n,1),'');
   for(const h of [-1,1,'K']){
    const r=run(boat,storm,h);const note=JSON.stringify(r);

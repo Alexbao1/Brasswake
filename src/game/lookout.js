@@ -11,9 +11,9 @@ import {sightRange,markContact,observer} from './survey.js';
 import {weatherField,poorVisibility,advanceWeather} from './weather.js';
 export {fronts,phenomenon} from './weather.js';
 export const seaEvents={
- set:{name:'流带横过航路',text:'潮流增强，直航会偏离原定航线。离开流带后可观测校位。'},
- fog:{name:'雾线压低',text:'雾中瞭望距离缩短，无法观日。放慢速度，等各船回旗再收队。'},
- wind:{name:'暴雨卷过甲板',text:'看不清日月了。收些帆，盯好罗盘和僚舰，等雨过去再量船位。'}
+ set:{name:'流带横过航路',text:'强流 · 偏航风险'},
+ fog:{name:'雾线压低',text:'浓雾 · 视距受限'},
+ wind:{name:'暴雨卷过甲板',text:'暴雨 · 天体不可见'}
 };
 export const weatherAt=c=>weatherField(c).zone?.kind||'';
 export const fogAt=c=>poorVisibility(weatherAt(c));

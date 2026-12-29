@@ -64,17 +64,17 @@ export function readyShip(mode){
  card.className='launchCurtain solid fill';
  card.setAttribute('role','status');card.setAttribute('aria-live','polite');
  const title={choose:'看看船',battle:'舰队就位',resume:'翻开航海日志',sail:'扬帆起航'}[mode];
- const hint=mode==='battle'?'射界是炮口能瞄准的范围。':mode==='resume'?'正在接着上次的航程。':'';
+
  card.innerHTML=`<div class="launchCard paper">
   <div class="loadingRose">${emblem(86)}</div><h2>${title}</h2>
-  ${hint?'<b>准备海图与舰船</b><small>'+hint+'</small>':''}
+
  </div>`;
  return card;
 }
 
 export function home(a){
  const resume=summary(0),valid=resume&&!resume.corrupt;
- const main=(actId,ic,title,sub,highlight=false)=>`<button class="menuLine ${highlight?'keyed':''}" ${act(actId)}>${ico(ic,26)}<span>${title}<small>${sub}</small></span>${ico('next',20)}</button>`;
+ const main=(actId,ic,title,highlight=false,detail='')=>`<button class="menuLine ${highlight?'keyed':''}" ${act(actId)}>${ico(ic,26)}<span>${title}${detail?`<small>${detail}</small>`:''}</span>${ico('next',20)}</button>`;
  const anim=Array.from({length:31},(_,i)=>`<i style="--x:${i*43%97}%;--y:${i*11%52}%;--t:${7+i%11}s;--d:-${i*5%16}s;--r:${1+i%3}px"></i>`).join('');
  return `<div class="splashPage fill solid">
   <div class="chartEdge fill" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -86,33 +86,28 @@ export function home(a){
     <h1>烬<span>潮</span></h1><div>BRASSWAKE</div>
    </div>
    <div class="menuItems">
-   ${valid?main('load:0','compass','继续航程',esc(resume.company)+'　·　第 '+resume.day+' 天　·　'+resume.at,true):!resume?main('quick','compass','断钟夜','从序章开始',true):''}
-   ${main('new','ship','新的航程','选船、取名',!!resume&&!valid)}
-   ${main('scenario','battle','海战演练','舰队战役　／　自定海战')}
-   ${main('archive','book','航海存档','读档与备份')}
+   ${valid?main('load:0','compass','继续航程',true,esc(resume.company)+'　·　第 '+resume.day+' 天　·　'+esc(resume.at)):!resume?main('quick','compass','序章 · 断钟夜',true):''}
+   ${main('new','ship','新的航程',!!resume&&!valid)}
+   ${main('scenario','battle','海战演练')}
+   ${main('archive','book','航海存档')}
    </div>
   </div>
   <div class="splashLower hflex">
-   ${btn('options',bn('设置','gear'),'ghost')+btn('guide',bn('船长手册','info'),'ghost')+(desktop?btn('quit',bn('退出游戏','power'),'ghost'):'')}
-   <span class="push">断瓷海　 ·　烬潮后一百年　　<i></i>　　BRASSWAKE　0.10.0</span>
+   ${btn('options',bn('设置','gear'),'ghost')+btn('guide',bn('按键表','info'),'ghost')+(desktop?btn('quit',bn('退出游戏','power'),'ghost'):'')}
+   <span class="push">BRASSWAKE　0.10.0</span>
   </div>
   <div class="splashUpper hflex gap">
    ${iconBtn('sound',a.options.mute?'silent':'sound',a.options.mute?'打开声音':'静音','round')+iconBtn('fullscreen','expand','切换全屏 · F11','round')}
   </div>
  </div>`;
 }
-function sectionTop(title,en,tip){
+function sectionTop(title){
  return `<header class="sectionTop flex gapLg">${iconBtn('back','left','返回 · Esc','round',25)}
- <div><span class="eyebrow">${en}</span><h1>${title}</h1></div>${tip?`<p class="faint">${tip}</p>`:''}
- <div class="push hflex gap">${iconBtn('guide','info','船长手册','ghost')+iconBtn('options','gear','设置','ghost')}</div></header>`;
+ <h1>${title}</h1>
+ <div class="push hflex gap">${iconBtn('guide','info','按键表','ghost')+iconBtn('options','gear','设置','ghost')}</div></header>`;
 }
 const longestStarter=Math.max(...FOUNDERS.map(k=>HULLS[k].length));
-const roles={
- kite:{job:'护航',feel:'转向平稳'},
- freight:{job:'货运',feel:'货舱大'},
- winch:{job:'打捞',feel:'绞盘起货'},
- swift:{job:'探路',feel:'转弯快'}
-};
+const roles={kite:'护航',freight:'货运',winch:'打捞',swift:'探路'};
 const longTitle=name=>Array.from(name).length>4;
 const hex=num=>'#'+num.toString(16).padStart(6,'0');
 const option=(action,current,html,attrs='')=>
@@ -131,15 +126,15 @@ function papers(a,o){
   <div class="charterBody">
    <div class="charterHeading"><h2>首航船契</h2>${pennant(v.keel.flag,workPaint(v))}</div>
    <div class="startCards" role="group" aria-label="选择玩法">
-    ${option('startMode:story',!career,'<span><b>淹没的子午线</b><small>主线故事</small></span>',`style="${applyArt('clockfall')}"`)}
-    ${option('startMode:free',career,'<span><b>自由航海</b><small>无主线</small></span>',`style="${applyArt('wake')}"`)}
+    ${option('startMode:story',!career,'<span><b>淹没的子午线</b></span>',`style="${applyArt('clockfall')}"`)}
+    ${option('startMode:free',career,'<span><b>自由航海</b></span>',`style="${applyArt('wake')}"`)}
    </div>
    <div class="newField"><label for="companyName">商会名</label><input id="companyName" data-input="company" maxlength="14" type="text" placeholder="潮汐商会" value="${esc(a.company)}"></div>
    <div class="newField"><label for="captainName">船名</label><input id="captainName" data-input="name" maxlength="14" type="text" placeholder="${s.first}" value="${esc(a.name)}">${iconBtn('founder:name','restart','换个船名','round')}</div>
    <div class="starterSpec">
     <div><strong>${typeName(s)}</strong><span>${shipSize(s)} · ${s.length} 米 · 纯帆</span></div>
     ${keyNumbers(s)}
-    <div class="starterFitReadout">${career?'货物按箱计量，每箱占一个舱位。':'白鲸湾造　·　左右舷各三门炮'}</div>
+    ${career?'':'<div class="starterFitReadout">白鲸湾造　·　左右舷各三门炮</div>'}
    </div>
    <div class="departurePurse" aria-live="polite"><span>出港余款</span>${count(funds.credits)+count(funds.steel,'steel')+count(funds.cores,'cores')}</div>
   </div>
@@ -190,24 +185,24 @@ function shipChoices(s,d,o,free){
  if(page==='hull'){
   choices=!free?`<div class="birthCard">
    <span><small>西南帆贸诸湾　　·　　白鲸湾</small><b>驮鲸型</b>
-    <p>潮水退到最下面一级台阶，它还接得到码头的货。</p>
+
    </span>
    ${btn('founder:page:colors','挑船漆与旗','sml')}
   </div>`:FOUNDERS.map(k=>{
    // Show the same paint, pennant, rig and optional fittings as the
    // signed fleet. A catalogue plate can have a different propulsion plant.
    const boat=s.key===k?o.flagship:founderPreview(d.seed,{...d,lead:k}).flagship;
-   const type=HULLS[k],size=shipSize(type),{job,feel}=roles[k];
+   const type=HULLS[k],size=shipSize(type),job=roles[k];
    // Model thumbnails are cropped to fit. A common metre scale below
    // each print makes length comparable even with very different mast heights.
    const scale=(type.length/longestStarter*100).toFixed(3)+'%';
    return option('lead:'+k,s.key===k,
     `<span class="hullPrint" style="--loa:${scale}">${starterProfile(boat)}${likeness(boat)}<small>${type.length} 米</small></span>
-     <span class="hullTags"><b>${typeName(type)}</b><small>${size} · ${job}</small><strong>${feel}</strong></span>`);
+     <span class="hullTags"><b>${typeName(type)}</b><small>${size} · ${job}</small></span>`);
   }).join('');
  }else if(page==='keel'){
   choices=KEELS.map(key=>option('founder:tune:'+key,q.tune===key,
-   `<b>${milling[key].name}</b><small>${milling[key].spec}</small>`)).join('');
+   `<b>${milling[key].name}</b><small>${+key?milling[key].spec:'标准'}</small>`)).join('');
  }else if(page==='colors'){
   const swatches=PAINTS.map((_,paint)=>workPaint({...o.flagship,paint}));
   choices=`<div class="swatches" role="group" aria-label="船漆">${swatches.map((p,i)=>option('founder:paint:'+i,i===q.paint,
@@ -272,7 +267,7 @@ export function newVoyage(a){
  mountComparisons(a,(...args)=>founderComparison(a,v,...args));
  updateDrawing(a);
  return `<div class="pageBase solid fill creation">
-  ${sectionTop('新的航程','白鲸湾','')}
+  ${sectionTop('新的航程')}
   <div class="creationInner">
    ${papers(a,o)}
    <section class="starterChoice">
@@ -294,7 +289,7 @@ function teamList(side,types,editable=false){
  return `<section class="enlist">
   <h3 class="flex gap">${ico('flag',19)} ${side==='friends'?'我方舰队':'对方舰队'}${editable?btn('emptyTeam:'+side,'清空','ghost sml push'):''}</h3>
   ${counts(types)}
-  <div class="enlistRow scroll">${types.map((k,i)=>`<button class="enlistShip" ${act(editable?'dropShip:'+side+':'+i:'viewType:'+k)} ${hint(HULLS[k].role+' · '+TRAITS[k].action+(editable?'\n点击移出舰队':''))}>${pic(k,'',typeName(k))}<small>${typeName(k)}</small>${editable?ico('x',13):''}</button>`).join('')||'<p class="faint">从舰谱里挑一艘船</p>'}</div>
+  <div class="enlistRow scroll">${types.map((k,i)=>`<button class="enlistShip" ${act(editable?'dropShip:'+side+':'+i:'viewType:'+k)} ${hint(editable?'移出 '+typeName(k):TRAITS[k].action)}>${pic(k,'',typeName(k))}<small>${typeName(k)}</small>${editable?ico('x',13):''}</button>`).join('')||'<p class="faint">未选舰船</p>'}</div>
  </section>`;
 }
 // Preview a disposable real deployment. Nothing is launched or added to saves.
@@ -303,7 +298,7 @@ function compareFlagships(c){
  const choices=TYPES.map(k=>[k,typeName(k)+' · '+TRAITS[k].action]);
  const card=(u,t)=>{
   const id=u.team?'drillEnemy':'drillFlag',side=sideOf(u,t),error=fireCheck(w,u,t),g=deviceSolution(w,u,t);
-  const q=error==='射界外'?bankTurn(u,t)+'炮口就能对上':error||'可齐射';
+  const q=error==='射界外'?bankTurn(u,t):error||'可齐射';
   return `<div class="drillCard">
    <label class="drillPick">${u.team?'敌方':'我方'}旗舰 ${select(id,choices,u.type)}</label>
    <div class="drillStats"><span>Q ${sideName(side)}炮</span><b class="${!error?'good':''}">${esc(q)}</b>
@@ -314,20 +309,18 @@ function compareFlagships(c){
 }
 export function scenario(a){
  const c=a.exercise,custom=c.id==='custom',f=a.side;
- const original=SCENARIOS.find(s=>s.id===c.id);
- const command=btn('drillCommand',ico('flag',18)+(a.drillManual?'全舰手动':'旗舰委任')+' ⇄','drillCommand ghost',
-  a.drillManual?'切回旗舰委任，让船长照管僚舰':'你掌旗舰，僚舰听令行动。点击换成全舰手动');
- const button=btn('practice',bn('进入海战','battle',23),'primary big',a.drillManual?'空格暂停，给各船指路':'你掌旗舰。进攻、护航和布阵都能在舰桥下令',!(c.friends.length&&c.enemies.length));
+ const command=btn('drillCommand',ico('flag',18)+(a.drillManual?'全舰手动':'旗舰委任')+' ⇄','drillCommand ghost');
+ const button=btn('practice',bn('进入海战','battle',23),'primary big','',!(c.friends.length&&c.enemies.length));
  if(custom&&a.customizing){
   const chooseShips=TYPES.filter(t=>a.selectFamily<0||TRAITS[t].family===a.selectFamily);
   return `<div class="fill solid pageBase prepPage">
     <div class="sceneBg" style="${applyArt('wake')}"></div><div class="shadeBase fill"></div>
-    ${sectionTop('自定海战','ADMIRALTY　·　FREE PLAY','双方各选 1 至 12 艘船。点右边的船就能把它移出舰队，第一艘是旗舰。')}
+    ${sectionTop('自定海战')}
     <div class="freePrep">
      <section class="panel pad stack">
       <div class="hflex gap mb"><h3>试航船册</h3>${select('selectFamily',[[-1,'全部 '+TYPES.length+' 型'],...FAMILIES.map((p,i)=>[i,p])],a.selectFamily,'push')}
       ${btn('addTo:friends','加入我方',f==='friends'?'aqua':'')+btn('addTo:enemies','加入对方',f==='enemies'?'gold':'')}</div>
-      <div class="pickerGrid scroll" data-scroll="picker">${chooseShips.map(k=>`<button class="pickerShip" ${act('squad:'+k)} ${hint(HULLS[k].role+'　'+TRAITS[k].action+'\n'+TRAITS[k].combat)}>${pic(k,'',typeName(k))}<b>${typeName(k)}</b><small>${HULLS[k].role}</small></button>`).join('')}</div>
+      <div class="pickerGrid scroll" data-scroll="picker">${chooseShips.map(k=>`<button class="pickerShip" ${act('squad:'+k)} ${hint(TRAITS[k].action)}>${pic(k,'',typeName(k))}<b>${typeName(k)}</b><small>${HULLS[k].role}</small></button>`).join('')}</div>
      </section>
      <section class="panel stack pad">
       <div class="scroll grow">${teamList('friends',c.friends,true)+teamList('enemies',c.enemies,true)}
@@ -345,21 +338,21 @@ export function scenario(a){
  }
  return `<div class="fill pageBase prepPage solid">
    <div class="sceneBg" style="${applyArt('wake')}"></div><div class="shadeBase fill"></div>
-   ${sectionTop('海战演练','WAR　ROOM','放心试船。演练不会损伤你的船，也不消耗物资。')}
+   ${sectionTop('海战演练')}
    <div class="scenarioInner">
     <aside class="fleetScenarios stack gap">${SCENARIOS.map((k,i)=>`<button ${act('pickScenario:'+i)} class="trial ${c.id===k.id?'active':''}"><span>0${i+1}</span><div>${k.name}<small>${k.tag}</small></div>${ico('next',19)}</button>`).join('')}</aside>
     <article class="scenarioPanel paper stack">
      <div class="trialArt" style="${applyArt(['wake','tide','aether','wake','tide','wake'][SCENARIOS.findIndex(k=>k.id===c.id)],'55% 44%')}">
-      <div class="hflex gap"><div class="eyebrow">TACTICAL　BRIEFING</div>${flag(WEATHER_NAME[c.weather],'gold')}${command}</div>
-      <h1>${c.name}</h1><p>${c.tip}</p>
+      <div class="hflex gap">${flag(WEATHER_NAME[c.weather],'gold')}${command}</div>
+      <h1>${c.name}</h1>
      </div>
      <div class="grow stack pad">
       <div class="briefingRow grow">${teamList('friends',c.friends)+teamList('enemies',c.enemies)}</div>
       ${c.id==='training'?compareFlagships(c):''}
       <div class="actions trialStart">
        ${c.id==='training'?`<label class="drillPick grow">相距 320 米 ${select('drillAngle',DRILL_BEARINGS,c.bearing||'bow')}</label>
-       ${btn('swapDrill','互换旗舰','ghost')}`:`<span class="grow sub">${ico('target',21)}　${GOALS[c.goal||'rout']}　·　可随时暂停下令</span>`}
-       ${custom?btn('customize','选择舰船与战场','aqua big'):btn('fromScenario','调整双方船队','ghost')+(c.id==='training'?'':btn('guide:battle','指挥手册'))}
+       ${btn('swapDrill','互换旗舰','ghost')}`:`<span class="grow sub">${ico('target',21)}　${GOALS[c.goal||'rout']}</span>`}
+       ${custom?btn('customize','选择舰船与战场','aqua big'):btn('fromScenario','调整双方船队','ghost')}
        ${button}
       </div>
      </div>

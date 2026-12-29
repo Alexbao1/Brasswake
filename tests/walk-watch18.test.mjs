@@ -49,9 +49,9 @@ test('下一处路标按视线转向，近舵只留接舵，退出范围恢复�
  update({bearing:NaN});assert.ok(route.hidden&&take.hidden);
 });
 test('海上步行和战场射界各自保留，委任指挥手册未丢失',()=>{
- assert.match(handbook({},'look'),/Shift \+ V.*离舵.*WASD.*F 接舵.*Esc/s);
- assert.match(handbook({},'fight'),/Shift \+ V.*火炮射界/s);
- assert.match(handbook({},'battle'),/旗舰委任.*按常令.*分队旗令/s);
+ assert.match(handbook({},'look'),/Shift \+ V.*离舵.*WASD.*>F<.*接舵.*Esc/s);
+ assert.match(handbook({},'fight'),/Shift \+ V.*射界/s);
+ assert.match(handbook({},'battle'),/旗令海图.*全选.*分队/s);
 });
 test('首课避让、步行双开关和窄屏边界静算',()=>{
  const css=readFileSync(new URL('../src/ui/walkWatch.css',import.meta.url),'utf8');

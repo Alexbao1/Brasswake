@@ -64,7 +64,7 @@ export function mountPortChart(a){
  const reset=(dx=0,dy=0)=>{
   g.clearRect(0,0,canvas.width,canvas.height);g.drawImage(source,dx,dy);
   display.textContent=view.search!=null?lights[view.search].clue:
-   view.foot?'尺脚已落 · 移动鼠标量图':'本港外锚地 · '+home.name;
+   view.foot?'尺脚已落':'本港外锚地 · '+home.name;
  };
  const paint=()=>{
   if(view.search!=null&&(!publicHint(paper,view.search)||knownLight(paper.cruise,lights[view.search].key)))view.search=null;
@@ -149,7 +149,7 @@ export function mountPortChart(a){
   if(pick.kind==='trace'){display.textContent=pick.note;return}
   const label=pick.name;
   const metres=dist(origin,pick);
-  const measure=metres<1?'':(view.foot?'尺脚':'本港外锚地')+'量起　'+heading(direction(origin,pick))+
+  const measure=metres<1?'':(view.foot?'尺脚':'本港外锚地')+'　'+heading(direction(origin,pick))+
    '　'+distance(origin,pick)+'　'+(metres/mile).toFixed(2)+' 海里';
   display.textContent=[label,measure].filter(Boolean).join(' · ')||home.name;
  };

@@ -89,12 +89,11 @@ export class BattleTools {
  clock(){
   const d=this.command,el=by('glassClock');
   if(!el||!['spy','sight'].includes(this.mode))return;
-  const text=this.mode==='spy'?(d.paused?'战斗暂停':d.rate+'×'):'测位中　战斗暂停';
+  const text=this.mode==='spy'?(d.paused?'暂停':d.rate+'×'):'测位 · 暂停';
   if(el.dataset.show===text)return;
   el.dataset.show=text;
-  el.innerHTML=this.mode==='spy'?btn('nav:scopePause',keycap('Space')+text,'sml','暂停或继续')+
-    (d.w.rules>=13?btn('nav:scopeFire',keycap('Q')+' 瞄准','sml','收镜后点海面开炮'):
-     btn('nav:scopeFire',keycap('Q')+' 开火','sml','照当前火炮目标开火')):text;
+  el.innerHTML=this.mode==='spy'?btn('nav:scopePause',keycap('空格')+(d.paused?'继续':text),'sml',d.paused?'':'暂停')+
+    btn('nav:scopeFire',keycap('Q')+(d.w.rules>=13?' 瞄准':' 开火'),'sml'):text;
  }
  map(){
   this.crossOff?.();this.crossOff=null;

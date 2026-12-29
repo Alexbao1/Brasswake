@@ -54,14 +54,14 @@ export function fitHands(v){
     if(Math.hypot(x,y)<.38){h.aim=null;feedback('松手取消');return}
     h.aim=rimHeading(x,y,e.shiftKey?5:1);
     const pinched=v.convoy.sailSpeed&&Math.abs(windAngle(h.aim,v.convoy.wind))<CLOSE_HAUL;
-    feedback('保向 '+heading(h.aim)+(pinched?' · 顶风，要换舷':' · 松手下令'));
+    feedback('保向 '+heading(h.aim)+(pinched?' · 顶风':''));
    }else if(part==='power'){
     // A click selects a marked detent. A drag reads the entire graduated arc.
     if(Math.hypot(x-h.x,y-h.y)>.055)h.slid=true;
     h.gear=y<-.055&&Math.hypot(x,y)>.22?powerDetent(v.lead.drive,x,y):null;
     h.lever=h.slid&&h.gear!=null?powerLever(v.lead.drive,x,y):null;
     const label=v.lead.drive==='sail'?'展帆 ':h.lever<0?'倒车 ':'推进 ';
-    feedback(h.gear==null?'拖回刻度，或松手取消':(h.lever!=null?label+Math.abs(h.lever)+'%':commandName(v.lead.drive,h.gear))+' · 松手下令');
+    feedback(h.gear==null?'取消':h.lever!=null?label+Math.abs(h.lever)+'%':commandName(v.lead.drive,h.gear));
    }else{
     const a=Math.atan2(y,x);
     if(part==='wheel'){
@@ -75,7 +75,7 @@ export function fitHands(v){
     if(Math.abs(h.value)<.04)h.value=0;
     if(h.value){v.paused=false;v.rate=1;v.timer=0}
     const d=Math.abs(Math.round(35*h.value));
-    feedback(d?(h.value>0?'右':'左')+'舵 '+d+'° · 松手回正':'正舵 · 左右拖动');
+    feedback(d?(h.value>0?'右':'左')+'舵 '+d+'°':'正舵');
    }
    v.refresh=0;
   };
@@ -84,7 +84,7 @@ export function fitHands(v){
    if(e.button!==0||!e.isPrimary||v.n.report||v.panel||v.photo||v.a.modal||v.instrument)return;
    const {x,y}=measure(e),d=Math.hypot(x,y);
    if(part==='rose'&&d<.58)return;
-   if(part!=='rose'&&(v.n.job||v.n.anchor==='down')){v.a.say(v.lead.drive==='living'?'按 Z 让它游起来。':'先起锚，再动舵和动力。');return}
+   if(part!=='rose'&&(v.n.job||v.n.anchor==='down')){v.a.say(v.n.job?'作业中':v.lead.drive==='living'?'待命中':'未起锚');return}
    e.preventDefault();e.stopPropagation();
    if(part!=='rose'||!v.weatherPeek)v.releaseMark();
    releaseHelm(v);
@@ -121,10 +121,10 @@ export function fitHands(v){
    v.action(e.deltaY<0?'ahead':'astern');
   },{passive:false});
  };
- bind('wheel','按住舵轮转动，松手回舵。按住轮心也能左右拖动。');
- bind('helm','沿舵角表左右拖动，松手回舵。');
- bind('rose','青箭指风吹去的方向，金菱是舵手的目标。拖外圈定向，点中心测位。');
- bind('power',v.lead.drive==='sail'?'沿上弧拖动调帆量，点按或滚轮换挡。':'沿上弧拖动调动力，点按或滚轮换挡。');
+ bind('wheel','舵轮');
+ bind('helm','舵角');
+ bind('rose','罗经');
+ bind('power',v.lead.drive==='sail'?'帆量':'动力');
 }
 
 export function courseIndex(v){

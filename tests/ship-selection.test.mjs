@@ -81,7 +81,7 @@ test('四船船契常显单位和回转半径，换船、选龙骨、加装和�
   const a={page:'new',founder:{seed:46,parts:[],tune:0},startType:lead,free:true,name:'',company:'',render(){}};
   const ship=()=>founderPreview(a.founder.seed,{...a.founder,lead:a.startType},true).flagship;
   const v=ship(),s=stats(v),html=newVoyage(a);
-  for(const label of ['转弯半径',turnRadius(s)+' 米','日养护',s.wage+' 银铢','货舱容量',s.cargo+' 箱','货物按箱计量','舷侧装甲',s.armor+' 点','滚轮缩放','龙骨剖面']){
+  for(const label of ['转弯半径',turnRadius(s)+' 米','日养护',s.wage+' 银铢','货舱容量',s.cargo+' 箱','data-metric-rule','舷侧装甲',s.armor+' 点','data-starter-view','data-type="'+lead+'"','data-act="hullSection"','龙骨剖面']){
    assert.ok(html.includes(label),label);
   }
   const next=FOUNDERS.find(k=>k!==lead),d=structuredClone(a.founder);
@@ -108,7 +108,7 @@ test('船坞半速滑行取实际第二挡，半径与滑行提示说明相同�
  const a=app();a.go('dock','status');
  const html=dock(a);
  for(const hint of [turnTip,coastTip]){
-  assert.ok(hint.includes('中挡直航速度（标称航速的 '+Math.round(gearFraction(2)*100)+'%）'));
+  assert.ok(hint.includes('中挡 · 标称航速 '+Math.round(gearFraction(2)*100)+'%'));
   assert.ok(html.includes('data-tip="'+hint+'"'));
  }
  assert.match(turnTip,/横风.*满舵/);
@@ -150,7 +150,11 @@ test('两档创角和拍卖悬浮优先八项，Shift 可先按或后按，切�
   const screen={ownerDocument:{defaultView:host},appendChild(node){assert.ok(!card);card=node},
    querySelector(name){return name==='.shipCompare'?card:panels.get(name)}};
   globalThis.document={createElement:()=>({style:{},offsetWidth:396,
-   get offsetHeight(){return 150+rowCount(this)*(this['data-mode']==='full'?25:28)},
+   get offsetHeight(){
+    const preview=panels.has('.auctionFeature [data-starter-view]')||panels.has('.yardFeatured [data-starter-view]');
+    // 16px type, row heights rounded up. The market has a shorter full table.
+    return 150+rowCount(this)*(this['data-mode']==='full'?(preview?22:25):28);
+   },
    setAttribute(k,v){this[k]=v},remove(){card=null}})};
   const a=app(newCampaign({lead:'kite',founder:{},seed:42}));
   Object.assign(a,{screen,scale,W,H,page:'new',founder:{seed:42,parts:[],tune:0},startType:'kite'});
@@ -171,8 +175,8 @@ test('两档创角和拍卖悬浮优先八项，Shift 可先按或后按，切�
   }
   function check(mode,n){
    assert.equal(card['data-mode'],mode);assert.equal(rowCount(card),n);
-   assert.equal(card.innerHTML.includes('按住 Shift'),mode==='summary');
-   assert.equal(card.innerHTML.includes('松开 Shift'),mode==='full');
+   assert.equal(card.innerHTML.includes('Shift · 全部'),mode==='summary');
+   assert.equal(card.innerHTML.includes('Shift · 展开中'),mode==='full');
    const x=parseFloat(card.style.left),y=parseFloat(card.style.top);
    assert.ok(x>=0&&y>=0&&x+card.offsetWidth<=W&&y+card.offsetHeight<=H);
    return {x,y,right:x+card.offsetWidth,bottom:y+card.offsetHeight};
@@ -208,6 +212,30 @@ test('两档创角和拍卖悬浮优先八项，Shift 可先按或后按，切�
   const leaveHeld=lot('lot:1',bid,true);check('full',21);
   host.dispatchEvent(new Event('blur'));assert.deepEqual(check('summary',8),reduced);leaveHeld();
   shift(true);shift(false);assert.ok(!card);assert.deepEqual(a.c,career);
+  // Real auction geometry. The bidder column is available, the central hull is not.
+  panels.set('.auctionFeature [data-starter-view]',rect(346,220,W-407,H-370));
+  panels.set('.auctionRoom > .scroll',rect(40,160,323,H-110));
+  panels.set('.auctionName',rect(346,160,W-407,220));
+  panels.set('.auctionOffer',rect(346,H-370,W-407,H-110));
+  panels.set('.barLower',rect(0,H-80,W,H));
+  panels.set('.roomHead',rect(0,78,W,145));
+  screen.querySelectorAll=()=>[rect(W-192,178,W-68,220),rect(W-166,246,W-68,287),rect(366,H-164,W-424,H-130)];
+  const leaveLot=lot('lot:1',rect(40,498,323,738));
+  const short=check('summary',8);
+  assert.ok(short.x>=W-430&&short.y>=287&&short.bottom<=H-80,JSON.stringify(short));
+  shift(true);const expanded=check('full',21);
+  assert.ok(expanded.x>=W-430&&expanded.bottom<=H-80,JSON.stringify(expanded));
+  shift(false);assert.deepEqual(check('summary',8),short);leaveLot();
+  panels.delete('.auctionFeature [data-starter-view]');
+  panels.delete('.auctionRoom > aside');panels.delete('.auctionRoom > .scroll');
+  panels.delete('.auctionName');panels.delete('.auctionOffer');
+  panels.set('.yardFeatured [data-starter-view]',rect(560,235,W-44,H-234));
+  panels.set('.yardRoom > .scroll',rect(40,205,534,H-110));
+  screen.querySelectorAll=()=>[rect(W-180,H-199,W-62,H-124)];
+  const leaveYard=lot('lot:1',rect(40,209,549,321));
+  const yard=check('summary',8);
+  assert.ok(yard.right<560&&yard.y>321&&yard.bottom<=H-80,JSON.stringify(yard));
+  leaveYard();
  }
 });
 
@@ -313,7 +341,7 @@ test('万舰志从原船配装比较来历，拾潮和夜渡可互换，港内�
  assert.match(showroom(a),/同来历实船[\s\S]*?夜渡[\s\S]*?独立明轮[\s\S]*?换看这艘实船/);
  dockAction(a,'showTab','colors');dockAction(a,'tryPaint','3');dockAction(a,'trySkin','5');
  dockAction(a,'tryPaint',String(tender.keel.paint));dockAction(a,'showTab','compare');
- assert.match(showroom(a),/只换建造来历，保留动力和配件。[\s\S]*?帆速 \/ 节/);
+ assert.match(showroom(a),/yardCompare[\s\S]*?帆速 \/ 节/);
  dockAction(a,'showOrigin','forge');verifyTrial(tender,'sail');
  const diffs=compareShips(...dockComparison(a,'galleryHull',String(prize.id)));
  assert.match(diffs,/纯帆[\s\S]*?独立明轮[\s\S]*?调帆过风[\s\S]*?差动明轮/);
@@ -377,24 +405,24 @@ test('跨港实购两艘同势力帆船，任旗舰可带动同技僚舰，换�
  assert.match(album(a),/data-act="viewType:winch"[^>]*ownedHull[\s\S]+<img [^>]*data-print="winch-/);
  resetTrial(a,first);a.go('dock','status');dockAction(a,'roster',String(first.id),'flag');
  const main=dock(a);
- for(const phrase of ['普通技能 · 张侧帆','帆力最多提高 24%','持续 9 秒','旗舰技能 · 认旗跟帆','350 米','冷却单独计算','仅航行','可响应的僚舰','「'+second.name+'」','航务技能','船员经验','战斗联动 · 掩护旗舰冲撞','360 米','Shift + E','换链弹','换回原来的弹种']){
+ for(const phrase of ['普通技能 · 张侧帆','帆力最高 +24%','战斗 9 秒','旗舰技能 · 认旗跟帆','350 米','独立冷却','仅航行','响应僚舰','「'+second.name+'」','航务技能','船员经验','战斗联动 · 掩护旗舰冲撞','360 米','Shift + E','换链弹','恢复原弹种']){
   assert.ok(main.includes(phrase),phrase);
  }
  assert.equal(logSeaPractice(second,'fire'),20);
  resetTrial(a,second);assert.match(dock(a),/可响应旗令[\s\S]+炮术　20 \/ 1000/);
  dockAction(a,'dockTab','record');
  const log=dock(a),summary=handsSummary(second);
- for(const row of summary.rows)for(const text of [row.post,row.practice,row.effect])assert.ok(log.includes(text),text);
+ for(const row of summary.rows)for(const text of [row.post,({seamanship:'拖带除外',gunnery:'试射上限 10%',repair:'锚泊抢修上限 10%',signals:'战时旗令'})[row.key],row.effect])assert.ok(log.includes(text),text);
  dockAction(a,'dockTab','fit');dockAction(a,'slot','1');dockAction(a,'fitOption','1');
  assert.equal(sailSkill(a.trialShip()),'');assert.equal(canFollowSail(first,a.trialShip()),false);
  dockAction(a,'slot','5');assert.doesNotMatch(dock(a),/认旗跟帆|张侧帆/);
  resetTrial(a,tender);dockAction(a,'dockTab','status');
- assert.match(dock(a),/普通技能 · 调帆过风[\s\S]+小于 51°[\s\S]+前帆反推 9 秒/);
- resetTrial(a,newType);assert.match(dock(a),/按 F 开始打捞，再按 G，绞盘收索速度翻倍，持续 9 秒/);
+ assert.match(dock(a),/普通技能 · 调帆过风[\s\S]+&lt;51°[\s\S]+前帆反推 9 秒/);
+ resetTrial(a,newType);assert.match(dock(a),/锚泊 · F 打捞 · G 收索 ×2 \/ 9 秒/);
  resetTrial(a,c.ships[0]);assert.doesNotMatch(dock(a),/认旗跟帆|掩护旗舰冲撞/);
  assert.equal(validateState(c),true);
  const freight=app(startCareer({lead:'freight',seed:12}));freight.go('dock','status');
- assert.match(dock(freight),/按 G 抛出浮桶[\s\S]+8 秒[\s\S]+仍会接战/);
+ assert.match(dock(freight),/<kbd>G<\/kbd>[\s\S]+浮桶诱敌[\s\S]+8 秒[\s\S]+仍会接战/);
 });
 
 test('港内点名的同厂同帆僚舰出海后才收到旗号，跟帆和独立冷却符合船坞说明',()=>{
@@ -403,7 +431,7 @@ test('港内点名的同厂同帆僚舰出海后才收到旗号，跟帆和独�
  a.go('dock','status');resetTrial(a,first);
  dockAction(a,'roster',String(first.id),'flag');
  while(c.fleet.indexOf(second.id)>1)dockAction(a,'roster',String(second.id),'up');
- const text=dock(a).split('可响应的僚舰')[1].split('</p>')[0];
+ const text=dock(a).split('响应僚舰')[1].split('</p>')[0];
  assert.ok(text.includes('「'+second.name+'」'));assert.ok(!text.includes('「'+other.name+'」'));
  const boat=new Convoy(c),n=boat.n;
  assert.equal(toggleAnchor(n),'');boat.step(6);assert.equal(drive(n,1),'');

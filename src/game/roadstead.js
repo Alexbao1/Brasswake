@@ -4,7 +4,6 @@ import {berths} from './archipelago.js';
 import {cacheAt,radius,pierInfo} from './pilotage.js';
 import {group,free,weight,deposit,entry,earn} from './company.js';
 import {stats} from './hulls.js';
-import {helmKeys} from './propulsion.js';
 import {gradeText,logPassage} from './pilotBook.js';
 import {serviceable,acceptMeal} from './shoreMeal.js';
 
@@ -13,9 +12,9 @@ export const anchorName=n=>livingHold(n)?({up:'自由游动',down:n.lines?'已�
 export const still=n=>Math.abs(n.fleet[0].speed)<.25;
 export function setAnchor(n,down){
  if(!n?.underway)return '尚未离港';
- if(['weigh','drop'].includes(n.anchor))return livingHold(n)?'等它稳住再发令。':'等锚机停下再操作';
+ if(['weigh','drop'].includes(n.anchor))return livingHold(n)?'摆鳍中':'锚机正忙';
  if(down===(n.anchor==='down'))return '';
- if(down&&Math.abs(n.fleet[0].speed)>1.65)return '航速过高，按 X '+helmKeys(n.fleet[0].drive).stop+(livingHold(n)?'，慢到 3.2 节再让它停住。':'，慢到 3.2 节再抛锚');
+ if(down&&Math.abs(n.fleet[0].speed)>1.65)return '航速过高 · '+(livingHold(n)?'待命':'抛锚')+' ≤ 3.2 节';
  n.gear=0;n.job=null;delete n.detail;delete n.launch;delete n.cruiseMark;
  delete n.patch;
  n.anchor=down?'drop':'weigh';n.chain=!n.lines&&livingHold(n)?(down?1.45:.85):down?2.4:n.lines?4.6:3.2;
@@ -39,18 +38,18 @@ export function mooringError(c,id){
  const n=c.cruise;
  if(!n?.underway||!berths[id]||c.encounter||c.battle)return '当前不能靠港';
  const q=approachPier(c,id);
- if(!q.near)return '驶入外锚地再停船';
- if(livingHold(n)&&!q.anchored)return n.anchor==='up'?'慢下来，按 Z 让它停在这里。':'等它稳住再带缆。';
- if(n.anchor==='drop')return '等锚抓底再靠岸';
- if(n.anchor==='weigh')return '正在起锚。等锚离底，再决定要不要停。';
- if(n.anchor==='down'&&!q.anchored)return '锚已抓底。等船停稳再按 F 靠岸。';
- if(!q.anchored)return 'X '+helmKeys(c.cruise.fleet[0].drive).stop+'，Z 抛锚，等锚抓底';
- if(n.job)return '请先结束甲板作业';
+ if(!q.near)return '未到外锚地';
+ if(livingHold(n)&&!q.anchored)return n.anchor==='up'?'未待命':'船未停稳';
+ if(n.anchor==='drop')return '抛锚中';
+ if(n.anchor==='weigh')return '起锚中';
+ if(n.anchor==='down'&&!q.anchored)return '已抛锚 · 未停稳';
+ if(!q.anchored)return '未抛锚';
+ if(n.job)return '甲板作业中';
  return '';
 }
 export function requestLines(c,id){
  const error=mooringError(c,id);if(error)return error;
- if(!approachPier(c,id).tie)return '靠近护舷至 14 米内，船身与码头平行，停在黄标之间';
+ if(!approachPier(c,id).tie)return '黄标泊位 · 舷距 ≤ 14 米 · 夹角 ≤ 15°';
  const n=c.cruise;
  if(n.lines)return '缆绳已系好';
  delete n.patch;
@@ -105,11 +104,11 @@ export function liftingTeam(c,p,chosen=null){
 export function salvageError(c,id){
  const n=c.cruise,p=cacheAt(n,id);
  if(!n?.underway||!p||c.battle||c.encounter||n.collected.includes(id)||dist(n.fleet[0],p)>radius(p))return '货物超出小艇作业范围';
- if(livingHold(n)&&(n.anchor!=='down'||!still(n)))return n.anchor==='up'?'按 X 收力，慢下来按 Z 让它停住。':'等它稳住再打捞。';
- if(n.anchor==='drop')return '等锚抓底再打捞';
- if(n.anchor==='weigh')return '正在起锚。等锚离底，再决定要不要停。';
- if(n.anchor==='down'&&!still(n))return '锚已抓底。等船停稳再按 F 打捞。';
- if(n.anchor!=='down')return 'X '+helmKeys(n.fleet[0].drive).stop+'，Z 抛锚，锚稳后才能打捞';
+ if(livingHold(n)&&(n.anchor!=='down'||!still(n)))return n.anchor==='up'?'未待命':'船未停稳';
+ if(n.anchor==='drop')return '抛锚中';
+ if(n.anchor==='weigh')return '起锚中';
+ if(n.anchor==='down'&&!still(n))return '已抛锚 · 未停稳';
+ if(n.anchor!=='down')return '未抛锚';
  if(!free(c))return '船舱已满';
  if(n.job)return '甲板正在作业';
  return '';
@@ -121,8 +120,8 @@ export function liftTime(c,id,crew){
 export function startSalvage(c,id,chosen=null){
  const error=salvageError(c,id);if(error)return error;
  const n=c.cruise,p=cacheAt(n,id),crew=liftingTeam(c,p,chosen);
- if(!crew||chosen>0&&(dist(n.fleet[chosen],p)>72||Math.abs(n.fleet[chosen].speed)>.42))return '等打捞船靠近停稳。';
- if(n.detail&&(n.detail.go==null||n.detail.kind!=='lift'||chosen!==n.detail.worker||id!==n.detail.id))return '先收回旗令。';
+ if(!crew||chosen>0&&(dist(n.fleet[chosen],p)>72||Math.abs(n.fleet[chosen].speed)>.42))return '打捞船 · ≤ 72 米 / ≤ 0.8 节';
+ if(n.detail&&(n.detail.go==null||n.detail.kind!=='lift'||chosen!==n.detail.worker||id!==n.detail.id))return '已有旗令';
  delete n.patch;
  n.job={kind:'lift',id,worker:crew.worker,label:crew.kind,elapsed:0,total:liftTime(c,id,crew)};
  return '';

@@ -72,7 +72,7 @@ test('复盘 · 撤退时未出膛的齐射不计，历史报告无摘要仍可�
   assert.match(panel(w),/双方均未发射侧舷炮/);assert.doesNotMatch(panel(w),/NaN|Infinity|undefined/);
  }
  for(const row of [null,{}, {debrief:{version:0}},{debrief:{version:1}}]){
-  assert.match(debriefPanel(row),/没有可用/);assert.match(debriefPanel(row),/data-act="back"/);
+  assert.match(debriefPanel(row),/无逐炮记录/);assert.match(debriefPanel(row),/data-act="back"/);
  }
 });
 test('复盘 · 旧规则完成原战斗，全程不创建观察数据',()=>{
@@ -299,7 +299,8 @@ test('复盘 · 臼炮和舰载火箭实弹入水，一发伤多舰分开统计�
   assert.equal(m.team,0);assert.equal(m.device,type);assert.equal(m.shots,n);
   assert.equal(m.hits,n);assert.equal(m.contacts,w.ships[0].score.hits);assert.equal(m.mostTargets,2);
   assert.equal(preview.barrage[0].hits,0);
-  assert.match(panel(w),/爆炸伤敌计为命中/);
+  assert.ok(panel(w).includes(`爆炸命中 <b>${m.hits}</b> 发`));
+  assert.ok(panel(w).includes(`伤及 <b>${m.contacts}</b> 艘次`));
   if(type==='mortar'){
    assert.equal(m.first.arc,79);assert.match(panel(w),/臼炮首发方向/);
    assert.equal(m.contacts,2);assert.equal(m.hits,1);
@@ -350,7 +351,7 @@ test('复盘 · 俘获、护送与冲角启用分别采用任务目标、目标�
  assert.equal(order(ram,[1],'skill'),'');step(ram,10);
  const data=finish(ram);
  assert.equal(data.fleet.featured.casts,1);assert.equal(data.bow.shots,0);
- assert.match(panel(ram),/撞角突进/);assert.match(panel(ram),/撞击次数未单独统计/);
+ assert.match(panel(ram),/撞角突进/);assert.match(panel(ram),/舰技启动 1 次 · G 撞角突进/);
 });
 
 test('复盘 · 首航跨保存、命令重演、真实结算和历史战报只写一次',()=>{

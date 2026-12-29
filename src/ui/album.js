@@ -3,11 +3,11 @@ import {likeness} from './portraits.js';
 import {originOf} from '../game/shipOrigins.js';
 import {nativeType} from '../game/heritage.js';
 import {berth,inspect} from '../game/shipyard.js';
-import {YARD,yardStage,yardGoal,auctionLimit} from '../game/yardAccess.js';
+import {YARD,yardStage,auctionLimit} from '../game/yardAccess.js';
 import {saleTag,inspectOffer} from './certificate.js';
 import {previewWindow} from './previewControls.js';
 import {mountComparisons,keyNumbers} from './shipCompare.js';
-import {editionOf} from '../game/keel.js';
+import {edition,editionOf} from '../game/keel.js';
 import {esc,clamp,sum,mod,percent,comma} from '../math.js';
 import {HULLS,TYPES,stats} from '../game/hulls.js';
 import {FAMILIES,SOURCES,TRAITS} from '../game/registry.js';
@@ -20,7 +20,7 @@ import {PATROLS,sortie} from '../game/campaign.js';
 import {WEATHER_NAME} from '../sim/world.js';
 import {GOALS} from '../sim/battle.js';
 import {ico,btn,iconBtn,emblem,pic,keycap,act,hint,flag,count,bn,hotkeys,ribbon,gauge,stat,row,price,portName,money,pad2,tabs,select,empty,sideHead,applyArt} from './kit.js';
-import {head,knownHere,localPrize,portNames,permitRumour} from './harbor.js';
+import {head,yardNeed,knownHere,localPrize,portNames,permitRumour} from './harbor.js';
 import {counts} from './landing.js';
 import {hullCard,silhouette,gallerySample,albumShip,canExhibit} from './dock.js';
 import {hullCanvas,mountHullCanvas} from './hullCanvas.js';
@@ -46,7 +46,7 @@ export function mountGalleryArt(a){
 function yardSteps(c,stage){
  const steps=[['repair','改装'],['ship','帆船'],['gear','轮机船'],['fleet','大型船台']];
  return `<ol class="yardSteps">${steps.map(([icon,label],i)=>
-  `<li ${i===stage?'aria-current="step"':''} class="${i<=stage?'open':''}"${hint(yardGoal(c,i))}>${ico(icon,20)}${label}</li>`).join('')}</ol>`;
+  `<li ${i===stage?'aria-current="step"':''} class="${i<=stage?'open':''}"${hint(yardNeed(c,i))}>${ico(icon,20)}${label}</li>`).join('')}</ol>`;
 }
 function firstYard(a){
  const c=a.c;
@@ -58,7 +58,7 @@ function firstYard(a){
     ${btn('yardRefit:'+v.id,bn('改装这艘船','repair'),'aqua')}
    </div>
    <div class="benchNext">${yardSteps(c,YARD.local)}
-    <h2>帆船订造条件</h2><p>${yardGoal(c,YARD.sail)}</p>
+    <h2>帆船订造条件</h2><p>${yardNeed(c,YARD.sail)}</p>
     ${btn('go:chart',bn('看海图','chart'),'primary')}
    </div>
   </section>
@@ -102,7 +102,7 @@ function yardSelection(a,items,stage){
    <button ${act('yardPick:'+k)} aria-pressed="${v.type===k}">
     ${likeness(offer)}<span><b>${typeName(spec)}</b><small>${spec.role} · ${spec.length} 米</small>${price(p,c)}</span>
    </button>
-   ${btn('viewBerth:'+k,'验船','sml','核对船契、配件和报价')}
+   ${btn('viewBerth:'+k,'验船','sml')}
   </article>`;
  }).join('');
  return `<div class="roomBody yardRoom">
@@ -110,7 +110,7 @@ function yardSelection(a,items,stage){
   <section class="paper stack yardFeatured">
    <div class="hflex between"><h2>${typeName(s)} <small>${s.role} · ${s.length} 米</small></h2>${price(hullQuote(c,v.type),c)}</div>
    <div class="modelBay grow">${previewWindow(a,v,stage===YARD.sail)}${canExhibit(a,v.type)?hullCanvas(a,v,'works'):''}</div>
-   <div class="yardFoot">${keyNumbers(s)}${btn('yardContract:'+v.type,'查看船契','primary','查看价格与配件，试航后再决定是否建造')}</div>
+   <div class="yardFoot">${keyNumbers(s)}${btn('yardContract:'+v.type,'查看船契','primary')}</div>
   </section>
  </div>`;
 }
@@ -137,31 +137,31 @@ function regGrid(a,yard=false){
  ${yard?btn('material',bn('船材柜台','steel')):select('source',[['','全部途径'],...Object.entries(SOURCES)],a.source)+select('regFilter',[['all','全部舰种'],['owned','已入籍'],['missing','待收集'],['ready','可建造或领取'],['track','追踪中']],a.regFilter)}
  <span class="sub">${items.length} 型</span>
  </div>
- ${yard?yardSteps(c,stage):c.track?btn('viewType:'+c.track,bn('追踪中 · '+typeName(c.track),'target'),'gold')+'':
- '<p class="sub">已入籍的船可查看和试航，点剪影可查获取线索。</p>'}
+ ${yard?yardSteps(c,stage):c.track?btn('viewType:'+c.track,bn('追踪中 · '+typeName(c.track),'target'),'gold'):
+ ''}
  </div>
- ${yard&&stage<YARD.offshore?`<div class="yardNext">${ico('route',20)} ${stage===YARD.sail?'想订轮机船？':'想在大船台订船？'}${yardGoal(c,stage+1)}</div>`:''}
+ ${yard&&stage<YARD.offshore?`<div class="yardNext">${ico('route',20)} ${stage===YARD.sail?'轮机船 · ':'大型船台 · '}${yardNeed(c,stage+1)}</div>`:''}
  ${yard&&items.length?yardSelection(a,items,stage):`<div class="scroll grow" data-scroll="album-${a.tab.album}-${a.yardFamily}-${a.regFilter}-${a.source}">
- ${items.length?`<div class="registryGrid">${grid}</div>`:empty('没有符合条件的舰船。试试其他筛选。','glass')+`<div class="center">${btn('resetReg','清除筛选')}</div>`}
+ ${items.length?`<div class="registryGrid">${grid}</div>`:empty('无匹配舰船','glass')+`<div class="center">${btn('resetReg','清除筛选')}</div>`}
  </div>`}`;
 }
 export function auction(a){
  if(a.page==='market')mountComparisons(a,(...args)=>albumComparison(a,...args));
  const c=a.c,q=c.auctions[a.auction]||c.auctions[0],s=HULLS[q.type];
  const v=lotVessel(c,q),limit=auctionLimit(c,q.type);
+ const need=limit&&(yardNeed(c,edition(s)==='line'?YARD.steam:YARD.offshore)||'需声望 '+s.rank);
  const upcoming=auctionList(c,c.round+1);
  const earmark=(x,round)=>c.purse?.round===round&&c.purse.type===x.type;
  const hold=(x,next=false)=>!earmark(x,c.round+Number(next))&&auctionLimit(c,x.type)?flag('预览'):btn('reserveLot:'+x.index+':'+Number(next),
   earmark(x,c.round+Number(next))?'解除留款':next?'留款':'留款 '+comma(estimate(x)),'sml '+(earmark(x,c.round+Number(next))?'active':''),
-  '给这艘船单独预留 '+comma(estimate(x))+' 银铢，自动商队与工坊不会动用。只可选一艘，成交或闭场后自动取消。');
- const competitor=q.bidders.map(b=>`<div class="competitor" ${hint(b.hint)}>${row(b.name,q.known?count(b.limit):'<span class="faint">未知上限</span>')}<small>${b.hint}</small></div>`).join('');
+  '预留 '+comma(estimate(x))+' 银铢 · 限 1 艘 · 商队和工坊禁用 · 成交或闭场解除');
+ const tastes={'蒲家船行':'快船','檐下旅馆':'货舱','奥斯汀中尉':'火力','盐田合社':'偏好低价','鲸湾船社':'低于估价'};
+ const competitor=q.bidders.map(b=>`<div class="competitor">${row(esc(b.name),q.known?count(b.limit):'<span class="faint">未知上限</span>')}<small>${esc(tastes[b.name]||b.hint)}</small></div>`).join('');
  const rounds=q.turns.map((b,i)=>row(esc(b.who),count(b.value),'bidRow '+(i?'':'first'))).join('');
  return `<div class="roomBody auctionRoom">
   <section class="stack gap">
    <div class="paper pad">
-    <div class="eyebrow">LOT　N°　${pad2(c.round+1)}</div>
-    <h3>行会拍卖厅</h3>
-    <div class="sub mt">每场至多一份典藏船契。第 ${c.auctionEnd} 天结束，剩 ${c.auctionEnd-c.day+1} 天。</div>
+    <div class="row"><b>第 ${c.auctionEnd} 天闭场</b>剩 ${c.auctionEnd-c.day+1} 天</div>
    </div>
    ${c.auctions.map((x,i)=>`<button class="lotCard stack ${i===a.auction?'on':''}" ${act('lot:'+i)}>
    <div class="row">${flag(editionOf(HULLS[x.type]).name)}<h3>${typeName(x.type)}</h3></div>${likeness(lotVessel(c,x))}
@@ -173,7 +173,7 @@ export function auction(a){
   </section>
   <section class="auctionFeature paper stack">
    <div class="auctionName hflex gap"><h2 ${hint(FAMILIES[s.trait.family])}>${nativeType(s)}</h2><span>${s.role} · ${s.length} 米 · ${originOf(v).name}</span>
-     ${btn('viewSale:'+q.index,bn('验船','eye'),'sml push','核对实舰配件与船契')}
+     ${btn('viewSale:'+q.index,bn('验船','eye'),'sml push')}
    </div>
    <div class="modelBay grow">${previewWindow(a,v)}</div>
    <div class="auctionOffer">
@@ -181,29 +181,29 @@ export function auction(a){
     <div class="offerFigures hflex between">
      ${stat('当前最高出价',count(q.current))+stat('持牌人',esc(q.leader))+stat('每次加价',count(q.step))}
     </div>
-    <p class="sub">${q.prior?'由'+esc(q.prior)+'再次送拍。':''}${!q.sold&&limit?'想出价？'+limit:'无人跟价即成交，只在落槌时扣款。'+(has(c,'treasury')?'金衡随队，成交返还一成。':'')}</p>
+    ${q.prior||!q.sold?`<p class="sub">${q.prior?esc(q.prior)+' 再次送拍　':''}${q.sold?'':need||'无人跟价 · 立即成交扣款'+(has(c,'treasury')?' · 金衡返还 10%':'')}</p>`:''}
     <div class="actions stretch">${q.sold?btn('manage:'+q.ship,'已成交 · 去船坞','aqua'):
-     limit?btn('track:'+q.type,c.track===q.type?'取消追踪':'下次上拍时提醒我','aqua'):
-     [1,2,4].map(n=>btn('bid:'+n,(n===1?'跟价 ':n===2?'加两档 ':'加四档 ')+comma(q.current+n*q.step),n===1?'primary':'','需备足银铢',q.current+n*q.step>c.credits)).join('')}</div>
+     limit?btn('track:'+q.type,c.track===q.type?'取消追踪':'上拍提醒','aqua'):
+     [1,2,4].map(n=>btn('bid:'+n,(n===1?'跟价 ':n===2?'加两档 ':'加四档 ')+comma(q.current+n*q.step),n===1?'primary':'',q.current+n*q.step>c.credits?'银铢不足':'',q.current+n*q.step>c.credits)).join('')}</div>
    </div>
   </section>
   <aside class="panel pad stack">
    <div class="scroll grow" data-scroll="bidders-${a.auction}">
     <div class="saleReserve">
     <div class="row"><span>竞拍专款</span>${q.sold?'已交付':hold(q)}</div>
-    <small>${c.purse?typeName(c.purse.type)+'预留 '+comma(c.purse.amount)+'，商队和工坊暂不动用。':limit?'':'可保护一笔银铢，供竞拍时使用。'}</small></div>
-    ${sideHead('gavel','竞价对手',q.known?flag('情报已知','good'):limit?'':btn('inquire','探听 '+count(1,'lore'),'sml gold','打听所有对手的心理价位',q.sold||!c.lore))}
+    ${c.purse?`<small>${typeName(c.purse.type)} · 预留 ${comma(c.purse.amount)} 银铢</small>`:''}</div>
+    ${sideHead('gavel','竞价对手',q.known?flag('情报已知','good'):limit?'':btn('inquire','探听 '+count(1,'lore'),'sml gold','竞价上限',q.sold||!c.lore))}
     ${competitor}
     ${ribbon('出价记录','book')}
-    ${rounds||'<span class="sub">还没有人举牌。</span>'}
+    ${rounds||'<span class="sub">暂无出价</span>'}
     ${ribbon('历场成交','lore')}
-    ${c.sales.length?c.sales.map(x=>`<div class="pastLot">${row('第 '+x.day+' 天 · '+typeName(x.type),count(x.value))}<small>${esc(x.monogram)}　${esc(x.who)}${x.won?' · 入藏':''}</small></div>`).join(''):'<span class="sub">闭场后可查阅历次买家。</span>'}
+    ${c.sales.length?c.sales.map(x=>`<div class="pastLot">${row('第 '+x.day+' 天 · '+typeName(x.type),count(x.value))}<small>${esc(x.monogram)}　${esc(x.who)}${x.won?' · 入藏':''}</small></div>`).join(''):'<span class="sub">暂无成交</span>'}
    </div>
   </aside>
  </div>`;
 }
 function museum(a){
- const c=a.c,amount=c.collection.length,next=LIVERIES.find(l=>l.unlock>amount),limit=yardGoal(c,YARD.offshore);
+ const c=a.c,amount=c.collection.length,next=LIVERIES.find(l=>l.unlock>amount),limit=yardNeed(c,YARD.offshore);
  const names=portNames(c);
  const render=k=>{
   const s=HULLS[k],owned=knows(c,k),done=owned||c.permits.includes(k),can=claimable(c,k);
@@ -221,17 +221,17 @@ function museum(a){
   <div class="paper stack pad">
    <div class="museumCircle"><div>${emblem(112)}<b>${amount} / ${TYPES.length}</b><span>已登记舰种</span></div></div>
    <div class="mt">${gauge(amount/TYPES.length,'gold')}</div>
-   <div class="tint mt">${next?'再收集 '+(next.unlock-amount)+' 种舰船，全舰解锁「'+next.name+'」外观。':'首卷涂装齐备。全舰开放「鲸落星庭」。'}</div>
+   ${next?`<div class="tint mt">「${next.name}」 · 还差 ${next.unlock-amount} 型</div>`:''}
    <div class="scroll grow mt">${LIVERIES.slice(1).map(l=>row(l.name,amount>=l.unlock?flag('已解锁','good'):flag(l.unlock+' 型'))).join('')}</div>
   </div>
   <section class="panel pad stack">
     ${sideHead('renown','典藏移交')}
-    <p class="sub mb">${limit?'想领船？'+limit:'错过旧约的船，在这里也能取得。每种赠舰仅收一次。'}</p>
+    <p class="sub mb">${limit||'每型限领 1 艘'}</p>
     <div class="scroll grow">${Object.keys(AWARDS).sort((a,b)=>AWARDS[a]-AWARDS[b]).map(render).join('')}</div>
   </section>
   <section class="panel pad stack">
     ${sideHead('workshop','产业特许')}
-    <p class="sub mb">${limit?'先投资也行，大船台开放后再来领许可。':'领取造舰许可证后，在任意港口的船台订造。'}</p>
+    ${limit?`<p class="sub mb">许可 · ${limit}</p>`:''}
     <div class="scroll grow">${Object.keys(PERMITS).map(render).join('')}</div>
   </section>
  </div>`;
@@ -247,23 +247,22 @@ export function album(a){
 function tacticalPanel(a){
  const c=a.c,k=a.tab.operations==='hunt'?localPrize(c):null;
  const q=k?huntSpec(c,k):PATROLS[a.patrol],h=k&&(c.lastHunt[k]??-9)+3-c.day;
- if(!q)return empty('本港暂无拦截委托。');
+ if(!q)return empty('本港无拦截委托');
  const s=k?HULLS[k]:null;
  return `<article class="paper stack mission">
  <div class="missionImage" style="${applyArt(k?'tide':a.patrol<2?'wake':'gate','center 48%')}">
   <div class="hflex gap">${flag(k?'截击 · 舰籍悬赏':'巡防 · '+['初级','进阶','困难','决战'][a.patrol],'gold')+flag(WEATHER_NAME[q.weather||skyAt(c.day,c.at)])+flag('全舰指挥')}</div>
-  <h1>${q.name}</h1><p>${q.tip}</p>
+  <h1>${q.name}</h1>
  </div>
  <div class="scroll grow pad" data-scroll="mission-${q.name}">
    <div class="hflex between">${sideHead('target',GOALS[q.goal||'rout'])}${q.limit?flag('限时 '+q.limit+' 秒'):flag('限时 420 秒')}</div>
    ${counts(q.enemies)}
    <div class="enemyLine">${q.enemies.map((t,i)=>`<button ${act('viewType:'+t)} class="${i===0&&k?'hunted':''}">${fleetPlate(c,t)}<small>${typeName(t)}</small></button>`).join('')}</div>
-   ${k?`<div class="tint mt">目标为${typeName(s)}，${knows(c,k)?'已经入籍，俘获后可换取赎金与钢材。':'尚未入籍。接舷成功且赢得海战，俘舰将永久加入预备队。'}${h>0?' 下次抵达还需 '+h+' 天。':''}</div>`:
+    ${k?`<div class="tint mt">${typeName(s)} · 俘获首舰并获胜 · ${knows(c,k)?'赎金与钢材':'永久入籍 · 预备队'}${h>0?' · '+h+' 天后抵达':' · 误击瘫痪需等 3 天'}</div>`:
    row('基本报酬',price(q===PATROLS[a.patrol]?{credits:q.reward,steel:q.steel,cores:q.cores}:{},c))}
  </div>
  <div class="actions missionBar">
-  <p class="sub grow">港内出击由你指挥全舰。委任船长后，在海上接敌可只操控旗舰。</p>
-  ${btn('guide:battle','战术手册')+btn('sortie:'+(k?'hunt:'+k:'patrol:'+a.patrol),bn(k?'截击':'出战','battle',23),'big primary','',h>0)}
+  ${btn('guide:battle','按键表')+btn('sortie:'+(k?'hunt:'+k:'patrol:'+a.patrol),bn(k?'截击':'出战','battle',23),'big primary','',h>0)}
  </div></article>`;
 }
 function expeditions(a){
@@ -277,7 +276,7 @@ function expeditions(a){
  const cards=types.slice().sort((k,l)=>rank(k)-rank(l)).map(k=>{
   const id=port(k),local=id===c.at,known=names.has(id);
   const action=local?'survey:'+k:known?'dest:'+id:'viewType:'+k;
-  const note=local?'查看本地目标':known?'查海图':'翻看这艘船的传闻';
+  const note=local?'本港目标':known?'海图':'传闻';
   return `<button class="rumorLink ${choose===k?'on':''}" ${act(action)} ${hint(note)}>
    ${fleetPlate(c,k)}<div class="grow"><b>${typeName(k)}</b><small class="${local?'good':''}">${names.get(id)||'外港传闻'}</small></div>
    ${knows(c,k)?ico('check',17):c.seen[k]?flag('留记','gold'):ico('next',17)}
@@ -287,21 +286,21 @@ function expeditions(a){
 }
 function exploration(a){
  const c=a.c,here=Object.keys(NESTS).filter(k=>NESTS[k].at===c.at),k=here.includes(a.survey)?a.survey:knownHere(c)[0]||here[0];
- if(!k)return `<div class="paper pad stack center">${empty('这片海上还没听说过野生舰的消息。','compass')+btn('go:chart','查海图','wide')}</div>`;
+ if(!k)return `<div class="paper pad stack center">${empty('本港暂无传闻','compass')+btn('go:chart','查海图','wide')}</div>`;
  const q=NESTS[k],s=HULLS[k],got=knows(c,k),mine=albumShip(a,k),found=c.seen[k],attempts=c.scans[k]||0;
- const need=q.need[0],n=q.need[1],limit=!got&&yardGoal(c,YARD.offshore);
+ const need=q.need[0],n=q.need[1],limit=!got&&yardNeed(c,YARD.offshore);
  const search=found&&limit?btn('go:chart',bn('看海图','chart'),'primary push'):btn('explore:'+k,found?'重返标记地点':bn('勘探两天　'+comma(surveyCost(c))+' 银铢','compass'),'primary push');
  return `<div class="paper stack exploration">
   <div class="rumorVisual grow">
    <div class="hugeRing"></div>
-   <div class="eyebrow">SIGHTING　·　${pad2(s.index+1)}</div>
+   <div class="eyebrow">${pad2(s.index+1)}</div>
    <h2>${q.title}</h2>
    <button ${act('viewType:'+k)}>${fleetPlate(c,k)}</button>
   </div>
   <div class="rumorClue">
-   <div class="hflex gap mb"><h3>${typeName(s)}　</h3>${flag(s.role)}${flag(portName(c.at),'good')}<span class="push sub">${got?'已入籍':found?'已标记位置':'勘探　'+attempts+' / 3'}</span></div>
+   <div class="hflex gap mb"><h3>${typeName(s)}　</h3>${flag(s.role)}${flag(portName(c.at),'good')}<span class="push sub">${got?'已入籍':(found?'已标记 · ':'')+'勘探　'+attempts+' / 3'}</span></div>
    <p>${q.trace}</p>
-   ${limit?`<div class="yardNext">${ico('route',20)}${found?'位置已记下。':'这趟只能记下位置。'}想接船？${limit}</div>`:`<div class="row mt"><span class="sub">建议备货　${nameOf(need)} × ${n}　（船舱与本港私仓合计 ${qty(c.cargo,need)+qty(c.ports[c.at].hold,need)}）</span>${btn('go:market','去市集','sml')}</div>`}
+   ${limit?`<div class="yardNext">${ico('route',20)}${found?'':'仅可标记 · '}接船 · ${limit}</div>`:`<div class="row mt"><span class="sub">备货　${nameOf(need)} × ${n}　（船舱 + 私仓 ${qty(c.cargo,need)+qty(c.ports[c.at].hold,need)}）</span>${btn('go:market','去市集','sml')}</div>`}
    <div class="actions mt">
     ${btn('viewType:'+k,bn(got?'详细舰型':'获取线索','eye'))}
     ${!got?btn('track:'+k,c.track===k?'取消追踪':'追踪本舰','')+search:mine?btn('manage:'+mine.id,'前往船坞','push aqua'):''}
@@ -316,7 +315,7 @@ function fleetReadiness(a){
   <div class="scroll grow">${all.map(v=>`<div class="rumorLink">
    ${likeness(v)}<div class="grow"><b class="ellipsis">${esc(v.name)}</b><small>分队 ${v.division}　·　${percent(v.health)}</small>${gauge(v.health,v.health<.4?'low':'')}</div></div>`).join('')}
   </div>
-  <div class="tint mt">${a.tab.operations==='survey'?'每处目标最多勘探三次。若缺少物资，可以标记后再回来。':'可在战术暂停中调整队形。胜利后过一天，撤退或败北耗时两天。'}</div>
+  ${a.tab.operations==='survey'?'':'<div class="tint mt">胜利 1 天 · 撤退或败北 2 天</div>'}
   <div class="actions stretch mt">${btn('go:dock','调整编队')+btn('service:all','全部修理','aqua','修理主队',all.every(v=>v.health>=1&&!v.strain))}</div>
  </aside>`;
 }

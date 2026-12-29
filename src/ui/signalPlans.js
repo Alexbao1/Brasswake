@@ -57,14 +57,22 @@ export function signalIdentity(u){
  const name=u.watch?captainOf(u.watch.captain).name:'';
  return [u.serial>0?u.serial+' 号':'',name].filter(Boolean).join(' · ');
 }
-export function friendlyPlan(w,u){
- if(!u||u.team||u.disabled)return '';
- const p=u.watch,route=course(w,u),pending=p&&pendingText(w,p);
+// Keep identity separate from orders. On the hover card the name and
+// captain are already printed, and a ship name may itself contain " · ".
+export function planFields(w,u){
+ const p=u.watch,route=course(w,u),wait=p&&pendingText(w,p);
  const t=live(w,u.attack||p?.target);
  const target=t?.team&&intelLevel(w,t)!=='unknown'?contactName(w,t):'';
- return [signalIdentity(u),p?TACTICS[p.tactic]?.short:'旗舰',p?.station,target,p&&wingFormName(p.formation),
-  route.length?(u.guide?'距阵位 ':'下个航点 ')+Math.round(dist(u,route[0]))+' 米':Number.isFinite(u.h)?'艏向 '+heading(u.h):'',
-  pending&&'待传达 '+pending].filter(Boolean).join(' · ');
+ const task=p?TACTICS[p.tactic]?.short:'旗舰';
+ const courseText=route.length?(u.guide?'距阵位 ':'下个航点 ')+Math.round(dist(u,route[0]))+' 米':
+  Number.isFinite(u.h)?'艏向 '+heading(u.h):'';
+ const orders=[task,p?.station,target,p&&wingFormName(p.formation)].filter(Boolean).join(' · ');
+ return {courseText,orders,task,pending:wait?'待传达 '+wait:''};
+}
+export function friendlyPlan(w,u){
+ if(!u||u.team||u.disabled)return '';
+ const {courseText,orders,pending}=planFields(w,u);
+ return [signalIdentity(u),orders,courseText,pending].filter(Boolean).join(' · ');
 }
 
 // Coordinates use only plotted observations. Offset crowded hit areas, leaving

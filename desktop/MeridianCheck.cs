@@ -68,7 +68,7 @@ namespace Brasswake {
                 await Click(web,"confirm");
             await WaitFor(web,".bellIntro");
             for(int i=0;i<3;i++)await Click(web,"bellNext");
-            await WaitFor(web,".bellOrders[data-state=wait]");
+            await WaitFor(web,".bridgeView[data-bell-state=wait]");
             await Task.Delay(1150);
             await Key(web,"KeyJ");
             await WaitForCondition(web,"strike committed once",
@@ -90,8 +90,8 @@ namespace Brasswake {
         // two manual leads for each of the two documented QA crossings.
         private static async Task SkiffVolley(CoreWebView2 web,bool early,int round) {
             const string ready="document.querySelector('#fireSolution')?.innerText";
-            await WaitForCondition(web,"an actual opening",ready+".includes('按 Q 瞄准海面')||"+ready+".includes('左击快艇')",false,true);
-            if(await web.ExecuteScriptAsync(ready+".includes('左击快艇')")=="true"){
+            await WaitForCondition(web,"an actual opening",ready+".includes('Q 瞄准')||"+ready+".includes('左击 / Q')",false,true);
+            if(await web.ExecuteScriptAsync(ready+".includes('左击 / Q')")=="true"){
                 await Key(web,"KeyQ");return;
             }
             int seconds=(early?15:17)+9*round;
@@ -371,16 +371,16 @@ namespace Brasswake {
             await WaitForCondition(web,"four bars waiting for player","window.songStarts.some(p=>p[1]&&Math.abs(p[2]-16*60/118)<.001)");
             await Task.Delay(12350); // wait beyond first loop while the last line is still up
             await Click(web,"bellNext");
-            await WaitFor(web,".bellOrders[data-state=wait]");
+            await WaitFor(web,".bridgeView[data-bell-state=wait]");
             await Snapshot(web,"bell-pilot",1250);
             Program.Log("score bridge "+await web.ExecuteScriptAsync("JSON.stringify(window.songStarts)"));
             await Check(web,"one pickup after reading, quantized within one pulse",
                 "window.songStarts.filter(p=>!p[1]&&p[0]>33&&Math.abs(p[4]-(28*60/118-.063))<.0001&&p[3]>-.01&&p[3]<.56).length===1");
             await Check(web,"two wings","Boolean(document.querySelector('[data-act=\"b:skill\"]')&&document.querySelector('[data-act=\"b:ultimate\"]'))");
             await Key(web,"KeyG");
-            await WaitForCondition(web,"nets launched","!!document.querySelector('.bellOrders[data-state=running]')",false,true);
+            await WaitForCondition(web,"nets launched","!!document.querySelector('.bridgeView[data-bell-state=running]')",false,true);
             await Snapshot(web,"bell-launch",2700);
-            await WaitForCondition(web,"net physically stopped interceptor","!!document.querySelector('.bellOrders[data-state=clear]')",false,true);
+            await WaitForCondition(web,"net physically stopped interceptor","!!document.querySelector('.bridgeView[data-bell-state=clear]')",false,true);
             await Snapshot(web,"bell-net",180);
             await Key(web,"BracketRight");
             await Key(web,"BracketRight");
@@ -422,6 +422,19 @@ namespace Brasswake {
             await WaitFor(web,"#firstSail[data-step=letter]:not([hidden])");
             await Check(web,"one ship, local voyage","document.querySelectorAll('.navFleetRows [data-wing]').length===1&&document.getElementById('firstSail').textContent.includes('白布')");
             await Snapshot(web,"home-water-1280",900);
+            await Key(web,"F1");
+            await WaitFor(web,".manualShell");
+            foreach(var scene in new[]{"look","plot","land","fight","helm"}){
+                await Click(web,"readGuide:"+scene);
+                await Check(web,"key index "+scene+" has no lessons, anonymous controls or clipped keys",
+                    "(()=>{const a=document.querySelector('.manualShell');return a.querySelectorAll('nav button').length===5&&"+
+                    "a.querySelector('[aria-pressed=true]')?.dataset.act==='readGuide:"+scene+"'&&"+
+                    "a.querySelectorAll('.manualKeys kbd').length>=10&&!a.innerText.includes('先按')&&"+
+                    "[...a.querySelectorAll('button,kbd,.manualKeys span')].every(b=>b.innerText.trim()&&b.scrollWidth<=b.clientWidth+2)})()");
+                await Snapshot(web,scene=="helm"?"keys-1280":"keys-"+scene+"-1280",150);
+            }
+            await Key(web,"F1");
+            await WaitForCondition(web,"close key index","!document.querySelector('.manualShell')");
             await Check(web,"flush to independent profile","window.brasswakeClosing()");
             if(files.Read("quick",false)!=saved)throw new Exception("自动存档覆盖了剧情书签");
         }

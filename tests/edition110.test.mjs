@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {handbook} from '../src/ui/handbook.js';
 import {showDeck} from '../src/ui/walkDeck.js';
 import {helmHandles} from '../src/ui/helmHandles.js';
 import {bridgeHUD,bridgePlan} from '../src/ui/bridge.js';
@@ -16,7 +17,8 @@ test('仪器名称看本航次的实物，旧战键位独立于仪器',()=>{
   const html=helmHandles(plan.drive,false,plan,!!ember);
   const name=ember?'烬镜':'六分仪',other=ember?'六分仪':'烬镜';
   assert.ok(html.includes('取'+name));assert.ok(!html.includes(other));
-  assert.equal(html.includes('代测'),!ember);
+  assert.doesNotMatch(html,/代测/);
+  assert.equal(handbook(d.a,'plot').includes('航海士代测'),!ember);
   const hud=bridgeHUD(d);
   assert.ok(hud.includes(name));assert.ok(!hud.includes(other));
   assert.equal(hud.includes('瞄准舷炮'),rules===13);
@@ -32,5 +34,5 @@ test('海图桌前可以翻片交会，不能隔着海图下舵令',()=>{
  const v={n:{},awayStep:{},a:{say(t){this.text=t}}};
  assert.equal(forbiddenAtDesk(v,'cross'),false);
  assert.equal(forbiddenAtDesk(v,'starboard'),true);
- assert.match(v.a.text,/接舵/);
+ assert.match(v.a.text,/离舵中 · 无法转向/);
 });

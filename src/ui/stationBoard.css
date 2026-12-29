@@ -93,7 +93,7 @@
 .stationRisk{border-color:#d7b2734a;background:linear-gradient(140deg,#8a66312e,#432b0b26)}
 .stationRisk .btn{align-self:start}
 .stationFlagNote b{display:flex;align-items:center;gap:8px;color:#a0dfda}
-.stationFooter{border-top:1px solid var(--edge);display:flex;gap:11px;align-items:center;padding-top:12px}
+.stationFooter{border-top:1px solid var(--edge);display:flex;justify-content:flex-end;gap:11px;align-items:center;padding-top:12px}
 .stationFooter p{color:#b6d1d2;font-size:16px;margin-right:auto}
 .stationFooter .btn{font-size:17px;min-width:95px;min-height:46px}
 .stationFooter .primary{min-width:191px}

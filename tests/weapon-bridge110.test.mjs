@@ -227,7 +227,7 @@ test('规则 13 · 混装舷炮各守射程，紧贴边界一厘米，隔船、�
    verify(trialSpec(spec),w,'mixed');
   }
  }
- for(const [extra,reason] of [[{screen:153},/友舰/],[{reef:true},/岛礁/],[{smoke:true},/看不清/]]){
+ for(const [extra,reason] of [[{screen:153},/友舰/],[{reef:true},/岛礁/],[{smoke:true},/视线受阻/]]){
   const w=prepareTrial({...spec,...extra});
   // The legacy screen helper parks the escort along +X. In this broadside
   // exercise the line between the two hulls runs along -Z instead.

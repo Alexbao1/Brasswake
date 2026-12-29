@@ -50,7 +50,7 @@ namespace Brasswake {
             await WaitFor(web,".bellIntro");
             await Snapshot(web,key+"-dialogue",400);
             for(int i=0;i<3;i++)await Click(web,"bellNext");
-            await WaitFor(web,".bellOrders[data-state=wait]");
+            await WaitFor(web,".bridgeView[data-bell-state=wait]");
             await Task.Delay(1200);
             await Click(web,"b:fire");
             await WaitFor(web,"[data-act=\"b:fire\"][aria-pressed=true]");

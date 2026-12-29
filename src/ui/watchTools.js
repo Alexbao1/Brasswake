@@ -17,8 +17,8 @@ export function projectDesk(shelf,camera,slot,w,h){
 }
 
 export const deskMarkup=()=>`<div id="deckTools" hidden>
- <button class="deskTool" id="reachSpy" data-act="nav:spy" aria-label="拿起望远镜" data-tip="O 望远镜 · 拖动环视，滚轮调倍率"><span>${keycap('O')} 望远镜</span></button>
- <button class="deskTool" id="reachBook" data-act="nav:book" aria-label="打开随船笔记" data-tip="N 纸笔 · 随船保存"><span>${keycap('N')} 纸笔</span></button></div>
+ <button class="deskTool" id="reachSpy" data-act="nav:spy" aria-label="拿起望远镜"><span>${keycap('O')} 望远镜</span></button>
+ <button class="deskTool" id="reachBook" data-act="nav:book" aria-label="打开随船笔记"><span>${keycap('N')} 纸笔</span></button></div>
  <div id="fieldGlass" hidden>
   <div class="opticalCircle"><div class="scopeCourse"><b id="scopeBearing"></b><small id="scopeRelative"></small></div>
    <i class="rangeHair"></i>
@@ -109,7 +109,7 @@ export function notePaper(v){
  return `<div class="bookShade"><section class="watchBook" role="dialog" aria-label="随船笔记">
   <header><h2>随船笔记</h2><i>${v.drill?'练习用纸':esc(v.c.company)}</i>${btn('nav:close',ico('x',18),'ghost','收起 · Esc')}</header>
   <textarea id="shipNotebook" maxlength="${NOTE_LIMIT}" spellcheck="false" aria-label="写下你的笔记"></textarea>
-  <footer>${btn('nav:stamp','抄下此刻的时间和艏向','sml','在光标处写入船钟和罗盘的读数')}<output id="noteLength"></output>
+  <footer>${btn('nav:stamp','抄录船钟与艏向','sml')}<output id="noteLength"></output>
    ${btn('nav:close','收笔','primary')}</footer>
   ${noteFlags(v)}
  </section></div>`;
@@ -136,7 +136,7 @@ export function stampPage(v){
  if(!box)return;
  const from=box.selectionStart,to=box.selectionEnd;
  const text=(from&&box.value[from-1]!=='\n'?'\n':'')+noteStamp(v.c)+'\n';
- if(box.value.length+text.length-to+from>NOTE_LIMIT){v.a.say('这一页写满了。');return}
+ if(box.value.length+text.length-to+from>NOTE_LIMIT){v.a.say('本页已满');return}
  box.setRangeText(text,from,to,'end');
  box.focus({preventScroll:true});box.dispatchEvent(new Event('input',{bubbles:true}));
 }

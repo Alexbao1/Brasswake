@@ -41,7 +41,7 @@
 .shipNumbers strong{display:block;font:21px var(--num)}
 .shipNumbers small{font-size:14px;color:#a2bbbe;display:block;margin-bottom:3px}
 .shipNumbers i{font:13px var(--sans);color:#b5c9cb}
-.shipTalent .ribbon{margin:18px 0 7px}.shipTalent.compact .ribbon{margin:14px 0 5px}
+.shipTalent .ribbon{margin:12px 0 5px}.shipTalent.compact .ribbon{margin:10px 0 4px}
 .shipTalent p{font-size:16px;line-height:1.73;color:#c9d9d8}
 .shipTalent.compact p{font-size:15px}
 .shipTalent .sailPartners{color:var(--gold);margin-top:3px;overflow-wrap:anywhere}
@@ -131,9 +131,8 @@
 .instruments .coreCost{margin:6px 0 0;color:var(--faint);font-size:13px}
 .instruments .on .coreCost,.instruments .push{color:var(--gold)}
 .instruments .push{white-space:nowrap}
-.coreNote{margin:13px 0 20px}
+.coreNote{margin:10px 0}
 .coreNote strong{margin-left:9px;color:var(--gold);font-size:16px}
-.coreNote p{margin-top:8px;line-height:1.61}
 
 /* Exhibition card. Keep the original wider sheet for the signed contract. */
 .gallery .showroomSheet{width:406px;right:30px;padding:26px 18px 23px 26px}
@@ -149,18 +148,15 @@ summary.rigName{cursor:pointer}
 .rigList button{display:flex;align-items:center;gap:10px;padding:9px 7px;width:100%;font-size:15px}
 .rigList button:hover,.rigList button[aria-current]{background:#2d626378}
 .rigList strong{font-weight:500;color:var(--gold)}
-.gallery .rigNote{font-size:14px;color:#abc9c9;margin-bottom:12px}
 .gallery .showAction .btn{padding-inline:13px}
 .gallery .exhibitTools{left:calc(50% - 152px);bottom:48px}
 .gallery .exhibitScroll{bottom:48px}
 .yardMark{display:flex;align-items:center;gap:9px;margin:0 9px 18px 0}
 .yardMark>svg{width:54px;height:54px;margin-right:5px}
 .yardMark>div{flex:1}
-.yardMark small,.yardLead small,.yardStory small{color:var(--gold);letter-spacing:.12em;font-size:14px}
+.yardMark small,.yardLead small{color:var(--gold);letter-spacing:.12em;font-size:14px}
 .yardMark h3{font-size:22px;letter-spacing:.04em;white-space:nowrap}
 .yardMark .btn.iconOnly{width:34px;min-width:34px;min-height:34px;height:34px;padding:0}
-.yardStory{padding:14px 8px 20px 0}
-.yardStory p{font-size:19px;line-height:1.85;margin:9px 0;color:#fff3d8;letter-spacing:.035em}
 .yardBrief,.yardTalent{display:grid;grid-template-columns:repeat(3,1fr);padding:20px 0;border-block:1px solid var(--line);text-align:center}
 .yardBrief span{color:#b0c6cc;font-size:15px}
 .yardBrief b{display:block;color:#f6f1df;font-size:19px;margin-top:5px;font-weight:500}
@@ -199,8 +195,7 @@ summary.rigName{cursor:pointer}
 .yardStats,.showroomSheet .candidateStats{padding-block:12px;border-block:1px solid var(--line)}
 .yardStats .candidateStats{padding:0;border:0}
 .showroomSheet .candidateStats{margin:0 0 12px}
-.gallery .yardStory{padding-block:3px 10px}
-.gallery .yardStory p{font-size:17px;line-height:1.7}
+.gallery .yardStory{padding:2px 0 9px;font-size:16px;color:var(--gold)}
 .gallery .yardLead{margin-top:14px}
 .shipSilhouette{display:block;background-color:#04131f;mask-mode:alpha;mask-position:center;mask-size:contain;mask-repeat:no-repeat;pointer-events:none}
 .shipLead{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:20px}

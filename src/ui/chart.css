@@ -67,6 +67,8 @@
 #navPanel .voyageLog .logRecord{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 9px;font-size:15px;color:#c8d9d9;padding:0 6px}
 #navPanel .voyageLog .logRecord b{display:block;flex-basis:100%;color:#dcbd8b;font-weight:normal}
 #navPanel .mapPanel #navMap{touch-action:none}
+#navPanel .navPorts aside.unseenLamp{padding:10px 12px;color:#b0c5ca;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;font-size:15px}
+#navPanel .navPorts aside.unseenLamp small{grid-column:1/-1;color:#c6ad80;border-bottom:1px solid var(--line);padding-bottom:6px}
 #navPanel .mapPanel #navMap:active{cursor:grabbing}
 #navPanel .mapPanel [data-clear-origin]{border-bottom:1px dotted currentColor;color:#ffdf9d;cursor:pointer}
 #navPanel .mapPanel [data-clear-origin]:hover{color:#fff9cb}

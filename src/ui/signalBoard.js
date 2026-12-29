@@ -19,12 +19,12 @@ function initial(d,arg){
 }
 function reason(state,tactic){
  const {target,ships,aim}=state;
- if(!ships.length)return '请先选僚舰';
+ if(!ships.length)return '未选僚舰';
  if(!['focus','device'].includes(tactic))return '';
  if(aim&&!target)return '目标已失效';
- if(tactic==='focus')return target?.level?'':'请选择敌舰';
- if(ships.some(u=>REQUIRE_TARGET.includes(u.device))&&!target?.level)return '请指定敌舰';
- if(ships.some(u=>SUPPORT.includes(u.device))&&target?.level)return '请选择友舰';
+ if(tactic==='focus')return target?.level?'':'需敌舰目标';
+ if(ships.some(u=>REQUIRE_TARGET.includes(u.device))&&!target?.level)return '需敌舰目标';
+ if(ships.some(u=>SUPPORT.includes(u.device))&&target?.level)return '需友舰目标';
  return '';
 }
 export function boardAction(a,verb,x,y,issue){
@@ -37,7 +37,7 @@ export function boardAction(a,verb,x,y,issue){
  const current=boardState(w,{...state.scope,aim:target});
  const error=reason(current,x);
  if(error||state.scope.ships?.length>state.ships.length){
-  a.renderModal();return a.say(error||'编队已变，请重选僚舰',true);
+  a.renderModal();return a.say(error||'收令舰已变',true);
  }
  return issue({ships:state.ships.map(u=>u.id),tactic:x,target});
 }
@@ -74,7 +74,6 @@ export function signalBoard(d,arg){
  if(!flag)return btn('back','返回桥楼');
  const preview=k=>signalPreview(w,ships,k,state.target?.id);
  const example=!arg&&lessonPennant(d,ships,state.target,k=>preview(k).enabled);
- const picked=state.scope.ships||state.scope.ship||state.scope.division;
  const group=n=>btn(action('group',n),n?n+' 队':'全选','sml');
  const row=u=>{
   const on=ships.includes(u),wait=pendingText(w,u.watch),identity=signalIdentity(u);
@@ -82,15 +81,16 @@ export function signalBoard(d,arg){
   return `<div class="boardShip"><button type="button" data-act="pennant:pick:${u.id}" ${reveal} aria-pressed="${on}" data-tip="${esc(friendlyPlan(w,u))}">
    <b>${on?'✓':'○'} ${u.id}　${esc(u.name)}</b>${identity?`<small class="signalRecipient">${esc(identity)}</small>`:''}<small>${esc(skill(u))} · ${esc(u.watch.station||TACTICS[u.watch.tactic]?.short||'就位')}</small>
    ${wait?'<em>待传达 '+esc(wait)+'</em>':''}</button>
-   ${btn(action('aim',u.id),ico('target',18),'ghost','设为友方舰技目标 · '+u.name,false,'aria-label="指定友舰 '+esc(u.name)+'"')}</div>`;
+   ${btn(action('aim',u.id),ico('target',18),'ghost','技能目标 · '+u.name,false,'aria-label="指定友舰 '+esc(u.name)+'"')}</div>`;
  };
  const send=k=>{
   const device=k==='device',t=TACTICS[k],err=reason(state,k),p=device||err?null:preview(k);
-  const tip=err||(device?ships.map(u=>u.name+' · '+skill(u)).join(' / '):t.desc);
+  const tip=device&&ships.length>1?[...new Set(ships.map(skill))].join(' · '):'';
+  const status=ships.length?(err||p?.label||(ships.length===1?skill(ships[0]):ships.length+' 艘')):'';
   const target=k==='focus'||device?state.aim:0;
   const guide=example?.order===k?'data-reveal="lessonFlag" autofocus':'';
   return btn('pennant:send:'+k+':'+target,ico(device?'skill':t.icon,19)+(device?'舰技':t.name)+
-   '<small>'+esc(err||p?.label||(ships.length===1?skill(ships[0]):ships.length+' 艘'))+'</small>',
+   (status?'<small>'+esc(status)+'</small>':''),
    device?'boardDevice':'',tip,!!err||p?.enabled===false,guide);
  };
  const target=state.target;
@@ -100,9 +100,9 @@ export function signalBoard(d,arg){
   <b>已选 ${ships.length} / ${wing.length}</b></header>
   <div class="boardBody">
    <aside class="scroll" data-scroll="flagList">${wing.map(row).join('')||'暂无僚舰'}</aside>
-   <section class="boardCenter"><div><b>● 我方</b><span>◆ 敌方</span>　虚线 · 航路与追击</div>
+   <section class="boardCenter"><div><b>● 我方</b><span>◆ 敌方</span>　┄ 航线</div>
     ${chart(w,state)}
-    <div class="boardTarget"><span class="ellipsis">${target?(target.level?'敌 · ':'友 · ')+esc(target.name)+' · '+range(w,flag,target):state.aim?'目标已失效':'点击红标指定敌舰'}</span>
+    <div class="boardTarget"><span class="ellipsis">${target?(target.level?'敌 · ':'友 · ')+esc(target.name)+' · '+range(w,flag,target):state.aim?'目标已失效':'未选目标'}</span>
      ${state.aim?btn('pennant:aim:0','清除目标','sml ghost'):''}</div>
    </section>
    <aside class="boardOrders scroll" data-scroll="pennants">
@@ -110,6 +110,8 @@ export function signalBoard(d,arg){
     <div class="boardTargets">${contacts.map(t=>btn(action('aim',t.id),esc(t.name)+' · '+range(w,flag,t),state.aim===t.id?'active':'')).join('')||'暂无目击'}</div>
    </aside>
   </div>
-  <footer>${btn('crew:bonds','协作记录 · '+w.officers.links.length,'sml')}<span>${example?'回车发「'+TACTICS[example.order].name+'」 · '+example.text:picked?'点蓝标增减僚舰 · 已暂停':'点蓝标单选，再点其他船多选 · 已暂停'}</span>${btn('back',keycap('Tab')+' 返回桥楼','primary')}</footer>
+  <footer>${btn('crew:bonds','协作记录 · '+w.officers.links.length,'sml')}
+   <span>暂停${!ships.length?' · 未选僚舰':example?' · '+keycap('回车')+' '+TACTICS[example.order].name:''}</span>
+   ${btn('back',keycap('Tab')+' 返回桥楼','primary')}</footer>
  </div>`;
 }

@@ -238,8 +238,10 @@ test('薄雾、天际线和贴边投影 · 闭合水面圈随斜视压缩，移�
  const mid={x:(d.leader.x+t.x)/2,z:(d.leader.z+t.z)/2};
  d.w.zones.push({...mid,kind:'smoke',life:9,r:73});
  d.move(click,d.pixel(t));d.draw();
- assert.ok(hud.texts.some(s=>s.includes('看不清')));
+ assert.equal(sightOnWater(d,d.pixel(t)).error,'看不清这片海面');
+ assert.ok(hud.texts.includes('视线受阻'));
  d.click(d.pixel(t));assert.equal(fires(d).length,0);
+ assert.equal(d.messages.at(-1),'视线受阻');
 });
 
 test('首航手操 · 从备炮到两轮命中均由 Q 进模式后真实按点，未使用目标对象、自动瞄准或自动开火',()=>{
@@ -294,15 +296,16 @@ test('舰桥、战术栏与快捷键提示一致，瞄准可由同一按钮退�
  bridgeUpdate(d);
  assert.equal(button['aria-pressed'],'false');
  assert.match(button.innerHTML,/瞄准舷炮/);
- assert.match(line.innerHTML,/点击选舰 · Q 瞄准海面/);
+ assert.match(button.innerHTML,/<kbd>Q<\/kbd>瞄准舷炮/);
+ assert.doesNotMatch(line.innerHTML,/点击选舰|瞄准海面/);
  assert.doesNotMatch(line.innerHTML,/左键开炮|右键只选舰/);
  d.tools={active:true,mode:'spy',close(){this.active=false;this.mode=''}};
  d.command(['fire']);bridgeUpdate(d);
  assert.ok(!d.tools.active&&d.pointAim);
  assert.equal(button['aria-pressed'],'true');
  assert.match(button.innerHTML,/退出瞄准/);
- assert.match(button.dataset.tip,/右键或 Esc/);
- assert.match(line.innerHTML,/左键开炮 · 右键或 Esc 退出/);
+ assert.equal(button.dataset.tip,'右键 / Esc');
+ assert.match(line.innerHTML,/左键 开火 · 右键 \/ Esc 取消/);
  assert.match(bridgeHUD(d),/退出瞄准/);
  d.command(['fire']);bridgeUpdate(d);
  assert.equal(fires(d).length,0);assert.equal(button['aria-pressed'],'false');
@@ -311,18 +314,23 @@ test('舰桥、战术栏与快捷键提示一致，瞄准可由同一按钮退�
  const orders=el('.orderDeck');drawOrders(x);
  assert.match(orders.innerHTML,/瞄准/);
  x.key('KeyQ');drawOrders(x);
- assert.match(orders.innerHTML,/向圈内开炮/);
+ assert.match(orders.innerHTML,/<kbd>左键<\/kbd>开火/);
+ assert.match(orders.innerHTML,/<kbd>右键 \/ Esc<\/kbd>取消/);
  assert.match(orders.innerHTML,/退出瞄准/);
 }));
 
-test('湾战的提示分开解释等射界和指向水线，按 Q 本身不会开战',()=>bridgeFields(el=>{
+test('湾战分开显示舷炮状态和落点操作，按 Q 本身不会开战',()=>bridgeFields(el=>{
  const [s]=JSON.parse(readFileSync(new URL('../qa/Windows-1.9/inlet/skiffs.json',import.meta.url)));
  const d=chart({...s,rules:13}),[u,t]=d.w.ships,card=el('#fireSolution');
  d.above();d.key('KeyQ');bridgeUpdate(d);
  assert.ok(d.paused&&d.pointAim);
+ assert.match(card.innerHTML,/左键 开火 · 右键 \/ Esc 取消/);
+ assert.match(el('[data-act="b:play"]').innerHTML,/开战<kbd>空格<\/kbd>/);
  while(!pointWindow(d.w,u,t).ready&&d.w.tick<700)tick(d.w);
  step(d.w,60);bridgeUpdate(d);
- assert.match(card.innerHTML,/水线/);
+ assert.ok(pointWindow(d.w,u,t).ready>0);
+ assert.match(card.innerHTML,/class="ready">右舷 <strong>\d+ 米/);
+ assert.match(card.innerHTML,/左键 开火 · 右键 \/ Esc 取消/);
  assert.equal(fires(d).length,0);
 }));
 test('蜂房瞄准只收起尚未发令的投弹带，实际飞行中的危险区仍可辨',()=>{

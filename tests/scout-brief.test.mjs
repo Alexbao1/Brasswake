@@ -20,7 +20,7 @@ const freeze=o=>{
 };
 function check(q){
  assert.deepEqual(Object.keys(q).sort(),['fleet','level','tip']);
- for(const k of Object.keys(q))assert.ok(typeof q[k]==='string'&&q[k].trim());
+ for(const k of Object.keys(q))assert.ok(typeof q[k]==='string'&&(q[k].trim()||k==='tip'&&q.level==='敌情未明'));
  assert.ok([...q.tip].length<=38,q.tip);
  assert.doesNotMatch(q.tip+q.level,/必胜|稳赚|胜率|%|必须抢|抢横位|必败/);
 }
@@ -33,7 +33,7 @@ test('瞭望简报 · 直接掌舵的两舰区分六支巡逻队，护旗任务�
  assert.equal(p.id,4);assert.equal(p.mission,2);
  const q=scoutBrief(c,p);
  assert.equal(q.level,'险战');
- assert.match(q.tip,/绕行/);assert.match(q.tip,/舷炮/);assert.match(q.tip,/旗舰/);
+ assert.doesNotMatch(q.tip,/绕行/);assert.match(q.tip,/舷炮/);assert.match(q.tip,/旗舰/);
  assert.ok(q.tip.includes(String(PATROLS[p.mission].limit)));
  assert.equal(q.fleet,'执政官型、盐刺型、蜂房型、王冠型、鲸歌型');
  const live=raiders.map(({key})=>scoutBrief(c,targetOf(c,key)));
@@ -54,7 +54,7 @@ test('瞭望简报 · 所有新档旗舰与旧三舰压力夹具都能预警围�
   assert.deepEqual(group(previous).map(v=>v.type),['kite','swift','winch']);
   for(const c of [previous,...FOUNDERS.map(lead=>newCampaign({seed,lead,founder:{}}))]){
    const q=scoutBrief(c,raiders[4]);
-   check(q);assert.equal(q.level,'险战');assert.match(q.tip,/绕行.*旗舰.*145/);
+   check(q);assert.equal(q.level,'险战');assert.match(q.tip,/重舰舷炮.*护住旗舰 145 秒/);
   }
  }
 });

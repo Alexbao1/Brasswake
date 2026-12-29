@@ -13,10 +13,10 @@ export {POOLS,NESTS,PERMITS,AWARDS,PRIZE_PORTS};
 export function collectionLead(c,key){
  const t=TRAITS[key],s=HULLS[key],src=t.source;
  if(knows(c,key))return '已入籍 · '+c.catalog[key].origin+'。'+(src==='yard'&&blueprint(c,key)||editionOf(s).stock+'。');
- if(c.permits.includes(key))return '已领许可。'+(blueprint(c,key)||'可在船台建造。');
- if(qualified(c,key))return yardGoal(c,YARD.offshore)||(key in PERMITS?'可领造舰许可。':'可在典藏馆接船。');
+ if(c.permits.includes(key))return '已领许可 · '+(blueprint(c,key)||'船台建造');
+ if(qualified(c,key))return yardGoal(c,YARD.offshore)||(key in PERMITS?'造舰许可 · 可领取':'典藏馆 · 可领取');
  switch(src){
-  case 'yard':return blueprint(c,key)||(sailOrder(c,key)?'船台可订纯帆船。':'可在船台建造');
+  case 'yard':return blueprint(c,key)||(sailOrder(c,key)?'船台 · 纯帆船':'船台建造');
   case 'works':return '投资'+PORTS[PERMITS[key]].name+'的「'+PORTS[PERMITS[key]].project+'」后取得特许。';
   case 'story':return '正篇相关人物的赠舰。也可凭 '+AWARDS[key]+' 种舰籍向典藏馆领取。';
   case 'wild':return c.seen[key]?'已在'+PORTS[NESTS[key].at].name+'外海留记。'+(yardGoal(c,YARD.offshore)||'可从当地的远洋勘探重返。'):'目击于'+PORTS[NESTS[key].at].name+'外海 · '+NESTS[key].title+'。当地勘探时可追索。';
@@ -193,7 +193,7 @@ export function adopt(c,how){
  const [k,n]=record.need,s=HULLS[key];
  if(how==='wait'){
   c.seen[key]=true;
-  c.encounter=null;entry(c,'海图留记 · '+record.title,'可以在这里再次赴约，不必重新寻找。','发现');return '';
+  c.encounter=null;entry(c,'海图留记 · '+record.title,'已标记','发现');return '';
  }
  const limit=yardGoal(c,YARD.offshore);if(limit)return limit;
  if(how==='supplies'){
@@ -202,7 +202,7 @@ export function adopt(c,how){
   const from=Math.min(n,qty(hold,k));if(from)take(hold,k,from);if(n>from)take(c.cargo,k,n-from);
  }else if(how==='pay'){
   const price=Math.round(s.price*.288);
-  if(c.credits<price)return '协助费用不足，可标记地点后再来';
+  if(c.credits<price)return '协助费用不足';
   earn(c,-price,record.title,'勘探');
  }else return '未知的方式';
  c.encounter=null;delete c.seen[key];

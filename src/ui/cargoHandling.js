@@ -52,7 +52,7 @@ function card(plan){
  </div>
  <div class="freightStatus"><b aria-live="polite"></b><span></span></div>
  <progress max="1" value="0" aria-label="本单装卸进度"></progress>
- <footer><small>搬完再结算，不计天数</small>
+ <footer><small>完工结算 · 0 天</small>
  ${btn('freightCancel','撤回','sml')}${btn('freightFinish','立即搬完','primary')}</footer>`;
 }
 
