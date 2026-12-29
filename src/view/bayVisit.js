@@ -1,3 +1,4 @@
+import {InstancedMesh,Mesh} from 'three';
 import {smooth} from '../math.js';
 import {createBayAtmosphere} from './bayAtmosphere/index.js';
 import {createBayTown} from './whiteBay/index.js';
@@ -31,6 +32,18 @@ function prepare(view,object,target=view.finish.hdr,world=true){
 }
 const pending=programs=>programs?.some(p=>p?.program&&p.isReady?.()===false);
 
+// The island streamer adds the shore and its repeated props AFTER the
+// first visible ship. Queue those two program variants together with the
+// ship. WebGLRenderer.compile only needs the geometry layout here. Neither
+// temporary object is drawn or attached to the scene.
+function prepareApproach(v){
+ const layout=v.ocean.mesh.geometry;
+ prepare(v,new Mesh(layout,v.shoreLighting.material));
+ const props=new InstancedMesh(layout,v.material,0);
+ try{prepare(v,props)}finally{props.dispose()}
+ prepare(v,v.scene);
+}
+
 export class BayVisit{
  constructor(view,atmosphere=createBayAtmosphere,town=createBayTown){
   this.view=view;
@@ -56,6 +69,10 @@ export class BayVisit{
  update(){
   const v=this.view,{root,stage,town,pier}=v.shoreLighting;
   const d=bayRange(v);
+  if(!this.approachPrepared&&d<820&&v.scene?.isScene&&v.renderer?.extensions?.has('KHR_parallel_shader_compile')){
+   prepareApproach(v);
+   this.approachPrepared=true;
+  }
   // Release well before the island streamer takes the harbour apart.
   // Keep the static bake around when hovering at the detail boundary.
   if(this.root&&(root!==this.root||!root.parent||!(d<900)))this.dispose();

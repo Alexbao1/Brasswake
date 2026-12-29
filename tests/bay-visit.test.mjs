@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {BufferGeometry,MeshBasicMaterial,Scene} from 'three';
 import {bayRange,BayVisit} from '../src/view/bayVisit.js';
 import {shores} from '../src/game/archipelago.js';
 import {registerHooks} from 'node:module';
@@ -77,6 +78,40 @@ test('SeaView activates the bay after camera and stream, before the sea pass for
   const expected=helm?['models','camera','stream']:['stream','models','camera'];
   assert.deepEqual(steps,['restore',...expected,'lighting','ocean']);
  }
+});
+test('prime the first approach once, including shoreline batches still being streamed',()=>{
+ const {v,visit,lead}=scene(),modes=[],hdr={},original={};
+ let target=original,released=0;
+ v.scene=new Scene();v.material=new MeshBasicMaterial();
+ v.shoreLighting.material=new MeshBasicMaterial();
+ v.ocean={mesh:{geometry:new BufferGeometry()}};
+ v.finish.hdr=hdr;
+ v.shoreLighting.root=null;v.shoreLighting.stage=0;
+ v.renderer={
+  extensions:{has:()=>false},
+  setRenderTarget(next){target=next},getRenderTarget(){return target},
+  compile(mesh,camera,world){
+   assert.equal(world,v.scene);assert.equal(target,hdr);
+   if(mesh!==v.scene){
+    assert.equal(mesh.geometry,v.ocean.mesh.geometry);
+    assert.equal(mesh.material,mesh.isInstancedMesh?v.material:v.shoreLighting.material);
+    if(mesh.isInstancedMesh){
+     assert.equal(mesh.count,0);
+     mesh.addEventListener('dispose',()=>released++);
+    }
+   }
+   modes.push(mesh.isInstancedMesh?'InstancedMesh':mesh.type);
+   return new Set();
+  }
+ };
+ visit.update();
+ v.renderer.extensions.has=k=>k==='KHR_parallel_shader_compile';
+ v.quality=1;visit.update();
+ v.quality=2;lead.x=1500;visit.update();
+ assert.deepEqual(modes,[]);
+ lead.x=0;visit.update();visit.update();visit.resize();visit.update();
+ assert.deepEqual(modes,['Mesh','InstancedMesh','Scene']);
+ assert.equal(released,1);assert.equal(target,original);assert.equal(v.scene.children.length,0);
 });
 test('the old town stays visible during driver compilation, including a cancelled visit',()=>{
  const {v,steps}=scene(),context={target:'outside'},shaders=[];
