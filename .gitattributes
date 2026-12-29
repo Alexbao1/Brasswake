@@ -1,0 +1,11 @@
+* text=auto eol=lf
+
+# Keep release assets and binary fixtures byte-for-byte.
+assets/** -text
+*.wav binary
+*.ogg binary
+*.webp binary
+*.png binary
+*.ico binary
+*.glb binary
+*.woff2 binary

@@ -1,0 +1,73 @@
+/* Hit areas lie over the real desk geometry at rest. The rim is drawn
+   only on hover or focus. It never takes part in chart or instrument input. */
+#frame #deckTools,#fieldGlass{position:absolute;inset:0;pointer-events:none}
+#frame #deckTools{z-index:4}
+#frame #deckTools[hidden],#fieldGlass[hidden]{display:none}
+#frame #deckTools .deskTool{position:absolute;padding:0;cursor:pointer;background:transparent;border-radius:37% 43% 31% 23%;border:1px solid transparent;touch-action:none}
+#deckTools .deskTool>span{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-3px);display:flex;gap:7px;align-items:center;
+ font:600 15px var(--sans);color:#ffe2a2;background:#0c262fe6;text-shadow:0 1px 4px #000a;
+ padding:3px 12px;white-space:nowrap;border:1px solid #a48755a6;border-radius:4px 13px 4px 13px}
+#frame #deckTools .deskTool:is(:hover,:focus-visible){border-color:#f3cb70c7;background:#ffc14e1a;box-shadow:inset 0 0 20px #e3b7642e,0 0 14px #ffc96542}
+#frame #deckTools .deskTool:is(:hover,:focus-visible)>span{color:#fff1c1;border-color:#e4bd70}
+#deckTools .deskTool kbd{font-size:14px;padding:0 5px}
+#frame #voyage:not([data-mode=chart]) .navFleet{bottom:8px;padding:3px 11px 7px}
+#frame #voyage:not([data-mode=chart]) .navFleet .btn{min-height:31px}
+#frame #voyage:not([data-mode=chart]) .watchStation{bottom:7px;display:flex;width:298px;gap:10px;align-items:center;justify-content:flex-end}
+#frame #voyage.atGlass .watchStation{display:none}
+#frame #voyage:not([data-mode=chart]) .watchStation .watchMap{width:auto;padding:4px 9px}
+#frame #voyage:not([data-mode=chart]) .watchStation .watchMap span{gap:6px;font-size:15px}
+#frame #voyage:not([data-mode=chart]) .watchStation .sightAt{max-width:148px;white-space:nowrap;overflow:hidden;justify-content:center}
+#voyage.lookingOut :is(.watchButtons,.navShade,.watchTop,.watchStation,.navFleet,.helmBox,#nearLens,#lessonLight,#contactLabels,#firstSail,.bearing,.coursePlate,#waterWatch){display:none!important}
+#fieldGlass{z-index:7;display:grid;place-items:center;isolation:isolate}
+#fieldGlass .opticalCircle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:var(--lens);height:var(--lens);border-radius:50%;border:4px solid #0f2830;
+ box-shadow:0 0 0 2px #a3874e,0 0 0 12px #181f20,0 0 0 15px #705a37,0 0 0 19px #2e251c,0 0 0 3000px #031014f3,
+ inset 0 0 40px #031018bf,inset 0 0 89px #27382e60}
+#fieldGlass .opticalCircle::before,#fieldGlass .opticalCircle::after{content:"";position:absolute;left:10%;right:10%;top:50%;height:1px;
+ background:linear-gradient(90deg,#05191bc2 0 41%,transparent 41% 59%,#05191bc2 59%);box-shadow:0 1px 2px #f9f4be59}
+#fieldGlass .opticalCircle::after{left:0;right:0;height:9px;top:calc(50% - 4px);
+ background:repeating-linear-gradient(to right,#0a1f24ed 0 1px,transparent 1px 3.125%);
+ mask-image:linear-gradient(to right,transparent 0 10%,#000 10% 46%,transparent 46% 54%,#000 54% 90%,transparent 90%);box-shadow:none}
+#fieldGlass .rangeHair{position:absolute;width:1px;background:#0c2224a3;box-shadow:1px 0 1px #efdcaf7d;top:53%;height:27%;left:50%}
+#fieldGlass :is(.scopeCourse,.scopePower){position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:13px;align-items:center;
+ background:#05222ad4;padding:6px 16px;border:1px solid #d1b47594;border-radius:5px 18px;color:#ffe7bb;font:19px var(--num);white-space:nowrap}
+#fieldGlass .scopeCourse{top:7%}#fieldGlass .scopeCourse small{font:16px var(--sans)}
+#fieldGlass .scopePower{bottom:6%;padding:3px 6px}
+#fieldGlass .scopePower .btn{min-width:31px;padding:0 7px;height:28px;min-height:28px;font-size:21px}
+#fieldGlass>.btn{position:absolute;bottom:8%;right:6%;color:#f7d89c;border:1px solid #e1bf7370}
+#frame #navPanel .bookShade{position:absolute;inset:0;z-index:13;background:radial-gradient(ellipse,#091b2133,#03151ee8);display:grid;place-items:center;pointer-events:auto}
+#frame #voyage:has(+ #navPanel .bookShade){pointer-events:none}
+#frame #voyage:has(+ #navPanel .bookShade) :is(button, .interactive){pointer-events:none}
+#frame:has(#shipNotebook) #notices{top:12px}
+.watchBook{position:relative;width:min(745px,86%);height:78%;display:grid;grid-template-rows:auto 1fr auto;gap:14px;color:#322a20;
+ background:linear-gradient(90deg,#9f7653 0 11px,#d6b480 11px 14px,#765339 14px 23px,transparent 23px 100%),radial-gradient(ellipse at 50% 60%,#fff3d0,#e4cea2 85%,#b99256);
+ padding:25px 40px 22px 62px;border-radius:12px 18px 13px 9px;border:7px solid #573724;
+ box-shadow:inset 0 0 0 2px #936637,0 0 0 2px #be9957,0 24px 60px #0009,6px 7px 0 #281b11}
+.watchBook::before{content:"";position:absolute;inset:4.5% auto 4.5% 14px;width:27px;
+ background:radial-gradient(ellipse at 45% 50%,#482e19 0 17%,#b39a67 18% 22%,transparent 24%) 0 0/100% 54px}
+.watchBook header,.watchBook footer{display:flex;align-items:center;gap:15px}
+.watchBook header{padding:0 0 13px;border-bottom:3px double #7952268c}
+.watchBook header h2{margin:0;color:#3f3724;font:700 28px var(--serif);letter-spacing:.12em}
+.watchBook header i{color:#675234;font:17px var(--serif)}
+.watchBook header .btn{margin-left:auto;color:#492c19}
+#frame #shipNotebook{display:block;resize:none;width:100%;height:100%;min-height:0;color:#182c2e;user-select:text;pointer-events:auto;
+ background:repeating-linear-gradient(transparent 0 33px,#81592550 33px 34px);padding:0 7px;border:0;outline:0;box-shadow:none;
+ border-radius:0;line-height:34px;font:20px/34px var(--serif);white-space:pre-wrap;scrollbar-color:#a88852 #d7bd8a;caret-color:#8e3516}
+#frame #shipNotebook::selection{color:#efe6cf;background:#136269}
+.watchBook footer output{margin-left:auto;color:#605036;font:16px var(--num)}
+.watchBook footer .btn:not(.primary){background:#ecdcb7;color:#513615;border-color:#a4865d;text-shadow:none}
+.watchBook .noteFlags{position:absolute;left:100%;top:17%;display:grid;gap:12px;pointer-events:auto}
+.noteFlags .noteFlag{display:block;position:relative;cursor:help;border:1px solid #604023;border-radius:0 10px 10px 0;
+ background:linear-gradient(90deg,#20171299,#090d0a22 12%,transparent 22%),repeating-linear-gradient(32deg,#ffffff08 0 1px,transparent 1px 3px),#133c43;
+ box-shadow:inset 0 0 0 2px #b78b52,0 4px 5px #150f0b78}
+.noteFlag svg{display:block;filter:drop-shadow(0 2px 1px #100e0780)}
+.noteFlag:before{position:absolute;content:"";inset:4px;border:1px dashed #ecc58677;border-radius:0 6px 6px 0;pointer-events:none}
+.noteFlag:is(:hover,:focus-visible){outline:2px solid #ffe7ad;outline-offset:1px}
+.noteFlag>span{position:absolute;display:none;left:0;top:calc(100% + 10px);width:228px;padding:10px 12px;
+ color:#ffe0a0;background:#09242f;border:1px solid #d1aa69;border-radius:5px;font:16px/1.6 var(--serif);pointer-events:none;box-shadow:0 4px 8px #0006}
+.noteFlag>span em{display:block;color:#fff4d6;font-style:normal}
+.noteFlags button.noteFlag{padding:0;overflow:visible;cursor:pointer;white-space:normal;text-align:left}
+.noteFlag[aria-pressed=true]>span,
+.noteFlags:not(:has([aria-pressed=true])) .noteFlag:is(:hover,:focus-visible):not([data-dismissed])>span{display:block}
+.noteFlag:not(:last-child)>span{margin-top:64px}
+.noteFlags:not(:has([aria-pressed=true])):has(.noteFlag:hover) .noteFlag:not(:hover)>span{display:none}

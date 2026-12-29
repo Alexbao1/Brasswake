@@ -1,0 +1,124 @@
+.mateFace,.mateFull {
+ display:block;position:relative;flex:none;background-image:var(--xiaoman);
+ background-repeat:no-repeat;background-color:#f4dbb1;box-sizing:border-box;
+}
+.mateFace{
+ width:78px;aspect-ratio:1;background-size:300% 200%;background-position:50% 0;
+ border:2px solid #d8ad6a;border-radius:49% 49% 48% 49%;
+ box-shadow:0 0 0 3px #10292f,0 0 0 4px #ab8142,0 4px 12px #0007;
+}
+.face-happy{background-position:100% 0}
+.face-urgent{background-position:50% 100%}
+.face-calm{background-position:100% 100%}
+.mateLine,.mateTalk{
+ display:flex;gap:17px;align-items:center;padding:10px 3px;text-align:left;
+ word-break:break-word;line-height:1.43;
+}
+#passageNote .mateLine{
+ width:100%;color:#fff5de;background:none;border:0;gap:14px;box-shadow:none;cursor:pointer;
+ font:inherit;line-height:1.4;margin:2px 0 -6px;padding:6px 0;
+}
+#passageNote .mateLine:hover .mateFace,#passageNote .mateLine:focus-visible .mateFace{border-color:#fff9cf;filter:brightness(1.07)}
+#passageNote .mateLine span{margin:0;min-width:0}
+#passageNote .mateFace {width:68px}
+#passageNote .mateLine em{font:normal 13px var(--sans);color:#cae3d7;margin-left:9px}
+#passageNote .mateLine strong,.mateTalk b{font:700 17px var(--serif);color:#f8c979}
+.mateLine p,.mateTalk p{margin:4px 0 0;line-height:1.46;color:#fff5de}
+.mateLine p{font-size:16px}
+.mateTalk p{font-size:18px}
+.modalCard .mateTalk{padding:10px 6px;margin:13px 0 8px}
+#frame .modalCard.modal-journey{width:908px;max-height:calc(100% - 54px)}
+.mateBook{display:grid;grid-template-columns:208px minmax(0,1fr);align-items:center;gap:34px;margin:6px 0 3px;padding:10px 10px 12px 7px}
+.mateFull{
+ width:208px;aspect-ratio:1/2;background-size:300% 100%;background-position:left top;
+ box-shadow:0 4px 12px #01121897,0 0 0 2px #a27e4f,0 0 0 4px #071a20;
+ border-radius:100px 100px 13px 13px;transform:rotate(-.7deg);
+}
+.mateHeading{display:flex;align-items:center;gap:22px;margin:0 64px 16px 0}
+.mateHeading h2{margin:0}
+.mateHeading .btn{margin-left:auto;color:#f4cf90}
+.mateConversation{min-width:0}
+.mateConversation .mateFace{width:92px}
+.mateConversation .mateTalk b{font:700 20px var(--title)}
+.mateConversation .mateTalk p{font-size:19px;line-height:1.65}
+.mateTalk em{margin-left:12px;font:16px var(--serif);color:#c2d5d4}
+.mateTip b{display:block;color:#f9deb0;font-size:17px;margin-bottom:3px}
+.mateTip{display:flex;padding:10px 12px;border-left:2px solid #6bb8b1;background:#12363e8c;align-items:flex-start;gap:9px;color:#92ded5;font-size:16px;line-height:1.5;margin:0 3px 13px 0}
+.mateTip .ico{margin-top:2px;flex:none}
+#frame .mateBook .mateTopics{display:grid;grid-template-columns:1fr;gap:4px;margin-top:9px}
+#frame .mateBook .mateTopics .btn.mateReply{
+ justify-content:flex-start;align-items:center;gap:12px;font-weight:400;padding:6px 12px;min-height:38px;font-size:17px;
+ width:100%;border:0;border-left:1px solid #ca9b5b6b;border-radius:0;color:#fef1d5;
+ background:linear-gradient(100deg,#4874784d,#30545416 94%,transparent);box-shadow:none;
+}
+#frame .mateBook .mateTopics .btn.mateReply:is(:hover,:focus-visible){
+ color:white;border-color:#ffd581;background:linear-gradient(100deg,#9f794880,transparent);transform:translateX(3px)
+}
+#frame .mateBook .mateReply i{display:block;flex:none;width:8px;height:8px;border:1px solid #e6be7a;transform:rotate(45deg)}
+#frame .mateBook .mateReply:is(:hover,:focus-visible) i{background:#ffdd9f}
+#frame .mateBook .mateTopics .btn.mateReply:before,#frame .mateBook .mateTopics .btn.mateReply:after{display:none}
+.mateByline{font:16px var(--serif);letter-spacing:.09em;color:#dbba7c}
+.mateConversation .mateTalk{margin:9px 0 12px;border-block:1px solid #c19d624b}
+.mateConversation small{display:block;margin-top:9px;color:#c3ded5}
+.mateTopics .btn{font-size:15px;min-height:34px;padding:5px 12px}
+.modal-journey .routeSteps li{padding:8px 14px}
+.modal-journey .routeSteps li.here small{color:#efdec0}
+#passageNote .tugNote{font-size:15px;color:#e9cf96}
+
+/* A watch light in the same brass as the helm. The ring paints over
+   the controls and the dark surround is only present at a safe anchorage. */
+#lessonHide{margin-left:auto}
+#lessonHide:empty{display:none}
+#passageNote:has(.mateCue){z-index:9;background:linear-gradient(150deg,#12363f,#092833 54%,#041a24)}
+#passageNote .mateCue{
+ display:flex;align-items:center;gap:10px;min-height:42px;margin:13px -3px 0;padding:4px 6px 4px 10px;
+ border:1px solid #b0834e91;border-radius:7px 21px 21px 7px;color:#ffdb91;
+ background:linear-gradient(100deg,#83633844,#b77f3721 62%,#ffcb710a);font:16px var(--sans);
+}
+#passageNote .mateCue strong{font-weight:600}
+#passageNote .mateCue kbd{
+ display:grid;place-items:center;padding:0;width:29px;height:29px;min-width:29px;margin:0;
+ color:#43290c;text-shadow:none;font:700 18px Georgia,serif;
+ background:linear-gradient(#fff3ca,#ecb461);border:1px solid #dda451;box-shadow:0 2px 0 #4e3012,inset 0 0 0 1px #fff0c8;
+}
+#passageNote .mateCue button{margin-left:auto;display:grid;place-items:center;flex:none;cursor:pointer;
+ width:31px;height:31px;border-radius:50%;color:#9db6b5;border:1px solid #988362;background:#0a2431}
+#passageNote .mateCue button[aria-pressed=true]{color:#ffe6aa;background:#62482ccc;border-color:#eab365}
+#passageNote .mateCue button:hover{filter:brightness(1.42)}
+#passageNote:has(.mateCue) .mateLine p{font-size:17px;line-height:1.52}
+#passageNote:has(.mateCue) .mateFace{width:78px}
+#passageNote:has(.mateCue) #passageFacts small{margin-top:5px;padding-top:2px;border:0}
+#frame #lessonLight{
+ position:absolute;pointer-events:none;box-sizing:border-box;border:2px solid #ffdd88;
+ border-radius:12px;z-index:8;box-shadow:0 0 13px 1px #efbb52ac,inset 0 0 4px #ffd38f99,0 0 0 1px #603812;
+}
+#lessonLight[hidden],#screen:has(#navPanel:not(:empty)) #lessonLight,#screen[inert] #lessonLight{display:none}
+#frame #lessonLight.shade{
+ box-shadow:0 0 0 1px #7b5127,0 0 0 360vmax #01080f53,inset 0 0 6px #ffd27680;
+ animation:watchLight .38s ease-out both;
+}
+#frame #lessonLight.onGrip{border-radius:50%}
+#lessonLight:after{
+ content:"";position:absolute;bottom:calc(100% + 6px);left:50%;width:30px;height:19px;margin-left:-15px;
+ background:linear-gradient(#ffefb4,#fbc471 58%,#dc8030);clip-path:polygon(0 0,50% 26%,100% 0,50% 100%);
+ animation:pointHere 1.7s ease-in-out 3;
+}
+#lessonLight.atTop:after{top:calc(100% + 7px);bottom:auto;rotate:180deg}
+@keyframes pointHere{0%,100%{transform:translateY(-2px)}50%{transform:translateY(-7px)}}
+@keyframes watchLight{from{opacity:0}to{opacity:1}}
+
+/* Same watch position as #firstSail (31,105), below the 79px harbour bar. */
+.portMate{
+ position:absolute;left:31px;top:26px;width:357px;padding:12px 18px 15px;
+ border:1px solid #b6925a;border-radius:8px 27px 8px 22px;
+ background:linear-gradient(137deg,#133e44f5 4%,#0a2a35f7 46%,#061d2be8);
+ box-shadow:inset 0 0 0 3px #112c32,inset 0 0 0 4px #b9985e66,0 8px 22px #01111d60;
+ text-shadow:0 1px 3px #031923;pointer-events:auto
+}
+.portMate .mateTalk{padding:5px 2px 12px;gap:15px}
+.portMate .mateTalk p{font-size:17px;line-height:1.52}
+.portMate .mateTalk b{font-size:16px;color:#8ed8c5}
+.portMate+.portIdentity{top:219px;left:40px}
+.portMate+.portIdentity h1{font-size:41px;line-height:1.2;margin:2px 0}
+.portMate+.portIdentity:before{pointer-events:none;opacity:.08}
+#frame .portMate .mateFace{width:65px}

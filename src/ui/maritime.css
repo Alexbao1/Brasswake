@@ -1,0 +1,101 @@
+/* Brass instruments, oilcloth and stamped leather. The six SVG ornaments
+   are original, separately replaceable resources beside the painted scenes. */
+:root{
+ --bronze:#bc8849;--shine:#fcdb9a;--patina:#6ab5a9;
+ --fillet:url('../assets/brass-frame.svg');--finial:url('../assets/brass-wave.svg');
+ --rope:url('../assets/brass-knot.svg');
+ --enamel:linear-gradient(175deg,#285159 0%,#153943 35%,#0a2531 76%,#0b1a27 99%);
+ --lacquer:repeating-linear-gradient(115deg,#ffffff03 0 1px,transparent 1px 4px),linear-gradient(143deg,#103943f5,#092531f7 52%,#071822f5);
+ --cast:linear-gradient(166deg,#fff0bd,#bc873c 20%,#72401f 47%,#e6b874 77%,#6e451d);
+ --gilt:linear-gradient(176deg,#fff2c4 0%,#e5bb75 47%,#c5924d 92%,#94612d);
+ --etch:0 3px 0 #291c13,0 6px 13px #01081272,inset 0 1px #ffe2a85e,inset 0 -2px #020c17c9,inset 0 0 0 3px #09202b,inset 0 0 0 4px #c49b5f69;
+ --deep-sea:0 8px 18px #000e1c66,inset 0 -8px 21px #010e1466;
+}
+#voyage,.bridgeView{--rail:linear-gradient(#947044,#d6aa66 3px,#372217 5px,#051621eb 7px,#163e48 23%,#0d2d37 60%,#061822 91%,#ce9a53 95%,#56361e 99%)}
+.navShade{background:linear-gradient(#01141f99,transparent 16%,transparent 70%,#02121fa3)}
+/* Cast brass corners scale independently of the centre of each panel. */
+:where(.navFleet,.watchMap,#passageNote,#fireSolution,.battleStrip,.coursePlate,.bridgeClock,.watchButtons,.helmBar):before{
+ content:"";display:block;position:absolute;inset:-3px;z-index:2;
+ border:27px solid transparent;border-image:var(--fillet) 38 stretch;pointer-events:none;
+}
+:is(.navFleet,.watchMap,.battleStrip,.coursePlate,.bridgeClock,.watchButtons,.helmBar){
+ background:var(--lacquer);border:1px solid #694320;border-radius:17px;box-shadow:var(--deep-sea);
+}
+:is(.battleStrip,.coursePlate,.bridgeClock,.watchButtons,.helmBar):before{border-width:21px}
+:is(#passageNote,#fireSolution,.battleStrip,.helmBar){position:relative}
+.watchTop{top:25px;left:29px}
+.navBrand{position:relative;isolation:isolate;padding:6px 20px 6px 7px;gap:12px;background:none;border:0;height:74px}
+.navBrand:before,.navBrand:after{content:"";position:absolute;pointer-events:none;inset:3px 0 3px 24px;z-index:-2;
+ clip-path:polygon(0 0,100% 0,93% 50%,100% 100%,0 100%);background:var(--cast)}
+.navBrand:after{inset:6px 6px 6px 24px;z-index:-1;background:linear-gradient(174deg,#123848,#062533 66%,#08202c);box-shadow:inset 0 3px 8px #04111788,inset 0 -6px #194554}
+.navBrand .crest{height:79px;width:79px;padding:7px;border-radius:50%;background:radial-gradient(ellipse at 40% 30%,#1c5360,#061b26 69%);border:3px ridge #e3bc7a;box-shadow:0 0 0 2px #442c18,0 4px 9px #0009,inset 0 0 0 3px #0a2432,inset 0 0 0 4px #d09e59}
+.navBrand strong{font:700 24px/1.15 var(--title);letter-spacing:.075em;color:var(--pale)}
+.navBrand small{font-size:14px;max-width:235px;color:#c4dfdd;overflow-wrap:anywhere;line-height:1.2}
+#passageNote,#fireSolution{border:1px solid #694320;border-radius:17px;box-shadow:var(--deep-sea);margin:13px 0 0 7px;padding:15px 19px 21px;width:336px;background:linear-gradient(135deg,#092933ed,#051924e8);text-shadow:0 1px 3px #03121b}
+:is(.navFleet,.watchMap,#passageNote,#fireSolution):after{content:"";position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);width:146px;height:26px;background:var(--finial) center/contain no-repeat;pointer-events:none;z-index:3;filter:drop-shadow(0 1px 2px #07141b)}
+#passageNote b{font-family:var(--title);font-size:20px}
+#passageNote small{padding-top:5px;border-top:1px solid #c09e665c}
+#passageNote .btn{
+ flex:none;width:36px;height:36px;min-height:36px;border-radius:50%;color:#ffdb98;
+ border:1px solid #c09960a6;background:var(--enamel);box-shadow:var(--button-edge)
+}
+#passageNote .btn:hover{border-color:#ffe6a1;filter:brightness(1.35)}
+#fireSolution .banks div{border-radius:6px;border-color:#a48752a1;box-shadow:inset 0 2px 7px #02171ed9}
+#fireSolution .banks div.ready{border-color:#62c6b2;box-shadow:inset 0 1px 7px #82e0ac1f}
+.watchButtons{right:33px;top:28px;padding:8px 13px;gap:6px;border-radius:28px}
+.watchButtons:before{display:none}
+.watchButtons,.coursePlate,.bridgeClock{box-shadow:var(--etch);border-color:#d0a567}
+.watchButtons .btn,.bridgeClock .btn{border-radius:50%;width:38px;min-height:38px;height:38px;padding:0;border:1px solid #a78852;box-shadow:0 1px 4px #05151fd9,inset 0 0 0 2px #051921; background:var(--enamel);color:var(--shine)}
+.watchButtons .btn:hover,.bridgeClock .btn:hover{border-color:#ffe6a4;filter:brightness(1.3)}
+.bridgeView .watchButtons .btn:first-child{border-radius:24px;padding-inline:11px}
+.coursePlate,.bridgeClock{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;left:50%;top:29px;transform:translateX(-50%);height:55px;padding:4px 18px;color:var(--shine);text-shadow:0 2px 3px #020911}
+.coursePlate:before,.bridgeClock:before{display:none}
+.coursePlate,.bridgeClock{border-radius:5px 27px;box-shadow:var(--etch);background:var(--enamel)}
+.coursePlate .plateWing{width:121px;font:600 18px/1.2 var(--sans);text-align:center;letter-spacing:.04em}
+.coursePlate .plateWing:last-child{color:#9ce4d5}
+.plateWing .ico{margin-right:6px}
+.windRose{position:relative;flex:none;width:97px;height:97px;margin:0 6px;z-index:4;filter:drop-shadow(0 4px 6px #020e15ad);pointer-events:none}
+.windRose svg{width:100%;height:100%;display:block}
+.bowPointer{transform:rotate(var(--course,0deg))}
+.windPointer{transform:rotate(var(--wind,0deg))}
+#bridgeBanner{top:121px}#bridgeBanner .btn{min-height:43px;padding:0 20px}
+#navPaused{top:128px}
+.bridgeClock{gap:7px;padding-inline:13px}
+.bridgeClock .btn.active{background:var(--gilt);color:#361f10;text-shadow:none;box-shadow:inset 0 0 0 2px #e6b870}
+.bridgeClock .windRose{width:83px;height:83px}
+#bridgeTime{color:var(--pale);text-align:center}
+/* A single working binnacle shared between open water and the bridge. */
+.helmBox{bottom:56px}
+.helmBar,.bridgeView .helmBar{padding:9px 21px;height:76px;gap:6px;justify-content:center;background:var(--rail);border-radius:35px;box-shadow:var(--etch)}
+.helmBar:before{display:none}
+.helmBar:after{content:"";position:absolute;bottom:4px;left:8%;width:84%;height:6px;z-index:0;background:var(--rope) 0 0/40px 6px repeat-x;pointer-events:none}
+.helmBar .btn,.bridgeView .helmBar .btn{height:49px;min-height:48px;padding:0 13px;flex:none;border:1px solid #a98652;background:var(--enamel);color:#f7e8c6;border-radius:10px;box-shadow:0 3px 4px #0008,inset 0 0 0 2px #061b26,inset 0 0 0 3px #ceae7159;font-weight:500}
+.helmBar .btn:first-child{border-radius:35px 10px 10px 35px;padding-left:17px}
+.helmBar .btn:last-child{border-radius:10px 35px 35px 10px;padding-right:17px}
+.helmBar .btn kbd{border-radius:50%;display:inline-grid;place-items:center;height:29px;min-width:29px;padding:0;border:1px solid #a8834f;background:#031b27;color:#f1d296;box-shadow:inset 0 2px 5px #0008}
+.helmBar .logSpeed{width:160px;height:75px;flex:none;position:relative;display:grid;place-items:center;margin:0;border:0;letter-spacing:0}
+.woodwheel,.logFace{position:absolute;inset:0;margin:auto;border-radius:50%;pointer-events:none}
+.woodwheel{width:171px;height:171px;left:-5.5px;right:auto;background:url('../assets/brass-wheel.svg') center/contain no-repeat;transform:rotate(var(--wheel,0deg));filter:drop-shadow(0 2px 3px #060d18ad);z-index:2}
+.logFace{width:106px;height:106px;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:4;box-shadow:0 0 0 2px #382711,0 0 0 4px #d8ae69,0 0 0 6px #2e1f12,0 4px 12px #020917,inset 0 0 17px #000d;background:radial-gradient(ellipse at 40% 26%,#275160,#0a2833 59%,#06131b 81%)}
+.logFace svg{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.logHand{transform:rotate(var(--pointer,-120deg))}
+.logTrace{stroke-dasharray:var(--trace,0 100)}
+.logNumber{font:15px var(--serif);line-height:1;color:var(--pale);margin-top:3px}
+.logNumber strong{font:700 26px/1 var(--num);color:#ffda88;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.logFace small{font:14px/1.1 var(--sans);letter-spacing:.02em;margin-top:4px;max-width:84px;white-space:nowrap;color:#9ae9d4}
+#actionAtSea,.battleStrip{margin-bottom:54px;justify-content:center}
+.battleStrip{padding:10px 14px;gap:6px}
+.battleStrip .btn{border-radius:6px;border-color:#92764799;min-height:40px;padding-inline:12px}
+.navFleet{bottom:29px;left:31px;width:319px;padding:10px 17px 18px}
+.navFleet .btn{min-height:34px}
+.navFleetRows{gap:2px;border-top:1px solid #c4935561;padding-top:6px}
+.navFleetRows div{grid-template-columns:56px 1fr 67px 41px;height:34px;gap:6px}
+.navFleetRows .fleetPortrait{width:55px;height:31px;object-fit:contain;filter:drop-shadow(0 2px 1px #0008)}
+.navFleetRows div:first-child .ellipsis{color:var(--pale)}
+.navFleetRows b{color:#a4ead6}
+#bridgeCrew{border-bottom:none}
+.watchMap,.bridgeView .watchMap{padding:12px 13px 6px;width:248px;bottom:29px;right:34px}
+.watchMap canvas,.bridgeView #miniSea{border:1px solid #a88b5c91;border-radius:9px;width:100%;box-shadow:0 1px 0 #e3be6244}
+.watchMap span{font:600 18px var(--title);height:38px}
+:is(#voyage,.bridgeView) .seaLabel{border-radius:12px 3px;padding:5px 13px;border-color:#ddbc79;box-shadow:0 2px 5px #03172173,inset 0 0 0 2px #00151e}
+#voyage .seaLabel.enemy{border-color:#e19071}

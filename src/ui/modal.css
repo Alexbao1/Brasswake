@@ -1,0 +1,62 @@
+.modalCard .scroll{padding-right:8px}
+.modalCard .topClose{z-index:5}
+.modalCard.modal-menu{width:422px;background:linear-gradient(142deg,#143b4afc,#091d2afc);padding:37px 49px 38px}
+.pauseMenu{text-align:center}
+.pauseMenu .crest{align-self:center;margin-bottom:5px}
+.pauseMenu p{margin-bottom:18px}
+.pauseMenu .btn{min-height:47px}
+.modalCard.modal-options{width:738px}
+.modal-options .actions.stretch{justify-content:space-between;margin:12px 0 20px}
+.settingRow{display:flex;align-items:center;justify-content:space-between;min-height:50px;margin:6px 0;border-bottom:1px solid var(--line)}
+.settingRow input{width:236px}
+.settingRow .hflex span{min-width:65px;font-variant-numeric:tabular-nums;text-align:right}
+.modalCard.modal-guide{padding:0;height:736px}
+.manualShell{min-height:0;flex:1;display:grid;grid-template-columns:270px 1fr}
+.manualShell>aside{padding:34px 19px 30px;background:#05172480;border-right:1px solid var(--line)}
+.manualShell>main{padding:41px 32px 29px 41px}
+.manualBrand{display:flex;align-items:center;gap:15px;margin-bottom:32px}
+.manualBrand h3{font-size:22px;margin-top:4px}
+.manualShell .btn{justify-content:flex-start;padding:0 23px;gap:18px;min-height:52px;font-size:17px;margin-bottom:6px}
+.manualShell>main>h2{padding-bottom:23px;margin:0 0 23px;border-bottom:1px solid var(--edge)}
+.manualShell .manualScenes{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:14px}
+.manualShell .manualScenes .btn{justify-content:center;min-height:42px;margin:0;padding:0 6px}
+.manualShell .manualScenes [aria-pressed=true]{color:var(--gold);background:#87633044;box-shadow:inset 0 -2px var(--gold)}
+.manualScenes+.scroll .manualKeys>div{align-items:center;padding:7px 0;line-height:1.55;gap:16px}
+.manualScenes+.scroll .manualKeys kbd{min-width:142px;padding-block:4px}
+.manualShell .ribbon{font-size:20px;margin-bottom:11px}
+.manualShell>.stack>.scroll{padding-right:25px}
+.manualShell p{font-size:17px;line-height:1.92;margin-bottom:10px}
+.manualShell article+article{margin-top:28px}
+.manualRows>div,.manualKeys>div{display:flex;align-items:flex-start;padding:10px 0;gap:21px;border-bottom:1px solid var(--line);line-height:1.81}
+.manualRows b{min-width:120px;font-size:16px;font-weight:500}
+.manualKeys kbd{min-width:110px;color:var(--gold);font-size:15px}
+.saveRow,.slotActions{display:flex;align-items:center;gap:12px}
+.saveRow{padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)}
+.saveRow:hover{background:#143a4f85}
+.slotNo{width:108px;color:var(--gold)}
+.slotPic{width:109px;min-height:58px;display:grid;place-items:center;color:#527183}
+.saveRow .grow>b,.saveRow .hflex b{max-width:232px;font-weight:500;font-size:17px}
+.saveRow .grow>small{display:block;margin-top:5px}
+.timeStamp{color:#bbced3;font-size:14px}
+.slotActions{width:258px;justify-content:end}
+.archiveBottom{border-top:1px solid var(--edge);padding-top:21px}
+.modal-report,.modal-oldReport{height:784px}
+.reportHead{margin-bottom:18px}
+.reportHead h2{line-height:1.3;margin-top:6px;font-size:27px}
+.reportHead h3{margin-right:52px;color:#d6ddda;font-size:21px}
+.reportStrip{padding:14px 18px 17px;background:#31576a59;border-top:1px solid var(--edge);margin-bottom:13px}
+.reportStrip strong{font-size:23px}
+.resultGrid{display:grid;align-items:center;grid-template-columns:1.94fr .73fr 1.15fr .63fr .65fr .67fr .72fr .63fr .76fr .86fr;gap:9px;text-align:center}
+.resultGrid>div:first-child{text-align:left}
+.resultLine{height:56px;border-bottom:1px solid var(--line)}
+.resultLine img{height:48px;width:86px}
+.resultLine strong{font-weight:500;color:#88eadd}
+.resultLine.isEnemy strong{color:#ffb292}
+.resultLabels{position:sticky;top:0;padding:7px 0;background:#142f40;z-index:2;color:#afc6ca;font-size:14px}
+.resultLabels>div:first-child{padding-left:17px}
+.modal-welcome{background:radial-gradient(ellipse at 64% 21%,#204860,#0c2333 71%)}
+.modal-welcome .sub{font:18px/1.89 var(--serif);color:#d9dfd7;text-align:left}
+#loaderHint{color:var(--gold)}
+
+#frame .modalCard[role=dialog]:focus{outline:none}
+#frame .modalCard :is(button,summary,input,select,textarea):focus-visible{outline:2px solid #f3c875;outline-offset:-3px}

@@ -1,0 +1,2918 @@
+[
+ {
+  "spec": {
+   "id": "training",
+   "name": "第一声炮响",
+   "tag": "入门 · 舰型与射界",
+   "tip": "击溃来敌。试着更换旗舰和接敌方向，比较同一距离下能开火的武器。Q 操作舷炮，G 使用本舰装置。",
+   "friends": [
+    "swift",
+    "swift",
+    "kite"
+   ],
+   "enemies": [
+    "crown",
+    "hive",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "weather": "fair",
+   "map": 0,
+   "wind": 1.08,
+   "seed": 8205,
+   "bearing": "bow",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 188.23529411764707,
+    "dz": 0,
+    "enemyHeading": 3.141592653589793
+   },
+   "rules": 6
+  },
+  "checks": [
+   {
+    "tick": 0,
+    "seed": 8205,
+    "digest": "f83c04123c43d3cc27469deb79c630927bf1ad69ae455ae68f26b3dc31a5df9c",
+    "n": 1
+   },
+   {
+    "tick": 18,
+    "seed": 8205,
+    "digest": "2837b45ecc5f465b0b000bd669466f882915901b84293646951c638498a05a57",
+    "n": 2
+   },
+   {
+    "tick": 39,
+    "seed": 8205,
+    "digest": "52d9e66b98d598ce2833db3a86da3906411380ca21960b9fd86429ffb3dc8ae1",
+    "n": 3
+   },
+   {
+    "tick": 89,
+    "seed": 8205,
+    "digest": "a79dd3f82f0273fc612cfaeded84c7b449dd41c4ae3c7c0cbf7f336773ff4551",
+    "n": 4
+   },
+   {
+    "tick": 133,
+    "seed": 8205,
+    "digest": "aed50864d896cd2637ae8e455fc111c021126a38843b1b5a6201fd7e0a84bfb6",
+    "n": 5
+   },
+   {
+    "tick": 167,
+    "seed": 8205,
+    "digest": "7f18f6494b40fe374f417fd5413e8c2a36f261b82e7ac4d2fe77380c3ca8bc81",
+    "n": 6
+   },
+   {
+    "tick": 251,
+    "seed": 8205,
+    "digest": "1964984fa6d3b65cfa211403ed4be0dd49e3abebc27f1be6908d55c7fa7e4543",
+    "n": 7
+   },
+   {
+    "tick": 510,
+    "seed": 8205,
+    "digest": "f3ddef7144f8e7996048b91e549c79c8dbe5963992a5fd298adc00f61798f0f4",
+    "n": 7
+   },
+   {
+    "tick": 950,
+    "seed": 793395383,
+    "digest": "558bc9e6029afe310628df3f8137ca65235491b2e0902e9120673fbdc67a4b65",
+    "n": 7
+   },
+   {
+    "tick": 1608,
+    "seed": 1799172939,
+    "digest": "7eeff718b0a5210282a007e2385207c99108a44bd2c924e96d16de0f6c16c87d",
+    "n": 7
+   }
+  ],
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 0
+    }
+   },
+   {
+    "tick": 18,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": 1
+    }
+   },
+   {
+    "tick": 39,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 89,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 133,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 167,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 3
+    }
+   },
+   {
+    "tick": 251,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   }
+  ]
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "第一声炮响",
+   "tag": "入门 · 舰型与射界",
+   "tip": "击溃来敌。试着更换旗舰和接敌方向，比较同一距离下能开火的武器。Q 操作舷炮，G 使用本舰装置。",
+   "friends": [
+    "kite",
+    "swift",
+    "kite"
+   ],
+   "enemies": [
+    "crown",
+    "hive",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "weather": "fair",
+   "map": 0,
+   "wind": 1.08,
+   "seed": 8276,
+   "bearing": "cross",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 0,
+    "dz": -188.23529411764707,
+    "enemyHeading": 1.5707963267948966
+   },
+   "rules": 6
+  },
+  "checks": [
+   {
+    "tick": 0,
+    "seed": 8276,
+    "digest": "9fc391e2012d5f129882b655524f32021496914aa6aa4d309f578c29e6a1d6b6",
+    "n": 1
+   },
+   {
+    "tick": 18,
+    "seed": 501598538,
+    "digest": "7699443f65b99888dcf2aa84ec9b6954b5f5e67b378b0510434771fba57d7aba",
+    "n": 2
+   },
+   {
+    "tick": 39,
+    "seed": 3827761030,
+    "digest": "c55864d71281aac16735123cda1e00036c8e20a65bffb4cdea3dffcf1d47d19a",
+    "n": 3
+   },
+   {
+    "tick": 89,
+    "seed": 3627221160,
+    "digest": "ac4dd6c2ffa0f105eacd777df29e74afa78879142447f8f826bcd7bebff3d847",
+    "n": 4
+   },
+   {
+    "tick": 133,
+    "seed": 3627221160,
+    "digest": "2e34cee3544b8312ad661bd10117d279c68c0e453599f54e9f5450fdc09208cb",
+    "n": 5
+   },
+   {
+    "tick": 167,
+    "seed": 1470390014,
+    "digest": "e066e798e0e9cdf4ea3727c1dde43a35a2eda7cf27128d34ebb0d14e6703c22a",
+    "n": 6
+   },
+   {
+    "tick": 251,
+    "seed": 2623411450,
+    "digest": "cef5fd5356a40070ccae74ec468d75edddb8b697aa31984344931cf0839f0ada",
+    "n": 7
+   },
+   {
+    "tick": 510,
+    "seed": 678167852,
+    "digest": "80e125ab7185327b5614e44a9d6e31a22ff6976a76348b220565142aca1f4dfd",
+    "n": 7
+   },
+   {
+    "tick": 950,
+    "seed": 2529908922,
+    "digest": "3bafbaa86e31f56d0b1f623d0aecfc88e473d754adf72b2de609ef463545fba4",
+    "n": 7
+   },
+   {
+    "tick": 1800,
+    "seed": 1895214764,
+    "digest": "94363a5a9f21bef418027e7badf872795b6ea1212d9ce33b42bfb53244eceb40",
+    "n": 7
+   }
+  ],
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 0
+    }
+   },
+   {
+    "tick": 18,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": 1
+    }
+   },
+   {
+    "tick": 39,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 89,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 133,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 167,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 3
+    }
+   },
+   {
+    "tick": 251,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   }
+  ]
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "第一声炮响",
+   "tag": "入门 · 舰型与射界",
+   "tip": "击溃来敌。试着更换旗舰和接敌方向，比较同一距离下能开火的武器。Q 操作舷炮，G 使用本舰装置。",
+   "friends": [
+    "freight",
+    "swift",
+    "kite"
+   ],
+   "enemies": [
+    "crown",
+    "hive",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "weather": "fair",
+   "map": 0,
+   "wind": 1.08,
+   "seed": 8347,
+   "bearing": "exposed",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 188.23529411764707,
+    "dz": 0,
+    "enemyHeading": -1.5707963267948966
+   },
+   "rules": 6
+  },
+  "checks": [
+   {
+    "tick": 0,
+    "seed": 8347,
+    "digest": "c9a9aa43e97f946fe55a6cf37634e4a5c59907404d6fb54ccfed852a72c48858",
+    "n": 1
+   },
+   {
+    "tick": 18,
+    "seed": 3227667633,
+    "digest": "2579006d46872a8e7323ac62322c2502499d2cf1b04d98605008641ad3024652",
+    "n": 2
+   },
+   {
+    "tick": 39,
+    "seed": 3227667633,
+    "digest": "fd20a78bd620670df0f0f522067755d24fa334b7cc074b4e144ea13eadc81b00",
+    "n": 3
+   },
+   {
+    "tick": 89,
+    "seed": 958619990,
+    "digest": "b16f8344dd3ddcfd39e7e11355699cc760313c0e1aff123cab3c648a5f522fee",
+    "n": 3
+   },
+   {
+    "tick": 133,
+    "seed": 958619990,
+    "digest": "f4d92ce93a12feee13cedcb0a451a23da2cd80db3ea8e9fe86c138bc7cab0b77",
+    "n": 3
+   },
+   {
+    "tick": 167,
+    "seed": 958619990,
+    "digest": "2808f3715bc2150eda3cc9b27accee39b890d2b41b6c2e793461e4f1b00cbce1",
+    "n": 3
+   },
+   {
+    "tick": 251,
+    "seed": 1764004034,
+    "digest": "dff349c389b782a628ee9b04a700a0e06429150071a6a7f50a44199167e6cd55",
+    "n": 3
+   },
+   {
+    "tick": 510,
+    "seed": 3915854054,
+    "digest": "5847b2703d0a13b83c2935c3db0db8e9666f0d8308c4b455f16c5b454da53ef4",
+    "n": 3
+   },
+   {
+    "tick": 950,
+    "seed": 3915854054,
+    "digest": "1d39c3129d10e500e5a62c0c0ca65d28d78c74e80ffddaecf417e97f313d8eb0",
+    "n": 3
+   },
+   {
+    "tick": 1800,
+    "seed": 3915854054,
+    "digest": "d69ad777c0dcc414b399213ce988c16ca3e36500c849c4566f9e8704ba2884c9",
+    "n": 3
+   }
+  ],
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 0
+    }
+   },
+   {
+    "tick": 18,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": 1
+    }
+   },
+   {
+    "tick": 39,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   }
+  ]
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "第一声炮响",
+   "tag": "入门 · 舰型与射界",
+   "tip": "击溃来敌。试着更换旗舰和接敌方向，比较同一距离下能开火的武器。Q 操作舷炮，G 使用本舰装置。",
+   "friends": [
+    "winch",
+    "swift",
+    "kite"
+   ],
+   "enemies": [
+    "crown",
+    "hive",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "weather": "fair",
+   "map": 0,
+   "wind": 1.08,
+   "seed": 8418,
+   "bearing": "line",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 0,
+    "dz": -188.23529411764707,
+    "enemyHeading": 0
+   },
+   "rules": 6
+  },
+  "checks": [
+   {
+    "tick": 0,
+    "seed": 8418,
+    "digest": "ee6e04a5995cfe196e418008bd79a9e442cf6291b792b36e9a5d7bd2d9aefcf4",
+    "n": 1
+   },
+   {
+    "tick": 18,
+    "seed": 3491471,
+    "digest": "9c2cd6a63a5a59f078508ab0eeb8108dc6fe59719a158b595665c3361458e301",
+    "n": 2
+   },
+   {
+    "tick": 39,
+    "seed": 2198406437,
+    "digest": "4d9369d841b99081ff15078eef64d1593a05cb495bc6e4cc82974bc8e6bd0054",
+    "n": 3
+   },
+   {
+    "tick": 89,
+    "seed": 3551740206,
+    "digest": "6d8c249878d78258645b718cfb070ce16ea278bc7d1aab6237e7ed025d21042e",
+    "n": 4
+   },
+   {
+    "tick": 133,
+    "seed": 3551740206,
+    "digest": "6fa4da458814cc3254525225291a15df9adec573ece5666e1a94acc51e207a3c",
+    "n": 5
+   },
+   {
+    "tick": 167,
+    "seed": 473046097,
+    "digest": "8ae5d34f546e05c62f295a8ad2fc644b3019cf5a2aec4073702a2778d1300ad1",
+    "n": 6
+   },
+   {
+    "tick": 251,
+    "seed": 3691744105,
+    "digest": "28d0731380f4e60b623fa6305e87453fc211b72b11cc8b9d7ca245eacb4e547b",
+    "n": 7
+   },
+   {
+    "tick": 510,
+    "seed": 1658277360,
+    "digest": "d0066b94249ce286bf3d05450e3aa809a085d4c93404794298d79890399ed862",
+    "n": 7
+   },
+   {
+    "tick": 950,
+    "seed": 4081433385,
+    "digest": "fb1e7f33beb910ae35a9146e348e10c3c24549b4ac85321d3b2b43129fe4c760",
+    "n": 7
+   },
+   {
+    "tick": 1418,
+    "seed": 1410828946,
+    "digest": "0257867f294bcd392bc8eb788be844c40a675f0c97ace897132855dfe71538df",
+    "n": 7
+   }
+  ],
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 0
+    }
+   },
+   {
+    "tick": 18,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": 1
+    }
+   },
+   {
+    "tick": 39,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 89,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 133,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 167,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 3
+    }
+   },
+   {
+    "tick": 251,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   }
+  ]
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "第一声炮响",
+   "tag": "入门 · 舰型与射界",
+   "tip": "击溃来敌。试着更换旗舰和接敌方向，比较同一距离下能开火的武器。Q 操作舷炮，G 使用本舰装置。",
+   "friends": [
+    "mortar",
+    "swift",
+    "kite"
+   ],
+   "enemies": [
+    "crown",
+    "hive",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "weather": "fair",
+   "map": 0,
+   "wind": 1.08,
+   "seed": 8489,
+   "bearing": "bow",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 188.23529411764707,
+    "dz": 0,
+    "enemyHeading": 3.141592653589793
+   },
+   "rules": 6
+  },
+  "checks": [
+   {
+    "tick": 0,
+    "seed": 8489,
+    "digest": "7c92565e3a9f569cfcc4f81aebd97ddd7051c176f51253c1541758804e198e75",
+    "n": 1
+   },
+   {
+    "tick": 18,
+    "seed": 8489,
+    "digest": "7e8de61199f4f291228b092d1af6ac871eadc4ca58e871e2928150049b3c7ab2",
+    "n": 2
+   },
+   {
+    "tick": 39,
+    "seed": 1128843587,
+    "digest": "11a6ccc8d4947c654776fb112ac7713210e2e2ca3445a8a5db10e2929df7c067",
+    "n": 3
+   },
+   {
+    "tick": 89,
+    "seed": 1128843587,
+    "digest": "ea6123f4cb827c71a9b408f87002baa784f96c9e158dbd745b6c278727f723a2",
+    "n": 4
+   },
+   {
+    "tick": 133,
+    "seed": 1128843587,
+    "digest": "fcc0e4bbc7978229524349a248476cd88fa7e7495d33f55fead8e4ddac749192",
+    "n": 5
+   },
+   {
+    "tick": 167,
+    "seed": 1128843587,
+    "digest": "125217b166e50a79205eee63176b1dfdb7137fdabf51a01505faced82cd6d7b5",
+    "n": 6
+   },
+   {
+    "tick": 251,
+    "seed": 1128843587,
+    "digest": "b194ef1d7405bc2661ecb5771107cf6ebc3028f407046cc7f1bd5e8a5bfffdf3",
+    "n": 7
+   },
+   {
+    "tick": 510,
+    "seed": 1128843587,
+    "digest": "718b3dea8c1d89998ec7c83f12b101f11042e61c4b0d839ff5147953f03ed4f7",
+    "n": 7
+   },
+   {
+    "tick": 950,
+    "seed": 2102600434,
+    "digest": "8be6b1c8133d296bc01bb3760c3a3a59a5bcbc401015cdd7ccce5f159e31442e",
+    "n": 7
+   },
+   {
+    "tick": 1800,
+    "seed": 952645545,
+    "digest": "867f6a4023e400a551221d7bd5f00535bb6634626469836cdd9fd4c7f484b178",
+    "n": 7
+   }
+  ],
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 0
+    }
+   },
+   {
+    "tick": 18,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": 1
+    }
+   },
+   {
+    "tick": 39,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 89,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 133,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 167,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 3
+    }
+   },
+   {
+    "tick": 251,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   }
+  ]
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "第一声炮响",
+   "tag": "入门 · 舰型与射界",
+   "tip": "击溃来敌。试着更换旗舰和接敌方向，比较同一距离下能开火的武器。Q 操作舷炮，G 使用本舰装置。",
+   "friends": [
+    "regent",
+    "swift",
+    "kite"
+   ],
+   "enemies": [
+    "crown",
+    "hive",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "weather": "fair",
+   "map": 0,
+   "wind": 1.08,
+   "seed": 8560,
+   "bearing": "cross",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 0,
+    "dz": -188.23529411764707,
+    "enemyHeading": 1.5707963267948966
+   },
+   "rules": 6
+  },
+  "checks": [
+   {
+    "tick": 0,
+    "seed": 8560,
+    "digest": "8e3df193b39c02f2ef10b67b0239bc75590799faabfe37cf6ef8e7e2a557083b",
+    "n": 1
+   },
+   {
+    "tick": 18,
+    "seed": 1686186984,
+    "digest": "2b92c24317d7ef71e0da85f0a1082a4d4285942ca041045dad00ed0bb492e98a",
+    "n": 2
+   },
+   {
+    "tick": 39,
+    "seed": 960245468,
+    "digest": "220f5d33469e969b220ac33d0992b2ae07e84e50c75cac140b0485acf2a6b6fd",
+    "n": 3
+   },
+   {
+    "tick": 89,
+    "seed": 3749768595,
+    "digest": "f11a3208e088601c0358fa8876fd27d56d757b5a5a0099fc8326adf8a4d6a2ea",
+    "n": 4
+   },
+   {
+    "tick": 133,
+    "seed": 3749768595,
+    "digest": "46cf72f3c3b0edfb5b40718354e9a8ba4829a124b44b238dd46d260cb76ca286",
+    "n": 5
+   },
+   {
+    "tick": 167,
+    "seed": 2115933888,
+    "digest": "c3964e3e4fd4adfd6daed800b14438b804aa57c93f0b54ad3c06dd0748481385",
+    "n": 6
+   },
+   {
+    "tick": 251,
+    "seed": 3969557997,
+    "digest": "f133250ad7ab2157a92de159719dcf41b02eb251cd5a989f8790514c1764d1a8",
+    "n": 7
+   },
+   {
+    "tick": 510,
+    "seed": 609283797,
+    "digest": "e887246e5b9dbdcfff6ac6eb132996c099e1e4bf2acb28c9b3fd002e917887cf",
+    "n": 7
+   },
+   {
+    "tick": 672,
+    "seed": 1419082116,
+    "digest": "866a4739917a56ed07b280650856f2532af1e9d67be17423ece15af88c464517",
+    "n": 7
+   }
+  ],
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 0
+    }
+   },
+   {
+    "tick": 18,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": 1
+    }
+   },
+   {
+    "tick": 39,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 89,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 133,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 167,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 3
+    }
+   },
+   {
+    "tick": 251,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   }
+  ]
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "第一声炮响",
+   "tag": "入门 · 舰型与射界",
+   "tip": "击溃来敌。试着更换旗舰和接敌方向，比较同一距离下能开火的武器。Q 操作舷炮，G 使用本舰装置。",
+   "friends": [
+    "bastion",
+    "swift",
+    "kite"
+   ],
+   "enemies": [
+    "crown",
+    "hive",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "weather": "fair",
+   "map": 0,
+   "wind": 1.08,
+   "seed": 8631,
+   "bearing": "exposed",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 188.23529411764707,
+    "dz": 0,
+    "enemyHeading": -1.5707963267948966
+   },
+   "rules": 6
+  },
+  "checks": [
+   {
+    "tick": 0,
+    "seed": 8631,
+    "digest": "14328b04dbe4321e9b1e9dcb0a09ea8ebacc12f9597264a385f54d74adf21722",
+    "n": 1
+   },
+   {
+    "tick": 18,
+    "seed": 3338802029,
+    "digest": "173ee9f1b3c15646b4e8d4a8d6439e034e840b1fa49075893372a0fb6fc69591",
+    "n": 2
+   },
+   {
+    "tick": 39,
+    "seed": 283925992,
+    "digest": "69a7fa94429f0c0521b0d788e39c34341d81904db5a931c3f6ad940d94e0d538",
+    "n": 3
+   },
+   {
+    "tick": 89,
+    "seed": 1838296120,
+    "digest": "7d2447e3a7af21cfea060bc57821ec98d0ebe00e183cf362d7bcd3dd8ffaa95f",
+    "n": 4
+   },
+   {
+    "tick": 133,
+    "seed": 1838296120,
+    "digest": "560c93847f74786cb6a78b96039ed98637c429a39a9a0729261b4cab26175126",
+    "n": 5
+   },
+   {
+    "tick": 167,
+    "seed": 1838296120,
+    "digest": "7a11ef93177c2589628f820dfa422eb1eafe1c903c158d542fbfe52bc6db6eed",
+    "n": 6
+   },
+   {
+    "tick": 251,
+    "seed": 2764035225,
+    "digest": "a37f2b906d8541c07040be67813504bfe740f9829bb400fa128d6493a49978f3",
+    "n": 6
+   },
+   {
+    "tick": 510,
+    "seed": 2459047362,
+    "digest": "0f66a26e3a9ddcc67758e02a16e6d9d09ed2fd52648f3ee5068acc9a5599d8de",
+    "n": 6
+   },
+   {
+    "tick": 950,
+    "seed": 3612586142,
+    "digest": "76c647a2495314d9cc8fe09271b19bff82678c96e4ffda93ab750d57b1dee4d1",
+    "n": 6
+   },
+   {
+    "tick": 1624,
+    "seed": 2858574086,
+    "digest": "aca27b77bf7ac943f899280d9b3f0a59cfa0e000f72b6e3531af25bb2bc7c45b",
+    "n": 6
+   }
+  ],
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 0
+    }
+   },
+   {
+    "tick": 18,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": 1
+    }
+   },
+   {
+    "tick": 39,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 89,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 133,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 167,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 3
+    }
+   }
+  ]
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "第一声炮响",
+   "tag": "入门 · 舰型与射界",
+   "tip": "击溃来敌。试着更换旗舰和接敌方向，比较同一距离下能开火的武器。Q 操作舷炮，G 使用本舰装置。",
+   "friends": [
+    "gyro",
+    "swift",
+    "kite"
+   ],
+   "enemies": [
+    "crown",
+    "hive",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "weather": "fair",
+   "map": 0,
+   "wind": 1.08,
+   "seed": 8702,
+   "bearing": "line",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 0,
+    "dz": -188.23529411764707,
+    "enemyHeading": 0
+   },
+   "rules": 6
+  },
+  "checks": [
+   {
+    "tick": 0,
+    "seed": 8702,
+    "digest": "9bcf832dcf8597eeb60038fab3b8934e4501359418997a17a530abf291ca7199",
+    "n": 1
+   },
+   {
+    "tick": 18,
+    "seed": 2597757959,
+    "digest": "173e54f69e021cee3bd6d454165eb47892ab2274f8410578e9bc174da5b30177",
+    "n": 2
+   },
+   {
+    "tick": 39,
+    "seed": 3326924696,
+    "digest": "52a2bc5eb6bd5018d4c37452ac45d69e92f4c888fe0a7e14dcf34300a874fd61",
+    "n": 3
+   },
+   {
+    "tick": 89,
+    "seed": 846797658,
+    "digest": "a3172ac18cf16285cf19040d230c11b41288b7ae96d0bbe76c201667aa7b355c",
+    "n": 4
+   },
+   {
+    "tick": 133,
+    "seed": 3886592981,
+    "digest": "3200ab19c39ec537e058c3795896a1ea7e995d9d945fdbeea9db6efec4e54c7a",
+    "n": 5
+   },
+   {
+    "tick": 167,
+    "seed": 1138923159,
+    "digest": "b59222ca9f1e3622ce1701bf426825193c42093d4a19c684fc203d210f61af73",
+    "n": 6
+   },
+   {
+    "tick": 251,
+    "seed": 3587240415,
+    "digest": "1120437bbf06533677613aa69fe0afc9dcbcf8442241fb1cee9f13640134ce61",
+    "n": 7
+   },
+   {
+    "tick": 510,
+    "seed": 215207048,
+    "digest": "b5b4a6c8ea97fad442cb267ea5c1ffef5abb09afe04411d026155152f47f99b5",
+    "n": 7
+   },
+   {
+    "tick": 759,
+    "seed": 267712019,
+    "digest": "526ac22f882e4311fd4f63502ebbefd81002db94f3950475bd245f9d937d9bc1",
+    "n": 7
+   }
+  ],
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 0
+    }
+   },
+   {
+    "tick": 18,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": 1
+    }
+   },
+   {
+    "tick": 39,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 89,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 133,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 167,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 3
+    }
+   },
+   {
+    "tick": 251,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   }
+  ]
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "第一声炮响",
+   "tag": "入门 · 舰型与射界",
+   "tip": "击溃来敌。试着更换旗舰和接敌方向，比较同一距离下能开火的武器。Q 操作舷炮，G 使用本舰装置。",
+   "friends": [
+    "dawn",
+    "swift",
+    "kite"
+   ],
+   "enemies": [
+    "crown",
+    "hive",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "weather": "fair",
+   "map": 0,
+   "wind": 1.08,
+   "seed": 8773,
+   "bearing": "bow",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 188.23529411764707,
+    "dz": 0,
+    "enemyHeading": 3.141592653589793
+   },
+   "rules": 6
+  },
+  "checks": [
+   {
+    "tick": 0,
+    "seed": 8773,
+    "digest": "0953bd6a29ae8d8771074bcdf141cf1fcab646091101a7f31eba838bbb42cbd8",
+    "n": 1
+   },
+   {
+    "tick": 18,
+    "seed": 8773,
+    "digest": "896616ce63f388d8e0fbc912f6e9175d5848afd8b66d3b8b3b20613bc9cdb807",
+    "n": 2
+   },
+   {
+    "tick": 39,
+    "seed": 8773,
+    "digest": "d63e2396d4899985173b34031a5e70593e4a2437e933f0faf7fc348b3d94d6ac",
+    "n": 3
+   },
+   {
+    "tick": 89,
+    "seed": 8773,
+    "digest": "4f286d6acabce08268d1ae8dca1855228219fb747d59c5e46e51f24b45a304a4",
+    "n": 4
+   },
+   {
+    "tick": 133,
+    "seed": 8773,
+    "digest": "e8da15c75378321c9aab4b50949a4b736b6a237d1a49c64a20013493e7cc8f8a",
+    "n": 5
+   },
+   {
+    "tick": 167,
+    "seed": 8773,
+    "digest": "2d7879a6bccae26e959fdd76a6e26f074fbd77a6d8e43926224617a2aa6f8952",
+    "n": 6
+   },
+   {
+    "tick": 251,
+    "seed": 8773,
+    "digest": "9400901a1f683a0725a858ad9e5b5327601ab7de60cdf7d9575cbadd3d085dd8",
+    "n": 7
+   },
+   {
+    "tick": 510,
+    "seed": 8773,
+    "digest": "2b3db765655727b6e28c826daca664924efeff7cb24c5d4874830a1c5a4aa071",
+    "n": 7
+   },
+   {
+    "tick": 950,
+    "seed": 3569419930,
+    "digest": "ce302d543cdd52cc74806caf8500c39ba7826ec50f92c3f5acd7ea572b335646",
+    "n": 7
+   },
+   {
+    "tick": 1800,
+    "seed": 3950594608,
+    "digest": "36dac64e6aa78c4668692458a9aa1ea735950c6ba94622cd810e7c8e7e4f7f19",
+    "n": 7
+   }
+  ],
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 0
+    }
+   },
+   {
+    "tick": 18,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": 1
+    }
+   },
+   {
+    "tick": 39,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 89,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 133,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 167,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 3
+    }
+   },
+   {
+    "tick": 251,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   }
+  ]
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "第一声炮响",
+   "tag": "入门 · 舰型与射界",
+   "tip": "击溃来敌。试着更换旗舰和接敌方向，比较同一距离下能开火的武器。Q 操作舷炮，G 使用本舰装置。",
+   "friends": [
+    "lance",
+    "swift",
+    "kite"
+   ],
+   "enemies": [
+    "crown",
+    "hive",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "weather": "fair",
+   "map": 0,
+   "wind": 1.08,
+   "seed": 8844,
+   "bearing": "cross",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 0,
+    "dz": -188.23529411764707,
+    "enemyHeading": 1.5707963267948966
+   },
+   "rules": 6
+  },
+  "checks": [
+   {
+    "tick": 0,
+    "seed": 8844,
+    "digest": "9ead7636503a949334ade4bda3f04edaee2f6493bd5c1f2bc51df1cbf203ce2e",
+    "n": 1
+   },
+   {
+    "tick": 18,
+    "seed": 2587922204,
+    "digest": "64d16fb4c09296276946b6e64894f8582512d4971a469baefa5f8f9f81c33a65",
+    "n": 2
+   },
+   {
+    "tick": 39,
+    "seed": 405956535,
+    "digest": "fca75b506caf78fcf452a0a28116a6a5023240c78f585ca8eb1a8a954f50b0f7",
+    "n": 3
+   },
+   {
+    "tick": 89,
+    "seed": 405956535,
+    "digest": "38d498bd87a4de7a621fc622c6de7c92ac794950a148bb9814242a6b7488c1a2",
+    "n": 4
+   },
+   {
+    "tick": 133,
+    "seed": 405956535,
+    "digest": "ff2e363988693184f1fe671c485fe812e70f596356a9da02f3dc495638ad4726",
+    "n": 5
+   },
+   {
+    "tick": 167,
+    "seed": 3919679028,
+    "digest": "3cecd9ca6b1bcafa48118bd46ffbc6db8f8879c769e866966b3eb2ee479f8d73",
+    "n": 6
+   },
+   {
+    "tick": 251,
+    "seed": 1966534183,
+    "digest": "27f34076a549dc40b6f550e8168a6462b0e9d1f7c74161f8510aaab92ad5d860",
+    "n": 7
+   },
+   {
+    "tick": 510,
+    "seed": 291888922,
+    "digest": "7c163be923e69efff96184414d52532faa0e3ed9a8627c2587060188f409812f",
+    "n": 7
+   },
+   {
+    "tick": 950,
+    "seed": 3091794813,
+    "digest": "52884d1bc90df1267df0a593ed877fe920c06b00b06fc4881d16152600509d33",
+    "n": 7
+   },
+   {
+    "tick": 1800,
+    "seed": 4218537381,
+    "digest": "58c7ad9706a919574e9ce4c0a748ef71a1498b0b51b3331d4c16c9457de60111",
+    "n": 7
+   }
+  ],
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 0
+    }
+   },
+   {
+    "tick": 18,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": 1
+    }
+   },
+   {
+    "tick": 39,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 89,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 133,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 167,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 3
+    }
+   },
+   {
+    "tick": 251,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   }
+  ]
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "第一声炮响",
+   "tag": "入门 · 舰型与射界",
+   "tip": "击溃来敌。试着更换旗舰和接敌方向，比较同一距离下能开火的武器。Q 操作舷炮，G 使用本舰装置。",
+   "friends": [
+    "garden",
+    "swift",
+    "kite"
+   ],
+   "enemies": [
+    "crown",
+    "hive",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "weather": "fair",
+   "map": 0,
+   "wind": 1.08,
+   "seed": 8915,
+   "bearing": "exposed",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 188.23529411764707,
+    "dz": 0,
+    "enemyHeading": -1.5707963267948966
+   },
+   "rules": 6
+  },
+  "checks": [
+   {
+    "tick": 0,
+    "seed": 8915,
+    "digest": "385d7468b3b0d66fb2f963b6543f166c0b3c6ec135b569a073822a06e74589c7",
+    "n": 1
+   },
+   {
+    "tick": 18,
+    "seed": 3449936425,
+    "digest": "b30da54ea68af75a600cf22f284acab5d0b33690e4de25f2df0c03102da7da4e",
+    "n": 2
+   },
+   {
+    "tick": 39,
+    "seed": 2022989172,
+    "digest": "bcae9ab01ad5990f1444167c2af18496783e7ea3589cbcaea133f382b2668d64",
+    "n": 3
+   },
+   {
+    "tick": 89,
+    "seed": 23661200,
+    "digest": "ca4b6c730822262588fe64619acbc8f35cc6489078004920c7841730bd7e9fe0",
+    "n": 3
+   },
+   {
+    "tick": 133,
+    "seed": 23661200,
+    "digest": "50eca57340397abc86933dd8e15e6cb5670c519449c0132fcf47a78e1d53f06b",
+    "n": 3
+   },
+   {
+    "tick": 167,
+    "seed": 23661200,
+    "digest": "de1a07e603242944b942611a1cfe44d6df5c15e537d14ae0215160c99a40f564",
+    "n": 3
+   },
+   {
+    "tick": 251,
+    "seed": 1453719307,
+    "digest": "fbda8b861c632347c614a29aa3fa15a047e68c27f699c783fe3f029e19971c50",
+    "n": 3
+   },
+   {
+    "tick": 510,
+    "seed": 2944590085,
+    "digest": "257e3208ac99351ca4533cf4daca93dc228fe11f45cd542ee31b50a180d81603",
+    "n": 3
+   },
+   {
+    "tick": 950,
+    "seed": 2944590085,
+    "digest": "51bc33159f46809895b4e73772f8253f77f370a0b594db1baad6854711aa38f4",
+    "n": 3
+   },
+   {
+    "tick": 1800,
+    "seed": 2944590085,
+    "digest": "f9280d64711f65052a5ca98480dcabedaea76fb68606414d2301c518223f2d81",
+    "n": 3
+   }
+  ],
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 0
+    }
+   },
+   {
+    "tick": 18,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": 1
+    }
+   },
+   {
+    "tick": 39,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   }
+  ]
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "第一声炮响",
+   "tag": "入门 · 舰型与射界",
+   "tip": "击溃来敌。试着更换旗舰和接敌方向，比较同一距离下能开火的武器。Q 操作舷炮，G 使用本舰装置。",
+   "friends": [
+    "leviathan",
+    "swift",
+    "kite"
+   ],
+   "enemies": [
+    "crown",
+    "hive",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "weather": "fair",
+   "map": 0,
+   "wind": 1.08,
+   "seed": 8986,
+   "bearing": "line",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 0,
+    "dz": -188.23529411764707,
+    "enemyHeading": 0
+   },
+   "rules": 6
+  },
+  "checks": [
+   {
+    "tick": 0,
+    "seed": 8986,
+    "digest": "443358ee3596b6b28aa2d687df8b937604857005d3e4324403c3bb9c61ed0d14",
+    "n": 1
+   },
+   {
+    "tick": 18,
+    "seed": 51829251,
+    "digest": "d6214a2142a09a887a1b2de3f697eba1cc31a4813903cdde9908eec10aef5cfb",
+    "n": 2
+   },
+   {
+    "tick": 39,
+    "seed": 1525593721,
+    "digest": "5be0d4717b5acbf232589d123a0327d5352bca5907644b49adbd24279a619e67",
+    "n": 3
+   },
+   {
+    "tick": 89,
+    "seed": 2659642833,
+    "digest": "1321c3abd0cfcc7b7dff6abd74c833736aba4a5dd7e0b1f82cddb5649eeb2ca6",
+    "n": 4
+   },
+   {
+    "tick": 133,
+    "seed": 2659642833,
+    "digest": "58faea47644adad1e5315ef6156d02e9a9f17c820380984f9827a9afd566b183",
+    "n": 5
+   },
+   {
+    "tick": 167,
+    "seed": 1879976917,
+    "digest": "4cf746179c76b5ab22b09fdab77fbfca1710bf80c1fd539db1edd74312d6c027",
+    "n": 6
+   },
+   {
+    "tick": 251,
+    "seed": 4293190108,
+    "digest": "8cfa5f8f58c23f25f8795efbc0cc826562ecefaa946ea93530666f0eb7df2001",
+    "n": 7
+   },
+   {
+    "tick": 510,
+    "seed": 3493387968,
+    "digest": "cc15c715f0feaaed7465968fa1c6158bb335b59dad5e77173b3f124ade36ee57",
+    "n": 7
+   },
+   {
+    "tick": 950,
+    "seed": 1096772517,
+    "digest": "f552a12bac5faa0adc9c2d219701aafbbad425c4bf8425e2ba32fe12a3af8312",
+    "n": 7
+   },
+   {
+    "tick": 1800,
+    "seed": 231530470,
+    "digest": "a089071795d55c46559963a2e3e5057f70999f7f651db7977467a1d1ad4b8da6",
+    "n": 7
+   }
+  ],
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 0
+    }
+   },
+   {
+    "tick": 18,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": 1
+    }
+   },
+   {
+    "tick": 39,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 89,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 133,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": -1
+    }
+   },
+   {
+    "tick": 167,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 3
+    }
+   },
+   {
+    "tick": 251,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   }
+  ]
+ },
+ {
+  "spec": {
+   "id": "patrol",
+   "name": "盐滩私掠者",
+   "tip": "两艘轻型私掠船抢收渔网。先让炮手占到上风。",
+   "setup": "cross",
+   "goal": "rout",
+   "ai": "line",
+   "limit": 420,
+   "seed": 428381009,
+   "map": 0,
+   "weather": "sunset",
+   "wind": 5.497787143782138,
+   "strength": 1,
+   "friends": [
+    {
+     "id": 1,
+     "type": "kite",
+     "name": "青鸟",
+     "health": 1,
+     "paint": 0,
+     "skin": 0,
+     "mount": 0,
+     "work": "",
+     "keel": {
+      "monogram": "F8729473",
+      "stamp": 1700023881,
+      "source": "founder",
+      "batch": 0,
+      "serial": 0,
+      "pattern": 1945,
+      "yard": 7,
+      "wear": 45087,
+      "tone": 5,
+      "tune": 0,
+      "flag": 0,
+      "paint": 0,
+      "fit": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "star": 0,
+      "firstName": "青鸟"
+     },
+     "strain": 0,
+     "fit": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "division": 1
+    },
+    {
+     "id": 2,
+     "type": "swift",
+     "name": "追风",
+     "health": 1,
+     "paint": 2,
+     "skin": 0,
+     "mount": 0,
+     "work": "",
+     "keel": {
+      "monogram": "N5917186",
+      "stamp": 2576917186,
+      "source": "partner",
+      "batch": 0,
+      "serial": 0,
+      "pattern": 7460,
+      "yard": 4,
+      "wear": 110915,
+      "tone": 1,
+      "tune": 0,
+      "flag": 1,
+      "paint": 2,
+      "fit": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "star": 0
+     },
+     "strain": 0,
+     "fit": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "division": 1
+    },
+    {
+     "id": 4,
+     "type": "swift",
+     "name": "拾潮",
+     "health": 1,
+     "paint": 1,
+     "skin": 0,
+     "mount": 1,
+     "work": "",
+     "keel": {
+      "monogram": "N4669673",
+      "stamp": 7669673,
+      "source": "partner",
+      "batch": 0,
+      "serial": 1,
+      "pattern": 6364,
+      "yard": 3,
+      "wear": 104166,
+      "tone": 2,
+      "tune": 0,
+      "flag": 3,
+      "paint": 1,
+      "fit": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "star": 0
+     },
+     "strain": 0,
+     "fit": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "division": 2
+    }
+   ],
+   "enemies": [
+    "swift",
+    "freight"
+   ],
+   "form": "screen",
+   "rules": 6,
+   "battleId": "2440383479-1-1-428381009-patrol",
+   "cruise": true,
+   "approach": {
+    "lesson": false,
+    "dx": 136.37510148431898,
+    "dz": -117.49829067260157,
+    "heading": -0.641129840027995,
+    "enemyHeading": -2.8214280163975225,
+    "speed": 8.381142939882743,
+    "marine": true,
+    "stations": [
+     {
+      "serial": 1,
+      "dx": 0,
+      "dz": 0,
+      "h": -0.641129840027995,
+      "speed": 8.381142939882743
+     },
+     {
+      "serial": 2,
+      "dx": 27.24151343278436,
+      "dz": -162.22303317860883,
+      "h": -0.6431440928539249,
+      "speed": 8.325794515693342
+     },
+     {
+      "serial": 4,
+      "dx": -25.242749897020758,
+      "dz": 161.17972809893303,
+      "h": -0.6225904689798298,
+      "speed": 8.757832728273748
+     }
+    ],
+    "engines": [
+     {
+      "shaft": 8.47480140343824,
+      "wheel": -0.0881320398773934,
+      "rudder": -0.0067881656671831365
+     },
+     {
+      "shaft": 8.405194118957166,
+      "wheel": -0.10466016866663082,
+      "rudder": -0.009025910948064009
+     },
+     {
+      "shaft": 8.758096494908777,
+      "wheel": -0.0003093000970669234,
+      "rudder": -0.00002877601114374015
+     }
+    ],
+    "underWay": true,
+    "patrol": [
+     {
+      "type": "swift",
+      "dx": 0,
+      "dz": 0,
+      "h": -2.8214280163975225,
+      "speed": 9.061319033477737
+     },
+     {
+      "type": "freight",
+      "dx": 0,
+      "dz": -80,
+      "h": -2.8214280163975225,
+      "speed": 9.061319033477737
+     }
+    ],
+    "gear": 2
+   },
+   "officers": {
+    "v": 1,
+    "posts": [
+     {
+      "serial": 2,
+      "captain": "yan",
+      "tactic": "guard"
+     },
+     {
+      "serial": 4,
+      "captain": "maeve",
+      "tactic": "strike"
+     }
+    ]
+   }
+  },
+  "checks": [
+   {
+    "tick": 0,
+    "seed": 428381009,
+    "digest": "33f38913bd4de89ede364344a83093d1158f58bdf0710c5af588c32faaf42387",
+    "n": 1
+   },
+   {
+    "tick": 3,
+    "seed": 428381009,
+    "digest": "02720289db7245e5fa6efa36b990fcbb40be66b2faee3e2e444222b8fdf8d1ce",
+    "n": 2
+   },
+   {
+    "tick": 20,
+    "seed": 428381009,
+    "digest": "c884d7e5fc41e4428468e6e4a85aaa017982ac37c0701f98a4c8e4810a319954",
+    "n": 3
+   },
+   {
+    "tick": 35,
+    "seed": 428381009,
+    "digest": "b727b5ed7bba8a5edffaef18ea1ace08c9927b37c3a427d21986001783bb3ce4",
+    "n": 4
+   },
+   {
+    "tick": 66,
+    "seed": 806267002,
+    "digest": "6fecff7a7c41d3db9da8c01452f3dae131c8c0e51683222ed1635ad29dce02f5",
+    "n": 5
+   },
+   {
+    "tick": 142,
+    "seed": 2256713719,
+    "digest": "c5b2abdd3e30cfb641fca13532fba81a983568f542a565e9abc7bb9a1a9d9e4a",
+    "n": 5
+   },
+   {
+    "tick": 209,
+    "seed": 3019831967,
+    "digest": "0f7327ce78723a72315bdf54acbd2b933b743eb932e5ae848dffc7a3abe41ce1",
+    "n": 5
+   },
+   {
+    "tick": 612,
+    "seed": 2982216728,
+    "digest": "3ddc7ef8cc87bb8a4d4bbd24ddf16bf9d09fd95914bffc4bda433620b82ff585",
+    "n": 5
+   },
+   {
+    "tick": 839,
+    "seed": 3554784902,
+    "digest": "7f22bd5c725bb3748020bb126a886ba52124336e6022c8f243b7aa10381d3616",
+    "n": 5
+   }
+  ],
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "fire",
+    "args": {}
+   },
+   {
+    "tick": 3,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 20,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 0
+    }
+   },
+   {
+    "tick": 35,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": 1
+    }
+   },
+   {
+    "tick": 66,
+    "ids": [
+     1
+    ],
+    "key": "retreat",
+    "args": {}
+   }
+  ]
+ },
+ {
+  "spec": {
+   "id": "patrol",
+   "name": "盐滩私掠者",
+   "tip": "两艘轻型私掠船抢收渔网。先让炮手占到上风。",
+   "setup": "cross",
+   "goal": "rout",
+   "ai": "line",
+   "limit": 420,
+   "seed": 2082445366,
+   "map": 0,
+   "weather": "sunset",
+   "wind": 5.497787143782138,
+   "strength": 1,
+   "friends": [
+    {
+     "id": 1,
+     "type": "kite",
+     "name": "青鸟",
+     "health": 1,
+     "paint": 0,
+     "skin": 0,
+     "mount": 0,
+     "work": "",
+     "keel": {
+      "monogram": "F2975814",
+      "stamp": 3670825118,
+      "source": "founder",
+      "batch": 0,
+      "serial": 0,
+      "pattern": 5830,
+      "yard": 1,
+      "wear": 12245,
+      "tone": 3,
+      "tune": 0,
+      "flag": 0,
+      "paint": 0,
+      "fit": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "star": 0,
+      "firstName": "青鸟"
+     },
+     "strain": 0,
+     "fit": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "division": 1
+    },
+    {
+     "id": 2,
+     "type": "swift",
+     "name": "追风",
+     "health": 1,
+     "paint": 2,
+     "skin": 0,
+     "mount": 0,
+     "work": "",
+     "keel": {
+      "monogram": "N2384863",
+      "stamp": 1676384863,
+      "source": "partner",
+      "batch": 0,
+      "serial": 0,
+      "pattern": 2585,
+      "yard": 1,
+      "wear": 113159,
+      "tone": 0,
+      "tune": 0,
+      "flag": 1,
+      "paint": 2,
+      "fit": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "star": 0
+     },
+     "strain": 0,
+     "fit": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "division": 1
+    },
+    {
+     "id": 4,
+     "type": "swift",
+     "name": "拾潮",
+     "health": 1,
+     "paint": 1,
+     "skin": 0,
+     "mount": 1,
+     "work": "",
+     "keel": {
+      "monogram": "N3632376",
+      "stamp": 4245632376,
+      "source": "partner",
+      "batch": 0,
+      "serial": 1,
+      "pattern": 3680,
+      "yard": 2,
+      "wear": 119909,
+      "tone": 5,
+      "tune": 0,
+      "flag": 3,
+      "paint": 1,
+      "fit": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "star": 0
+     },
+     "strain": 0,
+     "fit": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "division": 2
+    }
+   ],
+   "enemies": [
+    "swift",
+    "freight"
+   ],
+   "form": "screen",
+   "rules": 6,
+   "battleId": "2440391714-1-1-2082445366-patrol",
+   "cruise": true,
+   "approach": {
+    "lesson": false,
+    "dx": 298.83778418616635,
+    "dz": -158.37328876959623,
+    "heading": -0.6219295864336729,
+    "enemyHeading": 3.129888736431326,
+    "speed": 12.014762152728881,
+    "marine": true,
+    "stations": [
+     {
+      "serial": 1,
+      "dx": 0,
+      "dz": 0,
+      "h": -0.6219295864336729,
+      "speed": 12.014762152728881
+     },
+     {
+      "serial": 2,
+      "dx": 27.223269639005366,
+      "dz": -162.17150274958578,
+      "h": -0.622136031094982,
+      "speed": 12.012528904295033
+     },
+     {
+      "serial": 4,
+      "dx": -26.192350230883903,
+      "dz": 161.54193378848714,
+      "h": -0.6218829962016592,
+      "speed": 12.01385497122298
+     }
+    ],
+    "engines": [
+     {
+      "shaft": 12.015,
+      "wheel": 0.00013652318000126484,
+      "rudder": 0.000012159321218195179
+     },
+     {
+      "shaft": 12.01306420158563,
+      "wheel": 0.00030730756037275584,
+      "rudder": 0.00004257569117603064
+     },
+     {
+      "shaft": 12.014084699359374,
+      "wheel": -0.00013187288210347197,
+      "rudder": -0.00001827022770321754
+     }
+    ],
+    "underWay": true,
+    "patrol": [
+     {
+      "type": "swift",
+      "dx": 0,
+      "dz": 0,
+      "h": 3.129888736431326,
+      "speed": 9.408883691707073
+     },
+     {
+      "type": "freight",
+      "dx": 0,
+      "dz": -80,
+      "h": 3.129888736431326,
+      "speed": 9.408883691707073
+     }
+    ],
+    "gear": 3
+   },
+   "officers": {
+    "v": 1,
+    "posts": [
+     {
+      "serial": 2,
+      "captain": "yan",
+      "tactic": "guard"
+     },
+     {
+      "serial": 4,
+      "captain": "maeve",
+      "tactic": "strike"
+     }
+    ]
+   }
+  },
+  "checks": [
+   {
+    "tick": 0,
+    "seed": 2082445366,
+    "digest": "77274ba0f6b56babd8da45a8ba93d1bf325f321e847f84b3597a43c3592090c7",
+    "n": 1
+   },
+   {
+    "tick": 3,
+    "seed": 2082445366,
+    "digest": "d028e03ea29f85624b37243216c63bd148cb5cd1648750d744fb2e279a89795e",
+    "n": 2
+   },
+   {
+    "tick": 20,
+    "seed": 2082445366,
+    "digest": "bda5554d761b28d5df04ebe19f9993b038d377192e8fecd35448d4bbbceab911",
+    "n": 3
+   },
+   {
+    "tick": 35,
+    "seed": 2082445366,
+    "digest": "6824bc9a03cbb99fefaab04d505f894e6a100dbd962e937481ed55deb0953d18",
+    "n": 4
+   },
+   {
+    "tick": 66,
+    "seed": 2082445366,
+    "digest": "2d7a1196363aa06f8bccabcdb31f320ee7f66adcd65b2132fc96f16519a39502",
+    "n": 5
+   },
+   {
+    "tick": 142,
+    "seed": 459809836,
+    "digest": "2aa60f5cfad6aab179ac5059b4e2e79650ea242617079a2263854f976daeecc5",
+    "n": 5
+   },
+   {
+    "tick": 209,
+    "seed": 3462759456,
+    "digest": "bae2e17168686ebc462d47a99a977ca21c370811d88f779c16606ad2b4e4ea80",
+    "n": 5
+   },
+   {
+    "tick": 612,
+    "seed": 2528804608,
+    "digest": "84b85c8152e4161446317d8c9dd3a996025c41270531415ef2d20321c5daa6f9",
+    "n": 5
+   },
+   {
+    "tick": 1150,
+    "seed": 905309755,
+    "digest": "485f77702075078dbe91ba7c6c100ef2f1f7a120dbf8f7ee879745fb0f587d84",
+    "n": 5
+   },
+   {
+    "tick": 1166,
+    "seed": 3525279647,
+    "digest": "07919d995b11af1874391d884f079f0700cda80be5617aa5c6988e2b6cd3d7c8",
+    "n": 5
+   }
+  ],
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "fire",
+    "args": {}
+   },
+   {
+    "tick": 3,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 20,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 0
+    }
+   },
+   {
+    "tick": 35,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": 1
+    }
+   },
+   {
+    "tick": 66,
+    "ids": [
+     1
+    ],
+    "key": "retreat",
+    "args": {}
+   }
+  ]
+ },
+ {
+  "spec": {
+   "id": "patrol",
+   "name": "盐滩私掠者",
+   "tip": "两艘轻型私掠船抢收渔网。先让炮手占到上风。",
+   "setup": "cross",
+   "goal": "rout",
+   "ai": "line",
+   "limit": 420,
+   "seed": 390393687,
+   "map": 0,
+   "weather": "fair",
+   "wind": 5.497787143782138,
+   "strength": 1,
+   "friends": [
+    {
+     "id": 1,
+     "type": "kite",
+     "name": "青鸟",
+     "health": 1,
+     "paint": 0,
+     "skin": 0,
+     "mount": 0,
+     "work": "",
+     "keel": {
+      "monogram": "F5347489",
+      "stamp": 3574624749,
+      "source": "founder",
+      "batch": 0,
+      "serial": 0,
+      "pattern": 5255,
+      "yard": 4,
+      "wear": 46064,
+      "tone": 3,
+      "tune": 0,
+      "flag": 0,
+      "paint": 0,
+      "fit": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "star": 0,
+      "firstName": "青鸟"
+     },
+     "strain": 0,
+     "fit": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "division": 1
+    },
+    {
+     "id": 2,
+     "type": "swift",
+     "name": "追风",
+     "health": 1,
+     "paint": 2,
+     "skin": 0,
+     "mount": 0,
+     "work": "",
+     "keel": {
+      "monogram": "N8875362",
+      "stamp": 4288875362,
+      "source": "partner",
+      "batch": 0,
+      "serial": 0,
+      "pattern": 2922,
+      "yard": 7,
+      "wear": 143818,
+      "tone": 1,
+      "tune": 0,
+      "flag": 1,
+      "paint": 2,
+      "fit": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "star": 0
+     },
+     "strain": 0,
+     "fit": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "division": 1
+    },
+    {
+     "id": 4,
+     "type": "swift",
+     "name": "拾潮",
+     "health": 1,
+     "paint": 1,
+     "skin": 0,
+     "mount": 1,
+     "work": "",
+     "keel": {
+      "monogram": "N2163081",
+      "stamp": 3867163081,
+      "source": "partner",
+      "batch": 0,
+      "serial": 1,
+      "pattern": 6742,
+      "yard": 1,
+      "wear": 131143,
+      "tone": 5,
+      "tune": 0,
+      "flag": 3,
+      "paint": 1,
+      "fit": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "star": 0
+     },
+     "strain": 0,
+     "fit": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "division": 2
+    }
+   ],
+   "enemies": [
+    "swift",
+    "freight"
+   ],
+   "form": "screen",
+   "rules": 6,
+   "battleId": "2440412568-1-1-390393687-patrol",
+   "cruise": true,
+   "approach": {
+    "lesson": true,
+    "dx": 298.99571698935733,
+    "dz": -158.45408558787204,
+    "heading": -0.6219458061419623,
+    "enemyHeading": 3.129619836908912,
+    "speed": 12.01473091394435,
+    "marine": true,
+    "stations": [
+     {
+      "serial": 1,
+      "dx": 0,
+      "dz": 0,
+      "h": -0.6219458061419623,
+      "speed": 12.01473091394435
+     },
+     {
+      "serial": 2,
+      "dx": 27.220680036082285,
+      "dz": -162.17192434844702,
+      "h": -0.6221526235763726,
+      "speed": 12.012527081524915
+     },
+     {
+      "serial": 4,
+      "dx": -26.189751606656728,
+      "dz": 161.54235154163376,
+      "h": -0.6218989763210203,
+      "speed": 12.0138547187925
+     }
+    ],
+    "engines": [
+     {
+      "shaft": 12.015,
+      "wheel": 0.00015445409080608837,
+      "rudder": 0.000013756322578759999
+     },
+     {
+      "shaft": 12.013063288177689,
+      "wheel": 0.0003078296373680804,
+      "rudder": 0.000042648021934493226
+     },
+     {
+      "shaft": 12.01408473037592,
+      "wheel": -0.0001320355913758666,
+      "rudder": -0.00001829277013505536
+     }
+    ],
+    "underWay": true,
+    "patrol": [
+     {
+      "type": "swift",
+      "dx": 0,
+      "dz": 0,
+      "h": 3.129619836908912,
+      "speed": 9.40353074757694
+     },
+     {
+      "type": "freight",
+      "dx": 0,
+      "dz": -80,
+      "h": 3.129619836908912,
+      "speed": 9.40353074757694
+     }
+    ],
+    "gear": 3
+   },
+   "officers": {
+    "v": 1,
+    "posts": [
+     {
+      "serial": 2,
+      "captain": "yan",
+      "tactic": "guard"
+     },
+     {
+      "serial": 4,
+      "captain": "maeve",
+      "tactic": "strike"
+     }
+    ]
+   }
+  },
+  "checks": [
+   {
+    "tick": 0,
+    "seed": 3596210772,
+    "digest": "669bec63541431e9b50d4c93a0bcd8913962c9a8d3ed767e434d6505b335c3da",
+    "n": 1
+   },
+   {
+    "tick": 3,
+    "seed": 1933998267,
+    "digest": "302df08ee4c8c9c29206aeef4aadc082bf189aa8338b329926a5ac3e8f717a37",
+    "n": 2
+   },
+   {
+    "tick": 20,
+    "seed": 488132949,
+    "digest": "1861d79133943b8be1ebf092e6d71bde793a18a4b3859fb0f7a6fe363dcc8a1d",
+    "n": 3
+   },
+   {
+    "tick": 35,
+    "seed": 2921372186,
+    "digest": "ddd2aed5e8d809eaa8519abbe1f61f9ca555c96601a6750357bdc1bc9afa7d52",
+    "n": 4
+   },
+   {
+    "tick": 66,
+    "seed": 3493843192,
+    "digest": "aa1cb2f72fbb04e71abf6c27f184eabf688dea1e7d985887947db52112c7c026",
+    "n": 5
+   },
+   {
+    "tick": 142,
+    "seed": 1998144347,
+    "digest": "988d1adb996e3c580c0e451d995aef7b19cdbb4d53096f0a2933df1b1da20c71",
+    "n": 5
+   },
+   {
+    "tick": 209,
+    "seed": 799614033,
+    "digest": "d801fd1d51150d23a5aa39d1e30c024bdfdc0aec80f9e51243d2a48e1130da54",
+    "n": 5
+   },
+   {
+    "tick": 568,
+    "seed": 4236088999,
+    "digest": "9f1fe2b5fff42ec351f379407f1b10b5b3b1d5b9d76c54440b3d8deb13bda72c",
+    "n": 5
+   }
+  ],
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "fire",
+    "args": {}
+   },
+   {
+    "tick": 3,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 20,
+    "ids": [
+     1
+    ],
+    "key": "gear",
+    "args": {
+     "value": 0
+    }
+   },
+   {
+    "tick": 35,
+    "ids": [
+     1
+    ],
+    "key": "helm",
+    "args": {
+     "value": 1
+    }
+   },
+   {
+    "tick": 66,
+    "ids": [
+     1
+    ],
+    "key": "retreat",
+    "args": {}
+   }
+  ]
+ }
+]

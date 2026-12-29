@@ -1,0 +1,43 @@
+/* The voyage frame is scaled by main.resize. Keep both printed surfaces
+   and every native hit box on the same 1440 / 810 coordinate system. */
+#crossDesk {
+ position:absolute;inset:0;z-index:13;display:grid;place-items:center;
+ background:#03111dea;pointer-events:auto;outline:none;overscroll-behavior:contain
+}
+#crossDesk .starPanel {
+ position:relative;aspect-ratio:1440 / 810;
+ width:min(1440px,calc(var(--sW,100vw) - 36px),calc((var(--sH,100vh) - 36px) * 16 / 9));
+ background:#081e2c;box-shadow:0 24px 80px #010911b5,0 0 0 3px #041621;
+ container-type:inline-size;isolation:isolate;touch-action:none
+}
+#crossDesk canvas,#crossDesk [data-star] {
+ position:absolute;display:block;margin:0;padding:0;box-sizing:border-box;
+ border:0;border-radius:0;touch-action:none;user-select:none
+}
+#crossFace {inset:0;width:100%;height:100%;pointer-events:none}
+#crossSheet {background:#082534;outline:none;cursor:grab}
+#crossDesk [data-star] {
+ background:transparent;outline:none;box-shadow:none;transition:none;
+ cursor:pointer;-webkit-tap-highlight-color:transparent
+}
+#crossDesk [data-star^="rail"] {cursor:ew-resize}
+#crossDesk button[data-star]:disabled {cursor:default;filter:none;opacity:1}
+#crossDesk [data-star]:not(:disabled):hover {background:#b5fff117}
+#crossDesk button[data-star]:not(:disabled):active {background:#ffe2a933}
+#crossDesk [data-star]:focus-visible,#crossSheet:focus-visible {
+ outline:2px solid #fff1bb;outline-offset:-3px
+}
+/* The graduated windows on the plate carry the engraved numbers.
+   During editing the real text box replaces one window, preserving
+   native selection, IME, paste and accessibility behaviour. */
+#crossDesk input[data-star] {
+ color:transparent;caret-color:transparent;cursor:text;
+ text-align:center;user-select:text;font:600 1.67cqw/1 Consolas,monospace
+}
+#crossDesk input[data-star]:focus,#crossDesk input[data-star]:focus:hover {
+ background:#153c4b;color:#fff4d1;caret-color:#ffeab8;outline:2px solid #fff1bb;outline-offset:-2px
+}
+#crossDesk input[data-star]:disabled {pointer-events:none}
+#crossDesk .starSpeech {
+ position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap
+}

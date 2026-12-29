@@ -1,0 +1,568 @@
+[
+  {
+    "spec": {
+      "id": "patrol",
+      "name": "盐滩私掠者",
+      "tip": "两艘轻型私掠船抢收渔网。先让炮手占到上风。",
+      "setup": "cross",
+      "goal": "rout",
+      "ai": "line",
+      "limit": 420,
+      "seed": 2089867868,
+      "map": 0,
+      "weather": "fair",
+      "wind": 5.497787143782138,
+      "strength": 1,
+      "friends": [
+        {
+          "id": 1,
+          "type": "kite",
+          "name": "青鸟",
+          "health": 1,
+          "paint": 0,
+          "skin": 0,
+          "mount": 0,
+          "work": "",
+          "starFit": 0,
+          "keel": {
+            "monogram": "F3912681",
+            "stamp": 4154912681,
+            "source": "founder",
+            "batch": 0,
+            "serial": 0,
+            "pattern": 7300,
+            "yard": 2,
+            "wear": 46999,
+            "tone": 2,
+            "tune": 0,
+            "flag": 0,
+            "paint": 0,
+            "fit": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "star": 0
+          },
+          "strain": 0,
+          "fit": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "division": 1
+        },
+        {
+          "id": 2,
+          "type": "swift",
+          "name": "追风",
+          "health": 1,
+          "paint": 2,
+          "skin": 0,
+          "mount": 0,
+          "work": "",
+          "keel": {
+            "monogram": "N6670074",
+            "stamp": 2405670074,
+            "source": "partner",
+            "batch": 0,
+            "serial": 0,
+            "pattern": 5121,
+            "yard": 5,
+            "wear": 140822,
+            "tone": 0,
+            "tune": 0,
+            "flag": 0,
+            "paint": 2,
+            "fit": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "star": 0
+          },
+          "strain": 0,
+          "fit": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "division": 1
+        },
+        {
+          "id": 4,
+          "type": "winch",
+          "name": "拉锚",
+          "health": 1,
+          "paint": 1,
+          "skin": 0,
+          "mount": 0,
+          "work": "",
+          "keel": {
+            "monogram": "N8956148",
+            "stamp": 1054956148,
+            "source": "partner",
+            "batch": 0,
+            "serial": 0,
+            "pattern": 517,
+            "yard": 7,
+            "wear": 150187,
+            "tone": 1,
+            "tune": 0,
+            "flag": 1,
+            "paint": 1,
+            "fit": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "star": 0
+          },
+          "strain": 0,
+          "fit": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "division": 2
+        }
+      ],
+      "enemies": [
+        "swift",
+        "freight"
+      ],
+      "form": "wedge",
+      "cruise": true
+    },
+    "trace": [
+      [
+        0,
+        [
+          [
+            -74,
+            95,
+            0,
+            510
+          ],
+          [
+            -172.1094,
+            159.6554,
+            0,
+            290
+          ],
+          [
+            -172.1094,
+            30.3446,
+            0,
+            510
+          ]
+        ]
+      ],
+      [
+        500,
+        [
+          [
+            191.1273,
+            113.4173,
+            0.0693,
+            447.9687
+          ],
+          [
+            65.8554,
+            107.1402,
+            0.0286,
+            290
+          ],
+          [
+            -31.0944,
+            65.429,
+            1.3003,
+            344.119
+          ]
+        ]
+      ],
+      [
+        1250,
+        [
+          [
+            264.4863,
+            118.5073,
+            0.0693,
+            447.9687
+          ],
+          [
+            138.0197,
+            110.418,
+            0.0693,
+            290
+          ],
+          [
+            123.2481,
+            -15.9807,
+            -1.7613,
+            320.0075
+          ]
+        ]
+      ]
+    ],
+    "commands": [
+      {
+        "tick": 0,
+        "ids": [
+          1
+        ],
+        "key": "fire",
+        "args": {}
+      },
+      {
+        "tick": 0,
+        "ids": [
+          1,
+          2,
+          3
+        ],
+        "key": "course",
+        "args": {
+          "p": {
+            "x": 286,
+            "z": 120
+          },
+          "form": "wake"
+        }
+      },
+      {
+        "tick": 1390,
+        "ids": [
+          1,
+          2,
+          3
+        ],
+        "key": "auto",
+        "args": {
+          "value": true
+        }
+      }
+    ],
+    "tick": 1924,
+    "won": true,
+    "reason": "敌舰全部失去战斗力",
+    "ships": [
+      [
+        1,
+        "safe",
+        447.9687
+      ],
+      [
+        2,
+        "safe",
+        290
+      ],
+      [
+        4,
+        "safe",
+        91.9723
+      ],
+      [
+        4,
+        "disabled",
+        0
+      ],
+      [
+        5,
+        "disabled",
+        0
+      ]
+    ]
+  },
+  {
+    "spec": {
+      "id": "patrol",
+      "name": "雾中截邮队",
+      "tip": "对方躲在岛链后。用火箭弹和照明弹支援穿插。",
+      "setup": "reef",
+      "goal": "flag",
+      "ai": "normal",
+      "limit": 420,
+      "seed": 2089867868,
+      "map": 0,
+      "weather": "sunset",
+      "wind": 5.497787143782138,
+      "strength": 1,
+      "friends": [
+        {
+          "id": 1,
+          "type": "kite",
+          "name": "青鸟",
+          "health": 1,
+          "paint": 0,
+          "skin": 0,
+          "mount": 0,
+          "work": "",
+          "starFit": 0,
+          "keel": {
+            "monogram": "F3912681",
+            "stamp": 4154912681,
+            "source": "founder",
+            "batch": 0,
+            "serial": 0,
+            "pattern": 7300,
+            "yard": 2,
+            "wear": 46999,
+            "tone": 2,
+            "tune": 0,
+            "flag": 0,
+            "paint": 0,
+            "fit": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "star": 0
+          },
+          "strain": 0,
+          "fit": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "division": 1
+        },
+        {
+          "id": 2,
+          "type": "swift",
+          "name": "追风",
+          "health": 1,
+          "paint": 2,
+          "skin": 0,
+          "mount": 0,
+          "work": "",
+          "keel": {
+            "monogram": "N6670074",
+            "stamp": 2405670074,
+            "source": "partner",
+            "batch": 0,
+            "serial": 0,
+            "pattern": 5121,
+            "yard": 5,
+            "wear": 140822,
+            "tone": 0,
+            "tune": 0,
+            "flag": 0,
+            "paint": 2,
+            "fit": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "star": 0
+          },
+          "strain": 0,
+          "fit": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "division": 1
+        },
+        {
+          "id": 4,
+          "type": "winch",
+          "name": "拉锚",
+          "health": 1,
+          "paint": 1,
+          "skin": 0,
+          "mount": 0,
+          "work": "",
+          "keel": {
+            "monogram": "N8956148",
+            "stamp": 1054956148,
+            "source": "partner",
+            "batch": 0,
+            "serial": 0,
+            "pattern": 517,
+            "yard": 7,
+            "wear": 150187,
+            "tone": 1,
+            "tune": 0,
+            "flag": 1,
+            "paint": 1,
+            "fit": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "star": 0
+          },
+          "strain": 0,
+          "fit": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "division": 2
+        }
+      ],
+      "enemies": [
+        "weaver",
+        "manta",
+        "kite",
+        "swift"
+      ],
+      "form": "wedge",
+      "cruise": true
+    },
+    "trace": [
+      [
+        0,
+        [
+          [
+            -386,
+            33,
+            0,
+            510
+          ],
+          [
+            -497.488,
+            106.472,
+            0,
+            290
+          ],
+          [
+            -386,
+            277,
+            0,
+            510
+          ]
+        ]
+      ],
+      [
+        500,
+        [
+          [
+            -48.1391,
+            76.1045,
+            0.1306,
+            510
+          ],
+          [
+            -173.2703,
+            61.5027,
+            0.1076,
+            290
+          ],
+          [
+            -276.0961,
+            58.9677,
+            -1.425,
+            510
+          ]
+        ]
+      ],
+      [
+        1250,
+        [
+          [
+            204.7515,
+            112.0437,
+            0.1006,
+            0
+          ],
+          [
+            157.5523,
+            92.8276,
+            -0.0401,
+            156.4224
+          ],
+          [
+            -35.533,
+            99.3947,
+            0.2634,
+            499.7064
+          ]
+        ]
+      ]
+    ],
+    "commands": [
+      {
+        "tick": 0,
+        "ids": [
+          1,
+          2,
+          3
+        ],
+        "key": "course",
+        "args": {
+          "p": {
+            "x": 286,
+            "z": 120
+          },
+          "form": "wake"
+        }
+      },
+      {
+        "tick": 1390,
+        "ids": [
+          1,
+          2,
+          3
+        ],
+        "key": "auto",
+        "args": {
+          "value": true
+        }
+      }
+    ],
+    "tick": 3121,
+    "won": false,
+    "reason": "主力全部瘫痪",
+    "ships": [
+      [
+        1,
+        "disabled",
+        0
+      ],
+      [
+        2,
+        "disabled",
+        0
+      ],
+      [
+        4,
+        "disabled",
+        0
+      ],
+      [
+        4,
+        "safe",
+        203.3958
+      ],
+      [
+        5,
+        "safe",
+        418.1119
+      ],
+      [
+        6,
+        "safe",
+        354.173
+      ],
+      [
+        7,
+        "disabled",
+        0
+      ]
+    ]
+  }
+]

@@ -1,0 +1,89 @@
+/* The active ship and the next interaction stay visible. Rosters, routes
+   and accounts are read on demand and never advance the simulation. */
+#voyage .navBrand{padding-right:28px;gap:9px}
+#voyage .navBrand>div{flex:1;min-width:0}
+#voyage .navBrand strong{font-size:22px;letter-spacing:.025em;white-space:nowrap}
+#voyage .navBrand small{font-size:14px;line-height:1.4}
+#frame .journeyPin{
+ display:flex;align-items:center;justify-content:center;gap:5px;flex:none;
+ color:var(--gold);font-size:16px;line-height:1;white-space:nowrap;
+ padding:11px 9px;background:linear-gradient(#28505a,#092a33);border:1px solid #ad925d;
+ border-radius:19px 6px;box-shadow:inset 0 0 0 2px #102b31
+}
+#frame .journeyPin kbd{padding:2px 4px;font:14px var(--num)}
+#frame .journeyPin:is(:hover,:focus-visible){border-color:#ffe4aa;color:#fff9d8}
+#frame .page-port .companyBrand{width:234px}
+#frame .page-port .companyBrand h3{max-width:159px}
+#frame .page-port .resourceBar{max-width:calc(100% - 760px)}
+#frame .page-port .resourceBar button{padding-inline:11px}
+#voyage .navBrand:has(.journeyPin){padding:8px 29px 8px 7px;gap:12px;height:80px}
+#voyage .navBrand:has(.journeyPin) .crest{width:68px;height:68px;flex:none}
+#voyage .navBrand:has(.journeyPin) small{display:block;line-height:1.22}
+#voyage .navBrand:has(.journeyPin) strong{line-height:1.25}
+#frame #voyage .journeyPin{padding:8px;gap:4px}
+#voyage .navBrand:has(.journeyPin) strong{display:block;overflow:hidden;text-overflow:ellipsis}
+.taskHeading,.firstHistory summary{margin:15px 0 0;font:600 18px var(--title);color:var(--gold)}
+.firstHistory{margin-bottom:15px}
+.firstHistory summary{cursor:pointer}
+.taskRow{display:flex;gap:13px;align-items:center;padding:10px 7px;border-bottom:1px solid #a3cbc533;font-size:17px}
+.taskRow>b,.taskRow>.ico{color:var(--gold)}
+.taskRow>span,.taskBills{flex:1}
+.taskBill{display:grid;grid-template-columns:1fr 1.55fr auto;gap:12px;align-items:center;padding-block:3px}
+.taskBill small{color:#b6d1d2;font-size:15px}
+#voyage .journeyPin .ico{margin:0}
+.quietPanel .navFleet{padding:10px 18px 18px}
+.quietPanel .navFleetRows{display:flex;gap:9px;align-items:center;padding-top:8px;margin-top:5px}
+.quietPanel .navFleetRows div{display:grid;grid-template-columns:51px;grid-template-rows:26px 5px;gap:4px;height:auto}
+.quietPanel .navFleetRows div .gauge{margin:0;height:4px}
+.quietPanel .navFleetRows div .fleetPortrait{width:51px;height:28px}
+.navHold{margin-left:auto;display:flex;align-items:center;gap:5px;color:#d9e4d9;line-height:1.25;font-size:15px;font-variant-numeric:tabular-nums}
+#navPanel .seaRoster img{width:130px}
+#navPanel .seaOfficer{font-size:15px;color:var(--gold)}
+#navPanel .navLegend{gap:26px}
+#navPanel .navLegend span:last-child{color:var(--gold)}
+#navPanel .navLegend span:nth-child(4){color:var(--red)}
+.routeSteps{list-style:none;display:flex;flex-direction:column;margin:12px 0 16px;padding:0 0 0 3px}
+.routeSteps li{display:flex;position:relative;gap:17px;align-items:center;padding:12px 14px}
+.routeSteps li.here{background:linear-gradient(110deg,#80612e4d,transparent 93%);border-radius:27px 0 0 27px}
+.routeSteps li>b{display:grid;place-items:center;border-radius:50%;width:35px;height:35px;border:1px solid #64818b;background:#071e2b;color:#88aaa9;font:18px var(--num);flex-shrink:0}
+.routeSteps li:not(:last-child):after{content:'';position:absolute;left:30px;top:calc(50% + 18px);height:calc(100% - 36px);border-left:1px dashed #bba5717a}
+.routeSteps li.complete>b{background:#165453;color:#8df4d8;border-color:#55b3a9}
+.routeSteps .here>b{color:var(--gold);border-color:var(--gold)}
+.routeSteps summary{cursor:pointer;pointer-events:auto;font-size:17px;color:#b4cbd0}
+.routeSteps summary:hover,.routeSteps details[open] summary{color:var(--gold)}
+.routeSteps .here small{color:#f3ebd4;font-size:18px}
+.routeSteps strong{font-size:19px;color:#ddede7;font-weight:500}
+.routeSteps .here strong,.arrivalLesson b{color:var(--gold)}
+.routeSteps small{display:block;font-size:16px;color:#b4cbd0;line-height:1.57}
+.firstReceipt{border-block:1px solid var(--edge);margin:16px 0;padding:12px;background:#08202ecf}
+.firstReceipt .row{padding:7px;font-size:18px;font-variant-numeric:tabular-nums}
+.arrivalLesson{background:linear-gradient(135deg,#09665e47,transparent);padding:18px 18px 6px;border-left:2px solid var(--gold)}
+.arrivalLesson p{font-size:17px;margin-top:10px;line-height:1.65}
+.briefResources button{white-space:nowrap}
+#frame .portVault .resourceBar{position:static;transform:none;width:100%;max-width:none;justify-content:space-around;display:flex;margin:0 auto 16px}
+#frame .portVault .resourceBar button{padding-inline:12px}
+#frame .portVault .resourceBar button span{font-size:18px}
+#frame .modal-portServices .extraServices button{padding:6px 12px}
+#frame .modal-portServices .extraServices b{min-width:104px}
+#frame .currentQuick>.btn:not(.iconOnly){padding-inline:11px}
+
+#frame .dockPins>.shortStory{width:auto;align-self:flex-end;padding:7px 16px;border-radius:9px;min-height:40px;color:var(--pale);background:#082536ef}
+#frame .dockPins>.shortStory>.ico{position:static;translate:none;transform:none}
+#frame:has(.modalCard) #notices{top:auto;bottom:15px;gap:4px}
+#frame:has(.modalCard) #notices>div{padding-block:5px}
+#frame:has(.modalCard) #notices>div:not(:last-child){display:none}
+
+#navPanel .seaOfficer{display:flex;gap:13px;align-items:center;width:158px;flex-shrink:0}
+#navPanel .seaOfficer small{display:block;color:var(--light);font-size:15px;line-height:1.6}
+#navPanel .seaRoster h3{overflow-wrap:anywhere}
+#frame .navBrand.eliteEncounter>.marinerFace{height:55px;width:55px;outline:2px solid #efb065;box-shadow:0 0 0 5px #412532,0 0 0 6px #cc8448}
+#frame .navBrand.eliteEncounter strong{font-size:22px;letter-spacing:.02em;color:#ffdcaa}
+.berthPicker{font-size:16px;color:#bfdad3;display:flex;gap:10px;align-items:center}
+.berthPicker select{width:237px;text-overflow:ellipsis}
+.shorePages{padding:3px 18px 8px 4px}
+.shorePages section{border-left:3px solid #d3b06e;background:linear-gradient(92deg,#22414d,transparent);padding:12px 18px;margin:5px 0 7px}
+.shorePages section small,.shorePages article b{color:#f5d596;font-size:17px;letter-spacing:.06em}
+.shorePages p{line-height:1.75;margin:7px 0 0}
+.shorePages article{padding:18px 14px;border-bottom:1px dashed #8ca69e61}
+.shorePages article>small{float:right;color:#9cc5c2}
+.shorePages article>p{color:#c9dce1}

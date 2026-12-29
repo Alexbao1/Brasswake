@@ -1,0 +1,159 @@
+/* A portrait can be read at two distances. Cards use complete silhouettes,
+   while bridge rosters use face details. Neither layer stretches the panels. */
+#frame .modalCard:is(.modal-officers,.modal-signals,.modal-bonds,.modal-captains,.modal-profile){
+ width:min(1110px,94%);height:750px;max-height:91%;padding:30px 36px 26px;
+ background:radial-gradient(ellipse at 8% 8%,#14515a76,transparent 60%),linear-gradient(149deg,#102f3b,#061924 69%,#112b35);
+ box-shadow:inset 0 0 0 5px #061b26,inset 0 0 0 6px #dbb97150,0 28px 80px #01070ede;
+}
+#frame .modalCard.modal-profile{width:1000px;height:758px}
+#frame .modalCard.modal-captains{width:1060px;height:789px}
+.watchTitle,.watchFoot,.watchStrip,.signalChoice,.dutyRow{display:flex;align-items:center;gap:14px}
+#frame .modalCard>.watchTitle{padding-right:55px;margin:0 0 17px;min-height:38px}
+.watchTitle p,.watchFoot small,.marinerNote,.bondGrid small{color:#b6cdd0;line-height:1.65}
+.watchTitle h2{font-size:29px;flex-shrink:0;color:var(--gold);letter-spacing:.08em}
+.watchFoot{padding-top:17px;border-top:1px solid #edc6923d;margin-top:14px;flex-shrink:0}
+.watchFoot>.primary{min-width:126px}
+.watchColumns{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:0;gap:24px}
+.watchList{display:flex;flex-direction:column;min-height:0;padding:12px;gap:11px;border:1px solid var(--line);background:#071d2999}
+.watchColumns>section{min-width:0;padding:3px 14px 4px 0}
+.dutyRow{width:100%;text-align:left;padding:11px 10px;border:1px solid transparent;border-bottom-color:var(--line);gap:11px}
+.dutyRow .shipPic{width:52px;height:51px;object-fit:contain}
+.dutyRow.on{border-color:#bddecc60;background:linear-gradient(105deg,#26727870,#2a6b7945);box-shadow:inset 3px 0 #f0cb8e}
+.dutyRow b,.dutyRow small,.dutyRow strong,.signalChoice b,.signalChoice small,.marinerCard b,.marinerCard small{display:block}
+.dutyRow span{min-width:0;flex:1}
+.dutyRow b,.dutyRow small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.dutyRow b{color:var(--pale);font-weight:500;font-size:18px}
+.dutyRow small,.signalChoice small{color:#c1d8d9;font-size:15px}
+.dutyRow strong,.signalChoice strong{font-size:15px;color:var(--gold);font-weight:500}
+.dutyRow>.ico{color:#abcfc7;flex-shrink:0}
+.dutyRow .gauge{display:block;height:4px;margin-top:7px}
+.marinerFace,.marinerPoster{display:block;position:relative;overflow:hidden;background:#0a1b26;isolation:isolate;
+ outline:1px solid #ebb766ae;box-shadow:0 4px 16px #030b1380;flex-shrink:0}
+.marinerFace{height:48px;width:48px;border-radius:50%}
+.marinerFace>i,.marinerPoster>i{position:absolute;inset:-1px;display:block;background-repeat:no-repeat}
+.marinerFace>i{inset:-3%}
+.marinerPoster{aspect-ratio:1/2}
+.marinerPoster>i{inset:-.25%}
+.reliefFace{display:grid;place-items:center;color:var(--gold)}
+.staffCard{display:grid;grid-template-columns:128px 1fr;gap:22px;align-items:center;margin:15px 0 19px;padding:13px;background:#091c27bd;border-block:1px solid var(--line)}
+.staffCard .marinerPoster{width:128px}
+.staffCard .watchStrip>h3{font-size:25px;letter-spacing:.07em}
+#frame .staffCard .actions{justify-content:start;gap:8px;margin-top:13px}
+.watchStrip{min-height:32px;flex-wrap:wrap;gap:10px}
+.watchStrip h3{font-size:22px}
+.marinerNote{font-size:16px;margin:8px 0 10px}
+.watchTraits{display:flex;gap:10px;justify-content:space-between;border-block:1px solid var(--line);padding:10px 0}
+.watchTraits span{flex:1;font-size:14px;color:#a6c0c5}
+.watchTraits b{display:block;font-size:18px;font-weight:500;color:#f5d59e;line-height:1.5;font-variant-numeric:tabular-nums}
+.standingChoices{display:flex;gap:9px}
+.standingChoices>.btn{flex:1}
+.captainShipArt{height:307px;display:grid;place-items:center;background:radial-gradient(#2f848753,transparent 70%)}
+.captainShipArt .shipPic{width:90%;height:288px;object-fit:contain;filter:drop-shadow(2px 10px 10px #020b1199)}
+.rosterTabs{padding:0 14px 12px 0}
+.marinerShelf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 16px;padding:5px 6px 12px;justify-items:center}
+.marinerShelf.common{grid-template-columns:repeat(4,minmax(0,1fr));max-width:782px;margin:auto}
+.marinerCard{width:100%;display:flex;align-items:center;gap:5px;flex-direction:column;position:relative;color:var(--pale);background:#071b25a1;box-shadow:inset 0 0 0 1px #d6c28c48;padding:7px;transition:background .16s ease}
+.marinerCard .marinerPoster{height:193px;border-radius:34px 34px 4px 4px}
+.marinerCard.waiting{box-shadow:inset 0 0 0 1px #87efd7;background:linear-gradient(180deg,#1b535341,#17655a70)}
+.marinerCard.posted:before,.marinerCard.waiting:before{content:'✦';color:var(--gold);font-size:18px;position:absolute;top:12px;right:6px;z-index:1}
+.marinerCard.waiting:before{color:#82ffda}
+.marinerCard b{font:19px/1.35 var(--title);letter-spacing:.09em}
+.marinerCard small{font-size:14px;color:#b6cdd0}
+.marinerCard.waiting small{color:#85ead1}
+.marinerCard:hover,.signalChoice:enabled:hover,.dutyRow:hover{background-color:#2f656b99;outline:1px solid var(--gold);outline-offset:-1px}
+.profileRoom{display:grid;grid-template-columns:300px 1fr;min-height:0;gap:32px}
+.profileRoom>.inspectPoster{height:100%;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;cursor:zoom-in;background:none;padding:0;border:none}
+.inspectPoster>.marinerPoster{width:auto;height:min(600px,calc(100% - 40px));border-radius:105px 105px 5px 5px;outline-offset:5px}
+.inspectPoster>span{display:flex;align-items:center;gap:8px;color:#c6d4cc;font-size:15px}
+.inspectPoster:hover>span,.inspectPoster:focus-visible>span{color:var(--gold)}
+.inspectPoster:hover>.marinerPoster,.inspectPoster:focus-visible>.marinerPoster{outline:2px solid var(--gold)}
+.leadSlip{margin-top:18px;border-block:1px solid #dabc7845;padding:16px;background:linear-gradient(110deg,#30525980,#19404b30);line-height:1.65}
+.leadSlip>b{display:flex;align-items:center;font-weight:500;color:#e5c789;font-size:15px}
+.leadSlip>p{margin-top:5px;color:#edf1e4;font-size:18px}
+.leadSlip>small{font-size:15px;color:#bcd9d9}
+#frame .modalCard.modal-portrait{width:770px;height:96%;max-height:96%;padding:24px 36px;background:radial-gradient(ellipse,#265869 0%,#02131e 79%)}
+.portraitGallery{display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:minmax(0,1fr);align-items:center;justify-items:center;flex:1;min-height:0}
+.portraitGallery>.marinerPoster{height:min(100%,996px);width:auto;aspect-ratio:1/2;outline-offset:6px;border-radius:3px}
+.portraitGallery>.leaf{display:grid;place-items:center;height:62px;width:62px;background:#091e26ad;border:1px solid #d1aa6e70;border-radius:50%;color:#ebcf98}
+.portraitGallery>.leaf:hover,.portraitGallery>.leaf:focus-visible{border-color:#ffde91;background:#28515b}
+.modal-portrait .watchFoot{justify-content:center;border:none;gap:18px;padding-top:8px}
+.modal-portrait .watchFoot h2{letter-spacing:.12em;min-width:176px;text-align:center;font-size:25px}
+.profileRoom>.scroll{padding:14px 12px 4px 0}
+.profileRoom .eyebrow{font-size:16px}
+.profileRoom h2{font-size:34px}
+.watchStory,.watchQuote,.watchReply{font:18px/1.78 var(--title);margin:9px 0;letter-spacing:.025em;color:#eddcc4}
+.watchQuote{border-left:2px solid var(--gold);padding:6px 12px;background:#805e2733;color:#ffdfae}
+.watchReply{color:#99e2d4}
+#frame .btn.quayQuestion{display:flex;justify-content:flex-start;gap:11px;width:100%;font:16px/1.45 var(--title);text-align:left;white-space:normal;margin:5px 0 8px;padding:7px 12px;border:0;border-radius:0;box-shadow:none;color:#afe9e3;background:linear-gradient(90deg,#3f99972f,transparent)}
+#frame .btn.quayQuestion i{width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--gold);margin-left:2px}
+#frame .btn.quayQuestion:hover,#frame .btn.quayQuestion:focus-visible{color:#fff2c6;background:linear-gradient(90deg,#347a7860,transparent);outline:1px solid #ecc47d80}
+#frame .btn.quayQuestion[aria-expanded=true]{color:#9bdaca}
+.profileRoom .quayAnswer{color:#ffdfae;font:17px/1.65 var(--title);margin-top:4px}
+#frame .btn.answerDuty{font-size:17px;justify-content:flex-start;margin:5px 0;white-space:normal;text-align:left;line-height:1.5;padding:9px 13px}
+#frame .btn.answerDuty>span{min-width:0}
+#frame .btn.answerDuty>small{margin-left:auto;flex-shrink:0;color:var(--gold);font:15px/1.1 var(--title);padding-left:13px;border-left:1px solid #dfb87550}
+#frame .btn.answerDuty+small{display:block;color:#b2c7cd;margin-top:6px}
+.officerLeaf{margin:15px 0 6px;border-top:1px solid #dab17442}
+.officerLeaf summary{padding:11px 0 5px;cursor:pointer;color:#afdeda;letter-spacing:.04em;font:17px/1.4 var(--title)}
+.officerLeaf summary:hover,.officerLeaf[open] summary{color:var(--gold)}
+.officerLeaf summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.flagDesk{grid-template-columns:339px minmax(0,1fr)}
+.signalGroups{padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.signalGroups .push{color:var(--pale)}
+.signalChoice{width:100%;padding:11px 13px;min-height:69px;text-align:left;border:1px solid var(--line);background:#102d3880;margin-bottom:7px}
+.signalChoice>.ico{color:var(--gold);flex-shrink:0}
+.signalChoice>span{flex:1}
+.signalChoice b{font-size:18px;font-weight:500;color:var(--pale);margin-bottom:5px}
+.signalChoice strong{font-variant-numeric:tabular-nums}
+.targetSet{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:13px 0 11px}
+.targetSet>span{color:var(--gold)}
+.bondGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bondGrid article{padding:13px 18px;background:#03162475;border:1px solid var(--line)}
+.bondGrid .lit{border-color:#eac07d9c;background:linear-gradient(120deg,#174e52a1,#0a2833)}
+.bondGrid article>b{color:#e5c689;font-size:16px;font-weight:500;display:block;margin:5px 0}
+.bondGrid p{line-height:1.62}
+.bondGrid small{display:block;font-size:14px;margin-top:6px}
+#frame .wharfDetails>.tabs>.btn{padding-inline:9px;flex:1}
+
+#frame:has(.modalCard:is(.modal-officers,.modal-signals,.modal-bonds,.modal-captains,.modal-profile)) #notices{top:auto;bottom:17px}
+#frame .flagDesk .signalChoice{padding:7px 12px;min-height:59px;margin-bottom:6px}
+.flagDesk .signalChoice b{margin-bottom:1px}
+.flagDesk .targetSet{margin:8px 0}
+.flagDesk .marinerNote{font-size:15px;line-height:1.52;margin-bottom:0}
+.flagDesk>.signalOrders{display:flex;flex-direction:column;min-height:0;padding-right:0}
+.flagDesk .ribbon{margin:1px 10px 9px 0;flex:none;white-space:nowrap}
+.flagDesk .ribbon>i{min-width:12px}
+.signalRecipient,.signalRecipientCount{font-weight:600;color:#a0eee1;letter-spacing:.03em}
+.signalVessel{display:flex;min-width:0;letter-spacing:.015em;color:var(--pale)}
+.flagDesk .dutyRow[aria-current=true]{border-color:#88decb;box-shadow:inset 4px 0 #f0cb8e}
+
+.serviceEntry{margin:10px 0;padding:11px 14px;border-left:2px solid #dfc48992;line-height:1.6;background:#11353f80}
+.serviceEntry strong{color:var(--gold);font-weight:500}
+.serviceEntry small,.serviceEntry p{font-size:15px;color:#b7d6db}
+.serviceEntry q{display:block;font:17px/1.7 var(--title);padding-top:5px;color:#f0dfbb;quotes:"「" "」"}
+.resultGrid .battleCrew{min-width:0;text-align:left}
+.battleCrew strong,.battleCrew small{display:block}
+.battleCrew small{font-size:14px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#a5c3c6}
+.resultLine:has(.battleCrew small) img{width:63px}
+
+.bondGrid article{padding:10px 16px;min-width:0;overflow-wrap:anywhere}
+.bondGrid .lit>b{color:#9aede1}
+.bondGrid details{margin-top:4px}
+.bondGrid summary{width:max-content;color:#b6cecf;cursor:pointer;font-size:15px;line-height:1.5}
+.bondGrid summary:hover,.bondGrid details[open] summary{color:var(--gold)}
+.bondGrid details small{margin-top:4px}
+.bondGrid .bondNow{color:#a5ebdf;padding-top:4px}
+.bondGrid .bondLast{color:#f4ce86;font-variant-numeric:tabular-nums}
+.bondGrid summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.signalChoice:disabled{opacity:.8;cursor:default}
+.signalChoice:disabled strong{color:#a7c9c7}
+.signalChoice strong{white-space:nowrap}
+.signalGroups .signalLeader{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.signalGroups button{flex-shrink:0}
+.watchStrip h3,.watchTitle p,.flagDesk .ribbon,.targetSet .btn{min-width:0;overflow-wrap:anywhere}
+.targetSet .btn{max-width:100%;white-space:normal}
+
+.dutyRow b.dutyName{display:flex;align-items:center;min-width:0}
+.dutyName i{font-style:normal}
+.dutyName .nameStem{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dutyName .nameEnd{flex:none}

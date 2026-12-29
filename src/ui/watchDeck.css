@@ -1,0 +1,14 @@
+/* One extra row on the fleet's existing brass rail. The second tier is
+   available by choice and yields to a warning from the other captain. */
+#watchDeck{position:relative;margin:2px -6px 0;border-top:1px solid #9e844c85;padding:6px 0 0}
+#watchDeck[hidden],#watchOrders[hidden],#wingCall:not(:empty)~#watchDeck #watchOrders{display:none}
+#watchDeck .plumbGuns{display:flex;gap:5px}
+#watchDeck .btn{min-height:32px;height:auto;padding:3px 6px;line-height:1.25;font-size:15px;gap:5px;border-radius:15px;background:linear-gradient(#113d46,#051d28);border:1px solid #ac9259c2;flex:1;font-weight:bold}
+#watchDeck .btn:hover:not(:disabled),#watchDeck [aria-expanded=true]{background:#5f4622;color:#ffedbf}
+#watchDeck .btn:focus-visible{outline:2px solid #ffe499;outline-offset:1px}
+#watchDeck #deckAbility{flex:auto;overflow:hidden;background:linear-gradient(90deg,#23636b8f var(--ready),transparent var(--ready)),#081d29}
+#watchDeck #deckAbility.casting{border-color:#f8d590;color:#fff5cb;box-shadow:inset 0 0 13px #d38a3a8c}
+#deckAbility kbd{font-size:13px;padding:1px 4px}
+#watchOrders{position:absolute;z-index:5;bottom:calc(100% + 6px);left:-6px;right:-6px;padding:10px 12px 8px;border:1px solid #c29956;border-radius:15px 15px 8px 8px;background:#071e2bf7;box-shadow:0 3px 14px #041626b7}
+#watchOrders small{display:block;margin-top:4px;line-height:1.32;font:14px/1.36 var(--sans);color:#ecdcb1;text-align:left;overflow-wrap:anywhere}
+#watchOrders #repairBoat{margin-top:6px;width:100%;white-space:normal}

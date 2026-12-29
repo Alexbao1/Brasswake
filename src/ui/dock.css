@@ -1,0 +1,235 @@
+.dockRoom{display:grid;grid-template-columns:325px 1fr 452px;padding:17px 24px;gap:15px;isolation:isolate}
+.dockRoom:before,.showroom:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(#061a2c66,transparent 25%,transparent 73%,#06182785)}
+.dockRoom .panel{background:linear-gradient(117deg,#0b2839f7,#061725ed);box-shadow:0 5px 30px #03142659}
+.wharfShips{padding:20px 15px 18px 20px}
+.wharfShips select{font-size:15px;padding:3px 9px;min-height:34px}
+.wharfShips .mb{margin:0 5px 8px 0}
+.deckManifest{padding-right:3px}
+.squadLabel{display:flex;gap:12px;align-items:center;font-size:15px;letter-spacing:.12em;color:var(--gold);padding:9px 0}
+.squadLabel:after{content:"";height:1px;flex:1;background:var(--edge)}
+.squadLabel span{color:var(--faint);font:italic 16px var(--num)}
+.dockCard{display:flex;align-items:center;gap:8px;text-align:left;width:100%;margin:1px 0 7px;border:1px solid #95c3ca31;background:radial-gradient(ellipse at 35% 0,#21495b9e,#092332b8);padding:8px 10px 11px 0;min-height:86px}
+.dockCard img{width:108px;max-height:85px}
+.dockCard small{font-size:13px;display:block;padding:4px 0 8px}
+.dockCard .tag{height:20px;min-width:20px;font-size:12px;padding:0 3px}
+.dockCard strong{font-size:17px;font-weight:500}
+.dockCard svg{color:var(--gold)}
+.dockCard:hover,.dockCard.on,.fitList button:hover,.fitList button.on,.skinStrip button:hover,.skinStrip button.on{border-color:var(--gold);background:linear-gradient(97deg,#ad823332,#0e3447cc)}
+.dockCard.on{box-shadow:3px 0 var(--gold) inset}
+.dockCard.on strong{color:#ffdea6}
+.dockCharges{padding:13px 5px 0 0;margin-top:10px;border-top:1px solid var(--line)}
+.dockCharges .row{min-height:26px;line-height:23px;font-size:15px}
+.dockCharges .actions{margin-top:10px}
+.wharfDetails{padding:22px 13px 19px 24px}
+.wharfDetails>.hflex{margin:0 13px 8px 0}
+.wharfDetails>.tabs,.showroomSheet>.tabs{margin:0 12px 12px 0}
+.wharfDetails>.tabs .btn,.showroomSheet .tabs .btn{flex:1}
+.wharfDetails>.scroll,.showroomSheet>.scroll{padding:0 7px 3px 0}
+.berthCenter{position:relative;min-width:0}
+.dockTitle{text-align:center;padding:17px 0;text-shadow:0 2px 6px #021521,0 1px 23px #071823;color:#f2f1e2}
+.dockTitle h1{font-size:38px;letter-spacing:.13em;margin:6px 0}
+.cameraKeys{display:grid;gap:10px;min-width:326px;width:max-content;text-align:center}
+.cameraKeys small{color:#cedddb;text-shadow:0 2px 5px #041721}
+.berthCenter .cameraKeys{position:absolute;left:50%;bottom:0;transform:translateX(-50%)}
+.cameraKeys .btn{background:#091f2dde}
+.cameraKeys .btn.active{background:#443620da}
+.cameraKeys .btn.sml{min-height:42px;font-size:16px}
+.cameraKeys .sectionLegend{bottom:52px}
+.vitalRow{margin:0 0 18px}
+.vitalRow .row{font-size:15px;min-height:27px}.vitalRow .gauge{height:6px}
+.shipNumbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;padding:15px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.shipNumbers strong{display:block;font:21px var(--num)}
+.shipNumbers small{font-size:14px;color:#a2bbbe;display:block;margin-bottom:3px}
+.shipNumbers i{font:13px var(--sans);color:#b5c9cb}
+.shipTalent .ribbon{margin:18px 0 7px}.shipTalent.compact .ribbon{margin:14px 0 5px}
+.shipTalent p{font-size:16px;line-height:1.73;color:#c9d9d8}
+.shipTalent.compact p{font-size:15px}
+.shipTalent .sailPartners{color:var(--gold);margin-top:3px;overflow-wrap:anywhere}
+.fitSlots{margin:1px 0 12px}
+.fitList{gap:7px;margin-bottom:12px}
+.fitList button{text-align:left;border:1px solid var(--line);background:#31596f33;padding:8px 11px 9px}
+.fitList .tag{font-size:12px;padding:1px 6px}
+.fitList strong{font-size:16px;font-weight:500}.fitList small{display:block;color:#b3c6c8;margin-top:3px}
+.fitConfirm{margin-top:13px}
+.fitConfirm .bill{gap:8px;font-size:14px}
+.paints{display:flex;justify-content:space-between;margin:18px 0 14px;gap:9px}
+.paints button{flex:1;padding:5px;border:1px solid var(--line)}
+.paints button i{display:block;height:42px}
+.paints button.on,.paints button:hover{border-color:var(--gold);box-shadow:0 0 12px #f9d37325}
+.lookCaption{margin-bottom:15px;font-size:18px;letter-spacing:.09em;color:#ddccab}
+.skinStrip{display:grid;gap:6px}
+.skinStrip button{border:1px solid var(--line);background:#1f39476b;display:flex;gap:14px;align-items:center;padding:9px 15px;color:#d3dfe1;text-align:left}
+.skinStrip button span{flex:1}
+.skinStrip button i{width:10px;height:10px;transform:rotate(45deg);background:var(--skin);box-shadow:0 0 12px var(--skin)}
+.skinStrip svg{color:var(--teal)}
+.shipHistory>.hflex{justify-content:space-between}
+.shipHistory .stat strong{font-size:20px}
+.shipwright{padding:19px;margin:15px 0;color:#e6dac3;background:linear-gradient(135deg,#83643944,#997c3614);border:1px solid #c49e5d45}
+.shipwright p{font-size:18px;line-height:1.98;font-family:var(--serif)}
+.obit{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+.obit span{font:17px/1.56 var(--num);color:var(--gold)}.obit p{flex:1}
+.showroom{isolation:isolate}
+.showroom:before{background:radial-gradient(ellipse at 0 0,#011726b0,transparent 39%),linear-gradient(180deg,#00102157,transparent 29%,transparent 77%,#04131f99)}
+.showroomHead{position:absolute;left:45px;top:42px;align-items:flex-start;flex-wrap:wrap;width:750px;text-shadow:1px 2px 7px #041320}
+.showroomHead .btn{background:#041d30b5}
+.showroomHead .eyebrow{line-height:42px;color:#ffe1a6}
+.showroomHead h1{width:100%;font-size:59px;padding-left:64px;margin-top:-18px}
+.showroomHead h1 small{font-family:var(--sans);font-size:22px;letter-spacing:.125em;margin-left:16px;color:#e4efed}
+.showroomSheet{position:absolute;right:38px;width:458px;top:39px;bottom:39px;padding:29px 20px 25px 30px;background:linear-gradient(139deg,#113844f4,#071b29f5 71%,#081927f4)}
+.showroomSheet>.hflex{margin:0 11px 16px 0}
+.showroomSheet .tabs{margin-bottom:19px}
+.showroomSheet .shipNumbers{border-top:0;padding-top:0}
+.showAction{margin-top:18px;padding-top:15px;border-top:1px solid var(--line);margin-right:12px}
+.exhibitScroll{position:absolute;left:53px;bottom:57px;text-shadow:0 2px 7px #061320;font:19px var(--num)}
+.exhibitScroll button,.exhibitTools select{background:#061e30cc}
+.exhibitTools{position:absolute;left:calc(50% - 216px);bottom:39px;transform:translateX(-50%);display:flex;gap:20px}
+.exhibitTools select{height:42px}
+.welcomePic{display:grid;place-items:center;height:269px;margin:-2px 0 5px;background:radial-gradient(ellipse at center,#3d7b8755,transparent 69%)}
+.welcomePic img{height:270px;animation:arrival .71s ease both}
+.welcomeHead h1{margin:8px 0;color:#ffe8b3;font-size:34px}
+.shipOrder img{width:275px}
+@keyframes arrival{from{opacity:0;transform:translateX(-29px) scale(.95)}}
+
+.benchTools{position:absolute;bottom:86px;left:50%;transform:translateX(-50%);background:#061d2bd4;padding:5px;border:1px solid var(--line);white-space:nowrap}
+.bench .dockTitle{background:linear-gradient(90deg,transparent,#061520d0 25% 75%,transparent);margin:10px auto;padding:8px 0 10px;max-width:450px}
+.bench .dockTitle .eyebrow{display:none}
+.bench .dockTitle h1{font-size:25px}
+.chooseBank{padding:0 0 10px;gap:5px}
+.chooseBank .btn{min-height:31px}
+.fitList.fittedGuns{gap:4px;margin-bottom:6px}
+.fittedGuns button{display:flex;align-items:center;gap:12px;padding:6px 6px}
+.fittedGuns small{line-height:1.44;font-size:13px}
+.gunIcon{flex:none;width:86px;height:52px;background-color:#1e3a4b;position:relative;overflow:hidden;border:1px solid #feb9567a;filter:saturate(.85)}
+.gunIcon img{position:absolute;width:200%;height:200%;max-width:none;object-fit:fill}
+.fittedGuns .on .gunIcon{filter:none;border-color:var(--gold)}
+.bankRow{display:grid;grid-template-columns:1.44fr .95fr .83fr .9fr .83fr;align-items:center;padding:5px 6px;font-size:15px;gap:2px}
+.bankRow span{text-align:right;white-space:nowrap}
+.bankRow span:first-child{text-align:left;font-size:14px}
+.bankRow i{margin-left:1px;font:13px var(--sans);color:var(--faint)}
+.bankRow.faceOn{background:#60e7df11}
+.keyRow,.keyRow span:first-child,.bankCost.row{color:var(--faint);font-size:13px}
+.bankCost.row{padding:3px 5px 5px;min-height:25px;border-bottom:1px solid var(--line)}
+.fitCore{margin:15px 0 2px}
+.fitCore .sub{margin-top:6px}
+
+.fitSlots{gap:5px}
+.fitSlots .btn{padding:0 6px;min-width:0;letter-spacing:.02em}
+.fitSlots .pending{box-shadow:0 -2px 0 #ebbc6a inset}
+.orderForm{margin:4px 11px 0 0;border-top:1px solid #acbcbc45}
+.orderForm .fitConfirm{margin-top:8px}.orderForm .fitDiff{font-size:15px;margin-top:3px}
+.fitDiff .btn{font-size:13px;padding:2px 5px;min-height:25px}
+.planRow{margin-top:7px}
+.planRow select{flex:1;min-width:78px;font-size:15px;min-height:33px;padding:4px 8px}
+.planRow .btn{font-size:14px;min-height:33px;flex:0 0 76px;padding:0 8px}
+.coreDisplay .ribbon{margin-top:15px}
+.fittedReels button{padding:6px 11px 7px}
+.fittedReels button small{font-size:14px;line-height:1.45}
+.fittedReels button .hflex small{color:var(--gold)}
+
+.instruments button{padding:10px 12px;border-radius:4px}
+.instruments button.on{box-shadow:inset 3px 0 var(--gold)}
+.instruments .coreCost{margin:6px 0 0;color:var(--faint);font-size:13px}
+.instruments .on .coreCost,.instruments .push{color:var(--gold)}
+.instruments .push{white-space:nowrap}
+.coreNote{margin:13px 0 20px}
+.coreNote strong{margin-left:9px;color:var(--gold);font-size:16px}
+.coreNote p{margin-top:8px;line-height:1.61}
+
+/* Exhibition card. Keep the original wider sheet for the signed contract. */
+.gallery .showroomSheet{width:406px;right:30px;padding:26px 18px 23px 26px}
+.gallery .showroomSheet>.tabs .btn{padding:0 8px}
+.galleryRig{position:relative;z-index:2;flex:none;margin:-7px 12px 14px 0;font-size:15px;color:#bcd3d7}
+.rigName{display:flex;align-items:center;gap:10px;padding:8px 11px;background:#091f2dbc;border-left:2px solid #7bc9be;list-style:none}
+.rigName b,.rigList b{flex:1;min-width:0;color:#f5e8c8;font-weight:500;text-align:left}
+summary.rigName{cursor:pointer}
+.rigName small{color:var(--gold);display:inline-flex;align-items:center;gap:3px;font-size:14px}
+.rigName:hover small,.galleryRig[open] .rigName small{color:var(--teal)}
+.galleryRig[open] .rigName svg{transform:rotate(180deg)}
+.rigList{position:absolute;z-index:5;top:100%;left:0;right:0;max-height:210px;padding:5px;background:#0a202ffa;border:1px solid var(--edge);box-shadow:0 13px 22px #00121aaa}
+.rigList button{display:flex;align-items:center;gap:10px;padding:9px 7px;width:100%;font-size:15px}
+.rigList button:hover,.rigList button[aria-current]{background:#2d626378}
+.rigList strong{font-weight:500;color:var(--gold)}
+.gallery .rigNote{font-size:14px;color:#abc9c9;margin-bottom:12px}
+.gallery .showAction .btn{padding-inline:13px}
+.gallery .exhibitTools{left:calc(50% - 152px);bottom:48px}
+.gallery .exhibitScroll{bottom:48px}
+.yardMark{display:flex;align-items:center;gap:9px;margin:0 9px 18px 0}
+.yardMark>svg{width:54px;height:54px;margin-right:5px}
+.yardMark>div{flex:1}
+.yardMark small,.yardLead small,.yardStory small{color:var(--gold);letter-spacing:.12em;font-size:14px}
+.yardMark h3{font-size:22px;letter-spacing:.04em;white-space:nowrap}
+.yardMark .btn.iconOnly{width:34px;min-width:34px;min-height:34px;height:34px;padding:0}
+.yardStory{padding:14px 8px 20px 0}
+.yardStory p{font-size:19px;line-height:1.85;margin:9px 0;color:#fff3d8;letter-spacing:.035em}
+.yardBrief,.yardTalent{display:grid;grid-template-columns:repeat(3,1fr);padding:20px 0;border-block:1px solid var(--line);text-align:center}
+.yardBrief span{color:#b0c6cc;font-size:15px}
+.yardBrief b{display:block;color:#f6f1df;font-size:19px;margin-top:5px;font-weight:500}
+.yardBrief span+span,.yardTalent span+span{border-left:1px solid var(--line)}
+.yardTalent{grid-template-columns:1fr 1fr;border-top:0;padding:17px 0}
+.yardTalent span{display:flex;align-items:center;justify-content:center;gap:7px}
+.yardTalent svg{color:var(--teal)}
+.yardLead{margin-top:24px}
+.yardLead p,.yardTrade{margin:7px 0;line-height:1.7;color:#c9dadd}
+.yardCompare>*{display:grid;grid-template-columns:1fr 71px 48px 46px;width:100%;align-items:center;text-align:center}
+.yardCompare>div{font-size:14px;color:#acbec6;margin-bottom:6px}
+.yardCompare button{height:51px;border:1px solid transparent;border-bottom-color:var(--line);font-size:15px;color:#dce9ec}
+.yardCompare span:first-child{display:flex;align-items:center;gap:7px;padding-left:4px}
+.yardCompare svg{width:26px;height:26px}
+.yardCompare b{font:18px var(--num)}
+.yardCompare button:hover{background:#41808444}
+.yardCompare button[aria-pressed=true]{color:#ffe6ae;border-color:#dfbf77;background:#c8943426}
+.yardTrade{margin:14px 0}
+.shipSpec summary{cursor:pointer;padding:13px 0;color:var(--gold);border-top:1px solid var(--line)}
+.gallery .shipNumbers{grid-template-columns:repeat(3,minmax(0,1fr))}
+.realBuilder{display:inline-flex;align-items:center;vertical-align:middle;gap:8px;letter-spacing:.04em;color:var(--gold);white-space:nowrap}
+.realBuilder svg{width:25px;height:25px}
+
+.wharfDetails .rosterBrief{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0;padding:13px 0;border-block:1px solid var(--line);color:#adc8cc;font-size:15px;text-align:center}
+.rosterBrief span+span{border-left:1px solid var(--line)}
+.rosterBrief b{display:block;margin-top:4px;color:#f9eed8;font-size:18px;font-weight:500;white-space:nowrap}
+.wharfDetails .rosterBrief{grid-template-columns:repeat(3,1fr);row-gap:12px}
+.wharfDetails .rosterBrief span:nth-child(4){border:0}
+.crewExperience{background:#092331;color:#eef7ef;padding:10px 12px 16px;margin-block:12px;border-block:1px solid var(--line)}
+.crewExperience .ribbon{margin-block:3px 9px}
+.watchRow{margin-bottom:10px}
+.watchRow .row{color:#c3d9dc;font-size:15px;min-height:29px}
+.watchRow b{font-size:15px;font-weight:500;color:var(--pale);font-variant-numeric:tabular-nums}
+.watchRow .gauge{height:4px}
+.watchRow p{font-size:14px;color:#c1d3d0;margin:6px 0 14px}
+.yardStats,.showroomSheet .candidateStats{padding-block:12px;border-block:1px solid var(--line)}
+.yardStats .candidateStats{padding:0;border:0}
+.showroomSheet .candidateStats{margin:0 0 12px}
+.gallery .yardStory{padding-block:3px 10px}
+.gallery .yardStory p{font-size:17px;line-height:1.7}
+.gallery .yardLead{margin-top:14px}
+.shipSilhouette{display:block;background-color:#04131f;mask-mode:alpha;mask-position:center;mask-size:contain;mask-repeat:no-repeat;pointer-events:none}
+.shipLead{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:20px}
+.shipLead .shipSilhouette{height:205px;background-color:#8aa2a7}
+.shipLead p{margin-block:16px}
+.lockedGallery{margin:18% auto;width:650px;padding:28px}
+.paintChip{display:inline-block;vertical-align:middle;width:32px;height:16px;border:1px solid #ffefbd66;border-radius:3px;margin-right:8px}
+.paintGrade summary{cursor:pointer;color:var(--gold);margin-top:8px;padding:7px 0 2px;border-top:1px solid var(--line)}
+.paints button i:has(svg){display:grid;place-items:center}
+.paints button i svg{color:white;filter:drop-shadow(0 1px 2px #00101f)}
+
+/* The player's actual hull sits on the slip until the first delivery. */
+.firstYard{display:grid;align-items:center;padding:12px}
+.workBench{display:grid;grid-template-columns:1.05fr 1fr;max-width:1220px;width:100%;margin:auto;align-items:center;gap:32px;padding:38px}
+.benchHull,.benchNext{display:flex;flex-direction:column;align-items:center;text-align:center}
+.benchHull{padding:18px 0 26px;border:1px solid #ceae6d55;background:radial-gradient(ellipse at 50% 39%,#27637a99,#071d2a66 68%)}
+.benchHull img{width:95%;height:clamp(185px,30vh,330px);object-fit:contain}
+.benchHull h2{max-width:100%;overflow-wrap:anywhere}
+.benchHull small{margin:7px 0 22px;color:#bcd7db;font-size:17px}
+.benchNext h2{margin-top:42px;color:#ffebc0}
+.benchNext p{margin:12px 0 24px;font-size:19px}
+.yardSteps,.yardSteps li,.yardNext{display:flex;align-items:center;gap:6px}
+.yardSteps{padding:0;margin:0;list-style:none;flex-wrap:wrap;justify-content:center}
+.yardSteps li{color:#9ab7bd;font-size:16px;white-space:nowrap}
+.yardSteps li+li:before{content:"";width:clamp(9px,1.6vw,30px);height:1px;margin:0 6px;background:#bed8d961}
+.yardSteps .open{color:var(--teal)}
+.yardSteps [aria-current]{color:var(--gold)}
+.yardNext{padding:9px 0 16px;color:#f4d192;gap:10px}
+@media(max-width:940px){
+ .workBench{padding:20px;gap:16px}
+ .regFilter:has(.yardSteps){flex-wrap:wrap;gap:14px}
+}

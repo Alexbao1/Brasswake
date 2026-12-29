@@ -1,0 +1,71 @@
+.captainBar,.barLower{position:absolute;left:0;right:0;z-index:3}
+.captainBar{top:0;height:79px;padding:0 34px;background:linear-gradient(180deg,#04111df8,#071c2bf5);border-bottom:1px solid #ebc18062;box-shadow:0 4px 24px #04132047}
+.companyBrand{text-align:left;width:302px}
+.companyBrand h3{font-size:21px;max-width:225px;line-height:1.46}
+.companyBrand:hover h3{color:var(--gold)}
+.companyBrand small{font-size:14px;color:#acc2c3}
+.resourceBar{position:absolute;left:50%;transform:translateX(-50%)}
+.resourceBar button{padding:0 19px;gap:9px;position:relative;white-space:nowrap}
+.resourceBar button+button:before{content:"";position:absolute;left:0;height:18px;width:1px;background:var(--line)}
+.resourceBar button svg{color:#e9c17c}.resourceBar button:nth-child(2) svg{color:#b2c4d5}.resourceBar button:nth-child(3) svg{color:#7dede8}.resourceBar button:nth-child(5) svg{color:#90c9f4}
+.resourceBar button span{font:21px var(--num);color:#f6e7c9;letter-spacing:.03em}
+.resourceBar button:hover span{color:var(--gold);text-shadow:0 0 14px #ffce78b3}
+.resourceBar small{font-size:14px;padding-top:3px}
+.barLower{bottom:0;height:82px;display:flex;justify-content:center;padding:0 2.4%;gap:0;background:linear-gradient(#0c2635f7,#04131ffc);border-top:1px solid #d1ab6899;box-shadow:0 -2px 24px #020c193b}
+.barLower button{position:relative;flex:1;max-width:199px;display:flex;align-items:center;justify-content:center;gap:15px;font-size:20px;letter-spacing:.105em;color:#b8ced4;transition:.14s}
+.barLower button+button:before{content:"";position:absolute;left:0;top:26px;height:30px;width:1px;background:#d9c49140}
+.barLower button:hover{color:var(--pale);background:#0d415875}
+.barLower button.current{color:#fbd696;background:linear-gradient(180deg,#ebbc7342,transparent)}
+.barLower button.current:after{content:"";position:absolute;top:-1px;left:3px;right:3px;background:#efc17c;height:3px;box-shadow:0 0 15px #ffca7560}
+.barLower button.ping span:after{content:"";position:absolute;top:18px;right:19px;width:7px;height:7px;background:#70e0cb;transform:rotate(45deg);box-shadow:0 0 11px #70e0cb99}
+.coreRoom{position:absolute;top:79px;bottom:82px;left:0;right:0}
+.flatPage{background:radial-gradient(ellipse at 28% 16%,#14465a,#082538 53%,#071826)}
+.seaTexture{opacity:.21;background-image:repeating-linear-gradient(136deg,#1c4a5f55 0,#1c4a5f55 1px,transparent 1px,transparent 4px),radial-gradient(ellipse at 71% 0%,#3e83917c,transparent 57%)}
+.room{max-width:1870px;margin:auto;padding:0 2.54% 23px;height:100%;display:flex;flex-direction:column;min-height:0}
+.roomHead{height:81px;flex:none}.roomHead p{margin:5px 0 0 9px}
+.roomLabel h2{font-size:29px;letter-spacing:.13em}
+.roomLabel .eyebrow{font-size:13px;margin:6px 2px 0;color:#d8b687bb}
+.roomLabel .ico{color:#e2bd7d}
+.roomHead .tabs{margin:0}
+.roomBody{flex:1;min-height:0;display:grid;gap:18px;align-items:stretch}
+.roomBody>section,.roomBody>aside{min-height:0;min-width:0}
+.portStage{isolation:isolate}
+.portShade{z-index:-1;background:linear-gradient(to top,#030f1bed,transparent 30%),radial-gradient(ellipse at 0 100%,#011325a6,transparent 34%),radial-gradient(ellipse at 0 0,#03121fc2,transparent 33%)}
+.portIdentity{position:absolute;left:3.33%;top:6%;color:#daeaee;text-shadow:1px 1px 5px #031220d6}
+.portIdentity h1{font-size:59px;margin:10px 0 1px;color:#fff0cb;letter-spacing:.13em}
+.portSub{font:20px var(--title);letter-spacing:.14em;color:#fae4bf}
+.portWeather{font-size:15px;margin:16px 0 6px}
+.portWeather span{display:inline-block;width:4px;height:4px;background:var(--gold);transform:rotate(45deg)}
+.portIdentity .btn{margin-left:-12px;color:var(--pale);text-shadow:1px 2px 4px #031425}
+.dockPins{position:absolute;top:5%;right:3%;width:338px}
+.dockPins button{display:block;position:relative;text-align:left;padding:15px 35px 17px 22px;background:linear-gradient(110deg,#0a2536f3,#071e30d6 76%,#0d2030ce);border-left:3px solid #80d9d0;box-shadow:0 4px 24px #0518274d;transition:transform .17s}
+.dockPins button:hover{transform:translateX(-5px);background-color:#254b58}
+.dockPins button>.ico{position:absolute;right:11px;top:calc(50% - 11px);color:#d4d6c7}
+.dockPins button>div{color:#86ded4;font-size:16px;letter-spacing:.025em}
+.dockPins button .tag{margin-left:auto}
+.dockPins button.storyPin{border-left-color:var(--gold);background:linear-gradient(109deg,#373226ef,#0c2432ef 77%,#132637db)}
+.storyPin>div>span:not(.tag),.storyPin .hflex svg{color:#efc77c}
+.storyPin p,.quickLink small{display:block;color:#d6e4df;font-size:15px;margin-top:7px;line-height:1.69}
+.quickLink small{color:#bfd0d3;font-size:14px}
+.portCenterTip{position:absolute;bottom:27px;left:50%;transform:translateX(-50%);display:flex;gap:20px}
+.portCenterTip .hotkey{text-shadow:0 2px 4px #031521}
+.portCenterTip kbd{background:#061724b5}
+.currentVessel{position:absolute;bottom:5.8%;left:3.5%;text-shadow:0 2px 12px #041220;color:#d0dfe3}
+.currentVessel .tag{background:#2819087d}
+.currentVessel h1{color:#ffedc3;margin:5px 0 15px;font-size:48px;letter-spacing:.124em;max-width:620px}
+.currentQuick .btn{background:#092035c7;border-color:#c6d5cb75}
+.currentVessel .btn.berthFocus{margin-bottom:6px;background:#081f31e8;color:#fbe2af;border-color:#ecc47fa6;min-width:107px}
+.currentVessel .btn.berthFocus:hover{background:#255065;color:#fff3cb}
+.berthFocus span{display:flex;align-items:center;gap:7px}
+.berthFocus[aria-pressed=true] span:first-child,.berthFocus[aria-pressed=false] span:last-child{display:none}
+.berthTag{position:absolute;top:-79px;left:0;visibility:hidden;color:#adf5e6;pointer-events:none;filter:drop-shadow(0 2px 3px #03121cc9)}
+.berthTag.flagship{color:#ffe3a3}
+.berthTag span{display:block;max-width:238px;padding:4px 12px;line-height:22px;font-size:16px;font-weight:600;letter-spacing:.04em;background:#061a29ed;border:1px solid;border-radius:5px}
+.berthTag:after{content:'';position:absolute;top:100%;left:calc(var(--tip) - 6px);border:6px solid transparent;border-bottom:0;border-top:7px solid currentColor}
+.berthTag.flipped:after{top:auto;bottom:100%;transform:rotate(180deg)}
+.departure{position:absolute;bottom:5.8%;right:3.2%;width:391px}
+.departure>div:first-child{justify-content:space-between;text-shadow:0 1px 5px #061926}
+.departure .stat small{color:#d6dddb;font-size:15px}.departure .stat strong{color:#fff4db}
+.departure .actions{margin-top:19px}
+.departure .btn.big:not(.primary){background:#0c2636dc}
+.departure .btn.primary{gap:15px}

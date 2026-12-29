@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" width="120" height="120">
+<defs><linearGradient id="br" x1="0" y1="0" x2=".6" y2="1">
+  <stop stop-color="#ffebae"/><stop offset=".25" stop-color="#c08a46"/><stop offset=".44" stop-color="#82522d"/><stop offset=".64" stop-color="#f4c679"/><stop offset="1" stop-color="#87572d"/>
+ </linearGradient>
+ <linearGradient id="gold" x2=".47" y2="1"><stop stop-color="#fff1bc"/><stop offset=".43" stop-color="#e8bc72"/><stop offset="1" stop-color="#976634"/></linearGradient>
+ <radialGradient id="rivet" cx=".34" cy=".25" r=".75"><stop stop-color="#fff3c5"/><stop offset=".45" stop-color="#ecbd75"/><stop offset=".75" stop-color="#ae7238"/><stop offset="1" stop-color="#59371c"/></radialGradient>
+ <radialGradient id="enamel" cx=".36" cy=".2" r=".93"><stop stop-color="#285765"/><stop offset=".55" stop-color="#0e3442"/><stop offset=".9" stop-color="#071925"/><stop offset="1" stop-color="#020b13"/></radialGradient>
+ <g id="scroll">
+  <path fill="#09212c" stroke="#261e19" stroke-width="2" d="M0 36V18Q0 1 18 1H36V6H30C21 6 26 12 17 12Q12 12 12 18C12 25 7 21 6 30V36Z"/>
+  <path fill="url(#br)" stroke="#443425" stroke-width="1" d="M1 36V21Q1 1 21 1H36V4H26Q5 4 4 26V36Z"/>
+  <path fill="none" stroke="#f5ce83" stroke-width="1.4" d="M2 36V21Q2 2 21 2H36"/>
+  <path fill="none" stroke="#c59452" stroke-width="1.15" d="M7 36V30C7 20 13 27 13 19Q13 13 19 13C27 13 20 7 30 7H36"/>
+  <path fill="url(#gold)" d="M5 32C3 22 12 17 13 10C12 19 8 15 5 32M32 5C22 3 17 12 10 13C19 12 15 8 32 5"/>
+  <path fill="#754722" stroke="#d2a35f" stroke-width=".8" d="M3 4L12 6L19 19L6 12Z"/>
+  <circle fill="url(#rivet)" stroke="#553b27" stroke-width=".8" cx="10" cy="10" r="4"/>
+  <path d="M29 5.5L34 3.3L39 5.5L34 8ZM5.5 29L3.3 34L5.5 39L8 34Z" fill="#ddb574"/>
+ </g>
+ <g id="bar">
+  <path d="M35 4H85" stroke="#110f0b" stroke-width="6.9"/>
+  <path d="M35 3H85" stroke="#8a5a32" stroke-width="3.5"/>
+  <path d="M35 2H85" stroke="#ebc47e" stroke-width="1.2"/>
+  <path d="M35 7H85" stroke="#ab8049" stroke-width="1"/>
+ </g>
+</defs>
+<g transform="rotate(0 60 60)"><use xlink:href="#scroll"/><use xlink:href="#bar"/></g>
+<g transform="rotate(90 60 60)"><use xlink:href="#scroll"/><use xlink:href="#bar"/></g>
+<g transform="rotate(180 60 60)"><use xlink:href="#scroll"/><use xlink:href="#bar"/></g>
+<g transform="rotate(270 60 60)"><use xlink:href="#scroll"/><use xlink:href="#bar"/></g>
+</svg>

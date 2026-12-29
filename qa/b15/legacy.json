@@ -1,0 +1,2102 @@
+[
+ {
+  "spec": {
+   "id": "training",
+   "name": "旧版演练",
+   "rules": 3,
+   "bearing": "line",
+   "wind": 1.08,
+   "seed": 159268,
+   "friends": [
+    "winch",
+    "swift",
+    "mortar"
+   ],
+   "enemies": [
+    "crown",
+    "freight",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 0,
+    "dz": -188.23529411764707,
+    "enemyHeading": 0
+   }
+  },
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 0,
+    "ids": [
+     1,
+     2,
+     3
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "turn",
+    "args": {
+     "amount": 25
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "throttle",
+    "args": {
+     "value": 0.68
+    }
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "sail",
+    "args": {}
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "fire",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 240,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 1131,
+    "ids": [],
+    "key": "retreat",
+    "args": {}
+   }
+  ],
+  "snapshots": [
+   {
+    "tick": 14,
+    "seed": 3405126099,
+    "sha256": "a988c8a1429ca1f3a3d180ac909e2655b6814517ae6d48f31c5eaa6e73c71868"
+   },
+   {
+    "tick": 69,
+    "seed": 3871380053,
+    "sha256": "94092b3382f0d6cb08f2c2eed78b0d7be29cff0488d9b4b4dc2c3ae817b2f258"
+   },
+   {
+    "tick": 240,
+    "seed": 612531377,
+    "sha256": "eb23348a8f41f4fa8b049918ab2274eff803d54884b4addcf251fb1cd8cbe0f9"
+   },
+   {
+    "tick": 635,
+    "seed": 2025759079,
+    "sha256": "d3e74ba17a41b9fa5669fb06a9877dbdc9b88257a0d65b4fb527ed615091f054"
+   },
+   {
+    "tick": 1131,
+    "seed": 1963115586,
+    "sha256": "7310fe163f78c05fd9b86621347590fea7c5e4b1a99728054166bb5ebba88d3f"
+   },
+   {
+    "tick": 1131,
+    "seed": 1963115586,
+    "sha256": "ca010b989762fe33098ab018c79e8720b239c3f3f8c47dfe3765013470ccb075"
+   }
+  ],
+  "won": false,
+  "reason": "主动撤离"
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "旧版演练",
+   "rules": 3,
+   "bearing": "bow",
+   "wind": 1.08,
+   "seed": 159268,
+   "friends": [
+    "mortar",
+    "swift",
+    "mortar"
+   ],
+   "enemies": [
+    "crown",
+    "freight",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 188.23529411764707,
+    "dz": 0,
+    "enemyHeading": 3.141592653589793
+   }
+  },
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 0,
+    "ids": [
+     1,
+     2,
+     3
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "turn",
+    "args": {
+     "amount": 25
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "throttle",
+    "args": {
+     "value": 0.68
+    }
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "sail",
+    "args": {}
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "fire",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 240,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 1131,
+    "ids": [],
+    "key": "retreat",
+    "args": {}
+   }
+  ],
+  "snapshots": [
+   {
+    "tick": 14,
+    "seed": 2086653686,
+    "sha256": "c209e72e30096c48b2b28288da0f2e274f9aaff42b098e7fb4136391a1f247ad"
+   },
+   {
+    "tick": 69,
+    "seed": 2086653686,
+    "sha256": "3816352d284e2e8c1b44da31a14c8a3a47125d9e758d3d75b588af94df08ccb8"
+   },
+   {
+    "tick": 240,
+    "seed": 817901976,
+    "sha256": "cc72234fa9a5fd1f0892e6cbddc8fc195180e95f01e314380f317bff4611af3d"
+   },
+   {
+    "tick": 635,
+    "seed": 3362291512,
+    "sha256": "113a8bfba6071b01f6c27dd5ad72c94fb403655d0d51ea569156c0c6e57b4562"
+   },
+   {
+    "tick": 1131,
+    "seed": 2764186011,
+    "sha256": "715eff6fcdf51d75850e4e920401590c2884a5fdcca8b86a7c6f7b38a6709049"
+   },
+   {
+    "tick": 1131,
+    "seed": 2764186011,
+    "sha256": "e4e9dbdbb57928e49a79e4b366342271eac8b961187d349e6ae97a9bcb5dd8ea"
+   }
+  ],
+  "won": false,
+  "reason": "主动撤离"
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "旧版演练",
+   "rules": 3,
+   "bearing": "exposed",
+   "wind": 1.08,
+   "seed": 159268,
+   "friends": [
+    "lance",
+    "swift",
+    "mortar"
+   ],
+   "enemies": [
+    "crown",
+    "freight",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 188.23529411764707,
+    "dz": 0,
+    "enemyHeading": -1.5707963267948966
+   }
+  },
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 0,
+    "ids": [
+     1,
+     2,
+     3
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "turn",
+    "args": {
+     "amount": 25
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "throttle",
+    "args": {
+     "value": 0.68
+    }
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "sail",
+    "args": {}
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "fire",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 240,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 1131,
+    "ids": [],
+    "key": "retreat",
+    "args": {}
+   }
+  ],
+  "snapshots": [
+   {
+    "tick": 14,
+    "seed": 3208215931,
+    "sha256": "1a8ed1baec942e50099a17d0b2611756a248e98a2ef9a815532628927b35f1d0"
+   },
+   {
+    "tick": 69,
+    "seed": 2095259239,
+    "sha256": "8f9114efb32dbbe58dc4f05fa40d6cf8920fc273b82b392e41af1f034e11c56e"
+   },
+   {
+    "tick": 240,
+    "seed": 3892092711,
+    "sha256": "622d7ef17440d260e81f174a9a7fe3b2e18a8d7dfc7bbb0b5826a44dceee5e5d"
+   },
+   {
+    "tick": 635,
+    "seed": 1332384115,
+    "sha256": "403a06c4da6ba6f38ec1ea52458e26c03e875d3ed7c350c6162a5756bcd9cc1b"
+   },
+   {
+    "tick": 1131,
+    "seed": 2362770081,
+    "sha256": "f2efd1a12ffe9dd9ff4a0b382dd01b53bf42a9dc08af9002668a3cde7ab79049"
+   },
+   {
+    "tick": 1131,
+    "seed": 2362770081,
+    "sha256": "bab232356dfe88351b4d7284848bb9fe55e10b37c938a38ee22405c815db6119"
+   }
+  ],
+  "won": false,
+  "reason": "主动撤离"
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "旧版演练",
+   "rules": 3,
+   "bearing": "cross",
+   "wind": 1.08,
+   "seed": 159268,
+   "friends": [
+    "regent",
+    "swift",
+    "mortar"
+   ],
+   "enemies": [
+    "crown",
+    "freight",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 0,
+    "dz": -188.23529411764707,
+    "enemyHeading": 1.5707963267948966
+   }
+  },
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 0,
+    "ids": [
+     1,
+     2,
+     3
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "turn",
+    "args": {
+     "amount": 25
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "throttle",
+    "args": {
+     "value": 0.68
+    }
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "sail",
+    "args": {}
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "fire",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 240,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   }
+  ],
+  "snapshots": [
+   {
+    "tick": 14,
+    "seed": 708263096,
+    "sha256": "96b94f59a57f6cdb8bb87a6d843823b98859a7bc156b00db95f81d4b031c8ea6"
+   },
+   {
+    "tick": 69,
+    "seed": 4176740264,
+    "sha256": "33a8875e1741f9da165292218b6edbd1ec365eb52895f6eaa0155bceffecb2bd"
+   },
+   {
+    "tick": 240,
+    "seed": 51681006,
+    "sha256": "5bf177d908416f44fbfa29f86e280d0fffcf130074f1f2caa188ced0bd2d2408"
+   },
+   {
+    "tick": 635,
+    "seed": 3476626162,
+    "sha256": "f496fe1c0527969db2f26fcbff7a783b2eb4e371b00776498dbf745d1785eb4e"
+   },
+   {
+    "tick": 678,
+    "seed": 1441862211,
+    "sha256": "df5c35ed47e5c7861cb00b2147de53f694b2951bb22f2e6c90be6e087d24e330"
+   },
+   {
+    "tick": 678,
+    "seed": 1441862211,
+    "sha256": "df5c35ed47e5c7861cb00b2147de53f694b2951bb22f2e6c90be6e087d24e330"
+   }
+  ],
+  "won": true,
+  "reason": "敌舰全部失去战斗力"
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "旧版演练",
+   "rules": 4,
+   "bearing": "line",
+   "wind": 1.08,
+   "seed": 159269,
+   "friends": [
+    "winch",
+    "swift",
+    "mortar"
+   ],
+   "enemies": [
+    "crown",
+    "freight",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 0,
+    "dz": -188.23529411764707,
+    "enemyHeading": 0
+   }
+  },
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 0,
+    "ids": [
+     1,
+     2,
+     3
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "turn",
+    "args": {
+     "amount": 25
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "throttle",
+    "args": {
+     "value": 0.68
+    }
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "sail",
+    "args": {}
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "fire",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 240,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 1131,
+    "ids": [],
+    "key": "retreat",
+    "args": {}
+   }
+  ],
+  "snapshots": [
+   {
+    "tick": 14,
+    "seed": 464205920,
+    "sha256": "55abca6294d1b1748d871cd3a90acd14f91e413902b704405ee43cfda0cf8be2"
+   },
+   {
+    "tick": 69,
+    "seed": 1286311242,
+    "sha256": "60b61076ee795c20870cfe0a2fabaf551c9083c7230e44daca86c51cc01d33e7"
+   },
+   {
+    "tick": 240,
+    "seed": 2736751410,
+    "sha256": "dce87c1a880627163c7ef26788baeade23af2464c296c315287eda17f7472473"
+   },
+   {
+    "tick": 635,
+    "seed": 679298783,
+    "sha256": "e3dfefbd978af71f067c31ccdd6cb27966396d7083069edee2929b7f5868586f"
+   },
+   {
+    "tick": 1131,
+    "seed": 3016813090,
+    "sha256": "650a79d2621252f4bc7443bc461df42fb618b7cbb10d061276f75448c20fd0d1"
+   },
+   {
+    "tick": 1131,
+    "seed": 3016813090,
+    "sha256": "d703b2a718a4345d346ac24f3ae46a9023f52016c00b45ea32e9b3bfa1608145"
+   }
+  ],
+  "won": false,
+  "reason": "主动撤离"
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "旧版演练",
+   "rules": 4,
+   "bearing": "bow",
+   "wind": 1.08,
+   "seed": 159269,
+   "friends": [
+    "mortar",
+    "swift",
+    "mortar"
+   ],
+   "enemies": [
+    "crown",
+    "freight",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 188.23529411764707,
+    "dz": 0,
+    "enemyHeading": 3.141592653589793
+   }
+  },
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 0,
+    "ids": [
+     1,
+     2,
+     3
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "turn",
+    "args": {
+     "amount": 25
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "throttle",
+    "args": {
+     "value": 0.68
+    }
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "sail",
+    "args": {}
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "fire",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 240,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 1131,
+    "ids": [],
+    "key": "retreat",
+    "args": {}
+   }
+  ],
+  "snapshots": [
+   {
+    "tick": 14,
+    "seed": 2476223391,
+    "sha256": "7503250ac1fd493b28c201ee7156d0ffa5c32cd2eed4ac8ce3829e81f5588823"
+   },
+   {
+    "tick": 69,
+    "seed": 2476223391,
+    "sha256": "05bec2fd0f00442c367b937d892640f819b03c06f35e8f9536cfc5bc5daf2eb5"
+   },
+   {
+    "tick": 240,
+    "seed": 976886057,
+    "sha256": "740acde28b505f3a9360e3edaa1830e88be93bb2a49cf6c01a000f3f2d32d5ee"
+   },
+   {
+    "tick": 635,
+    "seed": 1848259970,
+    "sha256": "e2e6e2fe27cc8fe31b0d4f985951071e630e76f4d917de466046ce8a124ab487"
+   },
+   {
+    "tick": 1131,
+    "seed": 3592714981,
+    "sha256": "e3827d838c108c7d51badcf314ee18bcd0a374fcda81b91a0b9858d37aa7bfcf"
+   },
+   {
+    "tick": 1131,
+    "seed": 3592714981,
+    "sha256": "2ef21631b95e0ec17997dce7c5556a6047cc292599ce1fa3edb3db3cbba95628"
+   }
+  ],
+  "won": false,
+  "reason": "主动撤离"
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "旧版演练",
+   "rules": 4,
+   "bearing": "exposed",
+   "wind": 1.08,
+   "seed": 159269,
+   "friends": [
+    "lance",
+    "swift",
+    "mortar"
+   ],
+   "enemies": [
+    "crown",
+    "freight",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 188.23529411764707,
+    "dz": 0,
+    "enemyHeading": -1.5707963267948966
+   }
+  },
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 0,
+    "ids": [
+     1,
+     2,
+     3
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "turn",
+    "args": {
+     "amount": 25
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "throttle",
+    "args": {
+     "value": 0.68
+    }
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "sail",
+    "args": {}
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "fire",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 240,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 1131,
+    "ids": [],
+    "key": "retreat",
+    "args": {}
+   }
+  ],
+  "snapshots": [
+   {
+    "tick": 14,
+    "seed": 426508840,
+    "sha256": "b9da9a84c646527a18633e9e50fddc32979f6ee9da7f4c2beb73e24c9d1b9161"
+   },
+   {
+    "tick": 69,
+    "seed": 3769270020,
+    "sha256": "715675cace258961fef506b73981fe9e8d6679fe42fdad84b32766fa6d371eff"
+   },
+   {
+    "tick": 240,
+    "seed": 1145497284,
+    "sha256": "81c650eb720ec7fffecb8aecfb3e199d6205a47c6d16a3782176d5e24cda8300"
+   },
+   {
+    "tick": 635,
+    "seed": 2564834956,
+    "sha256": "3df1b50e1cc4624af52e326f0b07a05ac8f23b864c80e6bedc4bcd95e9b8e8e7"
+   },
+   {
+    "tick": 1131,
+    "seed": 1994894716,
+    "sha256": "a1933c726a3cd4af516d00b6ae165cf81d9acd11751a616bbfef9e14b4214506"
+   },
+   {
+    "tick": 1131,
+    "seed": 1994894716,
+    "sha256": "138d33434e947796c5a9dfac203af103f3a8b99c9e7f8d6ba3b003276d3efa4b"
+   }
+  ],
+  "won": false,
+  "reason": "主动撤离"
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "旧版演练",
+   "rules": 4,
+   "bearing": "cross",
+   "wind": 1.08,
+   "seed": 159269,
+   "friends": [
+    "regent",
+    "swift",
+    "mortar"
+   ],
+   "enemies": [
+    "crown",
+    "freight",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 0,
+    "dz": -188.23529411764707,
+    "enemyHeading": 1.5707963267948966
+   }
+  },
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 0,
+    "ids": [
+     1,
+     2,
+     3
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "turn",
+    "args": {
+     "amount": 25
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "throttle",
+    "args": {
+     "value": 0.68
+    }
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "sail",
+    "args": {}
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "fire",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 240,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   }
+  ],
+  "snapshots": [
+   {
+    "tick": 14,
+    "seed": 1342736073,
+    "sha256": "c94af83102e2ccb1056e751c19b918b115ca03f53282a355913bd0433078b530"
+   },
+   {
+    "tick": 69,
+    "seed": 2329517826,
+    "sha256": "503bfc5c6fef1d1f7dc0e1a8c7d287dab52b4f4bed2c6d054a689a9a606763e6"
+   },
+   {
+    "tick": 240,
+    "seed": 831300344,
+    "sha256": "01a37f03b9662ad90ffc9c56327435ac931ddfd442a6837a65bf0b450a002d5a"
+   },
+   {
+    "tick": 635,
+    "seed": 1293974862,
+    "sha256": "eae5c63e24daf570418c3e4b47aeeb5ff54b5fb5a04c2dac56564dc75b558404"
+   },
+   {
+    "tick": 1005,
+    "seed": 1571046079,
+    "sha256": "e52ab5f8e82f70c823399c1d4ee3be3837ee09ecb4246b35a0913d4834036ecf"
+   },
+   {
+    "tick": 1005,
+    "seed": 1571046079,
+    "sha256": "e52ab5f8e82f70c823399c1d4ee3be3837ee09ecb4246b35a0913d4834036ecf"
+   }
+  ],
+  "won": true,
+  "reason": "敌舰全部失去战斗力"
+ },
+ {
+  "spec": {
+   "id": "patrol",
+   "name": "湾南私掠船",
+   "tip": "两艘轻型私掠船抢收渔网。先让炮手占到上风。",
+   "setup": "cross",
+   "goal": "rout",
+   "ai": "line",
+   "limit": 420,
+   "seed": 661651050,
+   "map": 0,
+   "weather": "sunset",
+   "wind": 5.497787143782138,
+   "strength": 1,
+   "friends": [
+    {
+     "id": 1,
+     "type": "garden",
+     "name": "常青",
+     "health": 1,
+     "paint": 3,
+     "skin": 0,
+     "mount": 0,
+     "work": "",
+     "keel": {
+      "monogram": "F2559298",
+      "stamp": 2489559298,
+      "source": "founder",
+      "batch": 0,
+      "serial": 0,
+      "pattern": 9844,
+      "yard": 1,
+      "wear": 37663,
+      "tone": 3,
+      "tune": 0,
+      "flag": 0,
+      "paint": 3,
+      "fit": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "star": 0
+     },
+     "strain": 0,
+     "fit": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "division": 1
+    },
+    {
+     "id": 2,
+     "type": "swift",
+     "name": "追风",
+     "health": 1,
+     "paint": 2,
+     "skin": 0,
+     "mount": 0,
+     "work": "",
+     "keel": {
+      "monogram": "N5789049",
+      "stamp": 2229789049,
+      "source": "partner",
+      "batch": 0,
+      "serial": 0,
+      "pattern": 3939,
+      "yard": 4,
+      "wear": 93948,
+      "tone": 1,
+      "tune": 0,
+      "flag": 1,
+      "paint": 2,
+      "fit": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "star": 0
+     },
+     "strain": 0,
+     "fit": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "division": 1
+    },
+    {
+     "id": 4,
+     "type": "kite",
+     "name": "青鸟",
+     "health": 1,
+     "paint": 0,
+     "skin": 0,
+     "mount": 0,
+     "work": "",
+     "keel": {
+      "monogram": "N1735941",
+      "stamp": 3142735941,
+      "source": "partner",
+      "batch": 0,
+      "serial": 0,
+      "pattern": 1778,
+      "yard": 0,
+      "wear": 120066,
+      "tone": 2,
+      "tune": 0,
+      "flag": 0,
+      "paint": 0,
+      "fit": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "star": 0
+     },
+     "strain": 0,
+     "fit": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "division": 2
+    }
+   ],
+   "enemies": [
+    "swift",
+    "freight"
+   ],
+   "form": "wedge",
+   "rules": 4,
+   "battleId": "725681-1-1-661651050-patrol",
+   "cruise": true,
+   "approach": {
+    "lesson": false,
+    "dx": 73.45333525921728,
+    "dz": 215.8439425587316,
+    "heading": 1.242782114849188,
+    "enemyHeading": -3.098810538740604,
+    "speed": 16
+   },
+   "officers": {
+    "v": 1,
+    "posts": [
+     {
+      "serial": 2,
+      "captain": "yan",
+      "tactic": "guard"
+     },
+     {
+      "serial": 4,
+      "captain": "sue",
+      "tactic": "strike"
+     }
+    ]
+   }
+  },
+  "commands": [],
+  "snapshots": [
+   {
+    "tick": 14,
+    "seed": 661651050,
+    "sha256": "75cc8c4bdce178ba8b5a719c693eada1f90a1fcb0bdc4b015f2234aa115f7d40"
+   },
+   {
+    "tick": 69,
+    "seed": 661651050,
+    "sha256": "e684726e8f2c5e99f9f3ac29c33b919c0949f53c0d52f53be1b23ead3e199d57"
+   },
+   {
+    "tick": 240,
+    "seed": 783193616,
+    "sha256": "d210c7fe8041aca466e67ce0568730f9e93e3c111e4d886f70a74fb79a8c0bd8"
+   },
+   {
+    "tick": 635,
+    "seed": 2545464283,
+    "sha256": "d85a85369b05db298d03e01e4025c1d00bd614a954c2ed9aacd16ef6f49c9806"
+   },
+   {
+    "tick": 1131,
+    "seed": 3287366552,
+    "sha256": "00f843218c785fc34589cc74e7894fa43794ce06e0c211707d2a596a942ef01a"
+   },
+   {
+    "tick": 1710,
+    "seed": 1744684534,
+    "sha256": "22ef4ff0a80ff86b68883d62dfc322bf2e266be5372020c8acbb700dbff9af9b"
+   }
+  ],
+  "won": true,
+  "reason": "敌舰全部失去战斗力"
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "旧版演练",
+   "rules": 5,
+   "bearing": "line",
+   "wind": 1.08,
+   "seed": 159270,
+   "friends": [
+    "winch",
+    "swift",
+    "mortar"
+   ],
+   "enemies": [
+    "crown",
+    "freight",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 0,
+    "dz": -188.23529411764707,
+    "enemyHeading": 0
+   }
+  },
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 0,
+    "ids": [
+     1,
+     2,
+     3
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "turn",
+    "args": {
+     "amount": 25
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "throttle",
+    "args": {
+     "value": 0.68
+    }
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "sail",
+    "args": {}
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "fire",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 240,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 1131,
+    "ids": [],
+    "key": "retreat",
+    "args": {}
+   }
+  ],
+  "snapshots": [
+   {
+    "tick": 14,
+    "seed": 1818253037,
+    "sha256": "52d2cd7ddee362064146860b36c751b5a42cfe6a2995648a55e3aab917d6a1a1"
+   },
+   {
+    "tick": 69,
+    "seed": 2996209727,
+    "sha256": "13e0c39ab2e51f083618c97865b8a028efaf4961a81073af9fd37ccc929d761d"
+   },
+   {
+    "tick": 240,
+    "seed": 4126466043,
+    "sha256": "0535a2f7a748943675f51b57cd65360fa0679020c3ce48c85693a840ff672e9e"
+   },
+   {
+    "tick": 635,
+    "seed": 2439782606,
+    "sha256": "776c94260416e2efa798d5687c2b61a7d876e1f524b45e726d1e201845b46aa5"
+   },
+   {
+    "tick": 1131,
+    "seed": 3013433902,
+    "sha256": "e400b5e4be5cd8dcf43676517fc59f1e34e24408ce858bb25ea59ca2272095bb"
+   },
+   {
+    "tick": 1131,
+    "seed": 3013433902,
+    "sha256": "97860038056b9cf3acd5c58116e6bf441a3d6e0689e1da797a166b70d9517e47"
+   }
+  ],
+  "won": false,
+  "reason": "主动撤离"
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "旧版演练",
+   "rules": 5,
+   "bearing": "bow",
+   "wind": 1.08,
+   "seed": 159270,
+   "friends": [
+    "mortar",
+    "swift",
+    "mortar"
+   ],
+   "enemies": [
+    "crown",
+    "freight",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 188.23529411764707,
+    "dz": 0,
+    "enemyHeading": 3.141592653589793
+   }
+  },
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 0,
+    "ids": [
+     1,
+     2,
+     3
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "turn",
+    "args": {
+     "amount": 25
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "throttle",
+    "args": {
+     "value": 0.68
+    }
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "sail",
+    "args": {}
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "fire",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 240,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 1131,
+    "ids": [],
+    "key": "retreat",
+    "args": {}
+   }
+  ],
+  "snapshots": [
+   {
+    "tick": 14,
+    "seed": 2865793096,
+    "sha256": "077e2a1a693daf646dad8fb96a1a17983ec48b74d521b0f1012f87ceb17f7eb2"
+   },
+   {
+    "tick": 69,
+    "seed": 2865793096,
+    "sha256": "5cd622e15af437ade4038578cc728364c7c839d9f1aa5afd073c88934f6816d6"
+   },
+   {
+    "tick": 240,
+    "seed": 1135870138,
+    "sha256": "93c85fb9a5ffaafc641a53d559b77741e8e9c49432b4b78ccb58615f989093c3"
+   },
+   {
+    "tick": 635,
+    "seed": 1176099438,
+    "sha256": "f71efc2df32167bf23fad5f41c6ed80e71177c9e1aa2bef22deed505c6bd2614"
+   },
+   {
+    "tick": 1131,
+    "seed": 1534455932,
+    "sha256": "f89573cd79f42df5971475abe660a06b0420e713060afe8f69a7f7953ce1c407"
+   },
+   {
+    "tick": 1131,
+    "seed": 1534455932,
+    "sha256": "1f1bd2a29f65c9a3716d9c7dcb07adaded443c0d89b4803fa0fc309aa0baddeb"
+   }
+  ],
+  "won": false,
+  "reason": "主动撤离"
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "旧版演练",
+   "rules": 5,
+   "bearing": "exposed",
+   "wind": 1.08,
+   "seed": 159270,
+   "friends": [
+    "lance",
+    "swift",
+    "mortar"
+   ],
+   "enemies": [
+    "crown",
+    "freight",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 188.23529411764707,
+    "dz": 0,
+    "enemyHeading": -1.5707963267948966
+   }
+  },
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 0,
+    "ids": [
+     1,
+     2,
+     3
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "turn",
+    "args": {
+     "amount": 25
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "throttle",
+    "args": {
+     "value": 0.68
+    }
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "sail",
+    "args": {}
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "fire",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 240,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 1131,
+    "ids": [],
+    "key": "retreat",
+    "args": {}
+   }
+  ],
+  "snapshots": [
+   {
+    "tick": 14,
+    "seed": 1939769045,
+    "sha256": "398455c72221b8ee41f74970e7585f797a3efdf2bec673ccbfa9f622aca41bbd"
+   },
+   {
+    "tick": 69,
+    "seed": 1148313505,
+    "sha256": "a25072bf14395557a88d75191f4a8f52492c5d1906dc4dc5104df810f10432de"
+   },
+   {
+    "tick": 240,
+    "seed": 2693869153,
+    "sha256": "3b93f4437b83b80258f2f6e8081bdf93fe0f87de439f2fb8de852cd26e0300a3"
+   },
+   {
+    "tick": 635,
+    "seed": 3305806451,
+    "sha256": "6e30b4fcedbeab232fb453a836e6d348a86bf4814cd299244d25e717b0a8913e"
+   },
+   {
+    "tick": 1131,
+    "seed": 1252882287,
+    "sha256": "c9de14c2e7e91d30f2a3ec0a7bcdfd8e17d5c5f087085c2045ded237ab4f751e"
+   },
+   {
+    "tick": 1131,
+    "seed": 1252882287,
+    "sha256": "70423dc8d51b8037caa7c3f91e7b2989a113528e36848cf547eda50bd7b5c882"
+   }
+  ],
+  "won": false,
+  "reason": "主动撤离"
+ },
+ {
+  "spec": {
+   "id": "training",
+   "name": "旧版演练",
+   "rules": 5,
+   "bearing": "cross",
+   "wind": 1.08,
+   "seed": 159270,
+   "friends": [
+    "regent",
+    "swift",
+    "mortar"
+   ],
+   "enemies": [
+    "crown",
+    "freight",
+    "winch"
+   ],
+   "ai": "line",
+   "setup": "cross",
+   "gunneryDrill": true,
+   "approach": {
+    "lesson": false,
+    "heading": 0,
+    "speed": 29,
+    "dx": 0,
+    "dz": -188.23529411764707,
+    "enemyHeading": 1.5707963267948966
+   }
+  },
+  "commands": [
+   {
+    "tick": 0,
+    "ids": [
+     1
+    ],
+    "key": "skill",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 0,
+    "ids": [
+     1,
+     2,
+     3
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "turn",
+    "args": {
+     "amount": 25
+    }
+   },
+   {
+    "tick": 14,
+    "ids": [
+     1
+    ],
+    "key": "throttle",
+    "args": {
+     "value": 0.68
+    }
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "sail",
+    "args": {}
+   },
+   {
+    "tick": 69,
+    "ids": [
+     1
+    ],
+    "key": "fire",
+    "args": {
+     "target": 4
+    }
+   },
+   {
+    "tick": 240,
+    "ids": [
+     1
+    ],
+    "key": "auto",
+    "args": {
+     "value": true
+    }
+   }
+  ],
+  "snapshots": [
+   {
+    "tick": 14,
+    "seed": 1977209050,
+    "sha256": "60dc2d45077379f5ebdc2917e61a85488c9f0b33665ac5b3975a29207bcbe833"
+   },
+   {
+    "tick": 69,
+    "seed": 688247841,
+    "sha256": "a57500eb8b9e28bcecc61f64c7eac2f7a3c72882e74fa3737d5d39944934a77e"
+   },
+   {
+    "tick": 240,
+    "seed": 860204594,
+    "sha256": "4e3192c54cd39869fb4eff1a26319a4139aedb8aa1804400f2f116c71e4d1ccf"
+   },
+   {
+    "tick": 635,
+    "seed": 711161267,
+    "sha256": "06331deeb0f9e16e4034752a431fd4cf733632f2ed03f16f2edcadd4d27473f5"
+   },
+   {
+    "tick": 937,
+    "seed": 1100045499,
+    "sha256": "d3c345fe87a7308089ef9c22a3fb61e1007beb629f5aa93a765d8372da5888ed"
+   },
+   {
+    "tick": 937,
+    "seed": 1100045499,
+    "sha256": "d3c345fe87a7308089ef9c22a3fb61e1007beb629f5aa93a765d8372da5888ed"
+   }
+  ],
+  "won": true,
+  "reason": "敌舰全部失去战斗力"
+ },
+ {
+  "spec": {
+   "id": "patrol",
+   "name": "湾南私掠船",
+   "tip": "两艘轻型私掠船抢收渔网。先让炮手占到上风。",
+   "setup": "cross",
+   "goal": "rout",
+   "ai": "line",
+   "limit": 420,
+   "seed": 661651050,
+   "map": 0,
+   "weather": "sunset",
+   "wind": 5.497787143782138,
+   "strength": 1,
+   "friends": [
+    {
+     "id": 1,
+     "type": "garden",
+     "name": "常青",
+     "health": 1,
+     "paint": 3,
+     "skin": 0,
+     "mount": 0,
+     "work": "",
+     "keel": {
+      "monogram": "F2559298",
+      "stamp": 2489559298,
+      "source": "founder",
+      "batch": 0,
+      "serial": 0,
+      "pattern": 9844,
+      "yard": 1,
+      "wear": 37663,
+      "tone": 3,
+      "tune": 0,
+      "flag": 0,
+      "paint": 3,
+      "fit": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "star": 0
+     },
+     "strain": 0,
+     "fit": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "division": 1
+    },
+    {
+     "id": 2,
+     "type": "swift",
+     "name": "追风",
+     "health": 1,
+     "paint": 2,
+     "skin": 0,
+     "mount": 0,
+     "work": "",
+     "keel": {
+      "monogram": "N5789049",
+      "stamp": 2229789049,
+      "source": "partner",
+      "batch": 0,
+      "serial": 0,
+      "pattern": 3939,
+      "yard": 4,
+      "wear": 93948,
+      "tone": 1,
+      "tune": 0,
+      "flag": 1,
+      "paint": 2,
+      "fit": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "star": 0
+     },
+     "strain": 0,
+     "fit": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "division": 1
+    },
+    {
+     "id": 4,
+     "type": "kite",
+     "name": "青鸟",
+     "health": 1,
+     "paint": 0,
+     "skin": 0,
+     "mount": 0,
+     "work": "",
+     "keel": {
+      "monogram": "N1735941",
+      "stamp": 3142735941,
+      "source": "partner",
+      "batch": 0,
+      "serial": 0,
+      "pattern": 1778,
+      "yard": 0,
+      "wear": 120066,
+      "tone": 2,
+      "tune": 0,
+      "flag": 0,
+      "paint": 0,
+      "fit": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "star": 0
+     },
+     "strain": 0,
+     "fit": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "division": 2
+    }
+   ],
+   "enemies": [
+    "swift",
+    "freight"
+   ],
+   "form": "wedge",
+   "rules": 5,
+   "battleId": "725681-1-1-661651050-patrol",
+   "cruise": true,
+   "approach": {
+    "lesson": false,
+    "dx": 73.45333525921728,
+    "dz": 215.8439425587316,
+    "heading": 1.242782114849188,
+    "enemyHeading": -3.098810538740604,
+    "speed": 16
+   },
+   "officers": {
+    "v": 1,
+    "posts": [
+     {
+      "serial": 2,
+      "captain": "yan",
+      "tactic": "guard"
+     },
+     {
+      "serial": 4,
+      "captain": "sue",
+      "tactic": "strike"
+     }
+    ]
+   }
+  },
+  "commands": [],
+  "snapshots": [
+   {
+    "tick": 14,
+    "seed": 661651050,
+    "sha256": "3fbdec1fb2abfec280d832c40ee170349e3e784794f8b500a6c930213f8d7778"
+   },
+   {
+    "tick": 69,
+    "seed": 661651050,
+    "sha256": "46874e43f9c557859e13d812501c871520d9699ee7a0db757a8ff35a32ba19ff"
+   },
+   {
+    "tick": 240,
+    "seed": 783193616,
+    "sha256": "34c953886722e97f16ec25b8491bf7d405f76e85346597af41739afddef985e5"
+   },
+   {
+    "tick": 635,
+    "seed": 2545464283,
+    "sha256": "220ea74830fba661ef149ea1cc2a3c49b52fbc2343ebba51cc82423a0d502a42"
+   },
+   {
+    "tick": 1131,
+    "seed": 3287366552,
+    "sha256": "060eb534edc57706c567d68fc668d2e75f909febc218aee742687ada57c25928"
+   },
+   {
+    "tick": 1771,
+    "seed": 1533645907,
+    "sha256": "97ab6f066a7e89c8af71e3d5573e6d21b83974afd3504bb76f1fac401a9d4ba6"
+   }
+  ],
+  "won": true,
+  "reason": "敌舰全部失去战斗力"
+ }
+]

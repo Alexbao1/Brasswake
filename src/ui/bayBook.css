@@ -1,0 +1,11 @@
+.bayTask{border-left:3px solid #cdab70;padding:9px 16px;background:linear-gradient(95deg,#ab8e4626,transparent);margin:8px 0 12px}
+.bayTask h3{font:600 22px var(--serif);color:var(--gold);margin:0 0 6px}
+.bayTask p,.bayBook p,.bayBook blockquote,.bayAside{font-size:17px;line-height:1.65;color:var(--pale);margin:0}
+.bayAside{margin:8px 0 14px;color:#b2ded7}
+.bayBook{border-top:1px solid var(--edge);padding:11px 6px}
+.bayBook summary{cursor:pointer;color:var(--gold);font:600 19px var(--serif)}
+.bayBook article,.bayBook blockquote{margin:12px 0 0;padding:10px 14px;background:#102f3a99}
+.bayBook article b{color:#a0ede2;font-size:18px}
+.bayBook article i{font-style:normal;color:#dfbf85;font-size:15px}
+.bayBook p{margin-top:6px}
+.bayBook blockquote{border-left:2px solid #80bfb9}

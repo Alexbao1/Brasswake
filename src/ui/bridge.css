@@ -1,0 +1,314 @@
+.approachPanel{border-top:1px solid var(--edge);margin-top:7px;padding-top:7px;font-size:15px;line-height:24px;color:var(--light)}
+.approachPanel>div{display:flex;justify-content:space-between}
+.approachPanel>div:first-child{color:var(--pale)}
+.approachPanel em{font-style:normal;text-align:right}
+.bridgeView .watchButtons .btn:first-child{width:auto;min-width:141px}
+#frame .bridgeView .watchButtons .seatNext,#frame .bridgeView .watchButtons .toolFold{
+ width:auto;min-width:60px;gap:6px;padding-inline:11px;border-radius:25px;font-size:16px
+}
+#frame .bridgeView .watchButtons .seatNext{min-width:100px}
+#frame .bridgeView .watchButtons .toolFold[aria-expanded="true"],
+#frame .bridgeView #battleToolsTray [aria-pressed="true"]{color:var(--teal);border-color:var(--teal)}
+.bridgeView #battleToolsTray:not([hidden]){
+ position:absolute;right:33px;top:92px;display:grid;grid-template-columns:repeat(2,1fr);
+ padding:11px;gap:6px;pointer-events:auto;z-index:6;border-radius:14px;
+ background:var(--lacquer);border:1px solid var(--edge);box-shadow:var(--etch)
+}
+.bridgeView #battleToolsTray .btn{min-height:43px;min-width:116px;gap:7px;font-size:17px}
+.bridgeView .wingPanel{
+ position:absolute;right:33px;top:92px;z-index:4;padding:7px;
+ width:min(422px,calc(100% - 410px));box-sizing:border-box;
+ pointer-events:auto;background:var(--lacquer);border:1px solid var(--edge);
+ box-shadow:var(--etch);border-radius:12px
+}
+.bridgeView .wingPanel[data-wing="false"]{width:auto}
+.bridgeView .wingPanel[hidden],.bridgeView.usingTools .wingPanel{display:none}
+.wingPanel .wingKeys,.wingPanel #wingForms:not([hidden]){
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(86px,1.15fr);gap:4px
+}
+.wingPanel #wingForms:not([hidden]){grid-template-columns:repeat(3,1fr);margin-top:5px}
+.wingPanel .wingReading{
+ display:flex;align-items:center;justify-content:space-between;gap:4px;
+ color:var(--pale);font-size:15px;line-height:22px;margin:0 4px 6px;
+ font-variant-numeric:tabular-nums;white-space:nowrap
+}
+.wingPanel .wingReading b{color:var(--teal);font-weight:500}
+.wingPanel .wingReading em{font-style:normal;color:var(--gold)}
+#frame .bridgeView .wingPanel .btn{
+ padding:0 5px;min-width:0;min-height:38px;gap:4px;font-size:16px;letter-spacing:0;
+ white-space:nowrap;justify-content:center;transition:transform .18s
+}
+.wingPanel .btn[aria-expanded="true"]{color:var(--teal);border-color:var(--teal)}
+.wingPanel [data-act="b:wing:retreat"],.wingPanel [data-act="b:wing:cancel"]{color:#ffc3a0;border-color:#c98b65}
+.wingPanel #wingForms svg{color:var(--gold)}
+#frame .bridgeView .bridgeClock .btn.paceStep{
+ width:35px;min-width:35px;height:35px;min-height:35px;font:23px var(--num)
+}
+#frame .bridgeFull .bridgeClock{gap:6px}
+#frame .bridgeCompact .bridgeClock{gap:9px;padding-inline:12px}
+#frame .bridgeView .bridgeClock [data-act="b:rate:0.25"]{font-size:17px}
+.bridgeClock{position:absolute;left:50%;top:26px;transform:translateX(-50%);padding:3px 13px;background:#051c2ddf;border:1px solid var(--edge);font:23px var(--num);color:var(--pale)}
+.bridgeClock .btn{font:19px var(--num)}
+.bridgeClock .btn.active{color:var(--gold);border-color:var(--edge)}
+#fireSolution{margin-top:13px;padding:12px 17px;width:320px;background:#041725df;border-left:2px solid var(--red)}
+#fireSolution b{font-size:19px;color:#ffc6a7}
+#fireSolution small{font-size:16px}
+#fireSolution span{display:block;font-size:16px}
+#fireSolution .btn{min-height:24px;width:24px;padding:0}
+#fireSolution small{white-space:nowrap}
+.banks{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;margin:10px 0;font-size:15px}
+.banks div{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border:1px solid #78929274;background:#19394d70}
+.banks strong{color:var(--gold);font-weight:500}
+.banks .ready{border-color:#80c4bd9c;background:#20544890}
+.banks .ready strong{color:var(--teal)}
+.mountState{font-size:15px;margin:-2px 0 7px;padding:4px 0 7px;border-bottom:1px solid #78929252;color:var(--pale)}
+.mountState.good{color:var(--teal)}
+.mountState>div{display:flex;justify-content:space-between;gap:7px}
+.mountState strong{font-weight:500;text-align:right}
+#fireSolution .mountState small{font-size:14px;color:var(--light)}
+.drillPick{display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:17px}
+.drillPick select{max-width:248px;font-size:17px}
+.drillCards{flex:none;margin-top:10px}
+.drillCard{border-top:1px solid var(--line);padding-top:11px}
+.drillCard .drillPick{justify-content:space-between;color:var(--pale)}
+.drillCard select{flex:1}
+.drillStats{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:16px;margin-top:10px;color:var(--light)}
+.drillStats b{font-weight:500;text-align:right}
+.drillStats b.good{color:var(--teal)}
+.returnFire{font-size:15px;color:#ffc3a2;margin-bottom:5px}
+.battleStrip{margin-bottom:8px;padding:8px;gap:7px;justify-content:center}
+.battleStrip .btn{padding:0 15px;min-height:43px;font-size:17px}
+.bridgeView .helmBar{justify-content:center;height:64px}
+.bridgeView .helmBar .btn{padding:0 21px}
+.bridgeView #miniSea{height:163px;width:199px;cursor:crosshair;pointer-events:auto}
+.bridgeView .watchMap{width:218px}
+#bridgeCrew{color:var(--gold);font-size:19px;gap:9px;height:41px}
+#bridgeCrew span{font:19px var(--num)}
+#bridgeTeam .navFleetRows{cursor:default}
+#bridgeTeam .navFleetRows div{color:var(--light)}
+#bridgeTime{min-width:64px}
+
+/* The helm and the order tray share the bottom rail. Opening the tray
+   never moves the main weapons, wheel, map or play/pause control. */
+.bridgeView [hidden]{display:none!important}
+.bridgeView .navBrand strong{display:block;max-width:229px}
+.bridgeView .navBrand .grow{padding-right:8px}
+.bridgeView .bridgeClock .btn.bridgePlay{
+ width:auto;min-width:116px;height:38px;padding:0 10px;gap:6px;border-radius:20px;
+ font:600 17px var(--sans);color:var(--pale);background:var(--enamel)
+}
+.bridgeView .bridgePlay kbd{padding:1px 4px;font-size:13px;white-space:nowrap}
+/* Keep press motion without repainting button shadows through the opening
+   salvo. Isolate only the speed dial, leaving the rest of the helm alone. */
+.bridgeView .bridgePlay,.bridgeView .battleStrip .btn{transition:transform .18s}
+.bridgeView .logFace{will-change:transform}
+.bridgeView .bridgeClock .btn.bridgeStart{border-color:var(--teal);color:var(--teal)}
+.bridgeCompact #bridgePace{font:21px var(--num);min-width:43px;color:var(--gold);text-align:center}
+.bridgeCompact .bridgeClock{gap:12px;padding-inline:12px 20px}
+.bridgeView #bridgeTime{text-align:center}
+.bridgeView #fireSolution .btn{width:36px;min-height:36px;flex:none;border-radius:50%;border-color:var(--edge)}
+.bridgeView #fireSolution .mountState small{display:block;white-space:normal;overflow-wrap:anywhere}
+.bridgeView .bridgeCue{
+ display:flex;align-items:center;gap:8px;line-height:1.45;color:#a9f0da;
+ padding:7px 0 0;margin-top:7px;border-top:1px solid #91d5c338;overflow-wrap:anywhere
+}
+.bridgeView .bridgeCue.bad{border-color:#eda47677}
+.bridgeView #fireSolution .bridgeCue span{font-size:16px;line-height:1.45}
+.bridgeView .bridgeCue .ico{color:var(--gold)}
+.bridgeView .bridgeCue.bad .ico{color:var(--red)}
+.bridgeView .bridgeHealth,.bridgeView .bridgeDistress{
+ display:flex;gap:9px;align-items:center;padding:8px 0 2px;border-top:1px solid #eac18642;font-size:16px
+}
+.bridgeView .bridgeHealth .gauge{flex:1;min-width:52px;height:7px}
+.bridgeView .bridgeHealth b{font:600 17px var(--num);color:inherit}
+.bridgeView .bridgeDistress{justify-content:flex-start;color:var(--red);white-space:nowrap}
+.bridgeView .bridgeDistress .ellipsis{min-width:0}
+/* Isolate changing readouts from the decorated fleet panel. In the desktop
+   withdrawal trace this avoided a first-hit raster stall. Keep rescue and
+   lesson controls outside these stacking contexts. */
+.bridgeView .combatFleet :is(#bridgeTeam,#signalState,#bridgeCrew){will-change:transform}
+.bridgeView #bridgeCrew b{font:500 19px var(--title);max-width:205px}
+.bridgeView #signalState{
+ margin-top:7px;padding-top:6px;border-top:1px solid #e7bd753d;
+ font-size:16px;line-height:1.32;color:var(--teal);overflow-wrap:anywhere
+}
+.bridgeView #bridgeRescue:not(:empty){margin-top:8px}
+.bridgeView #bridgeRescue .bridgeRepair{width:100%;min-height:43px}
+.bridgeView .combatFleet .bridgeRepair.danger{background:#702e22;color:#ffe2c2;border-color:#f7926b;border-radius:6px}
+.bridgeCompact .battleStrip{max-width:max-content;margin-inline:auto}
+.bridgeCompact .battleStrip .btn{min-width:145px;min-height:44px;justify-content:center;font-size:18px}
+.bridgeCompact .battleStrip .btn.bridgeFold{min-width:125px;padding-inline:12px;gap:7px}
+.bridgeCompact .battleStrip .btn.bridgeFold.active:not(.primary){color:var(--teal);border-color:var(--teal);background:#104844}
+.bridgeFull .battleStrip .btn{padding-inline:10px}
+.bridgeView .bridgeOrders{
+ position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%);z-index:3;
+ width:max-content;display:flex;align-items:center;gap:7px;padding:10px 14px;
+ background:var(--lacquer);border:1px solid #c39655;border-radius:13px;
+ box-shadow:var(--etch);pointer-events:auto
+}
+.bridgeView .bridgeOrders .btn{
+ min-width:105px;min-height:43px;padding-inline:12px;gap:7px;border:1px solid #b490608c;
+ border-radius:7px;font-size:17px
+}
+.bridgeView .bridgeOrders .btn.active{border-color:var(--teal);color:var(--teal);background:#154641}
+.bridgeView .bridgeRates{display:flex;align-items:center;gap:5px;padding-left:11px;border-left:1px solid var(--edge)}
+.bridgeView .bridgeOrders .bridgeRates .btn{
+ border-radius:50%;padding:0;width:40px;height:40px;min-width:40px;min-height:40px;font:18px var(--num)
+}
+.bridgeView .bridgeOrders .bridgeRates .btn.active{color:#362819;background:var(--gilt);border-color:#f5cc83}
+
+/* Keep the telegraph close to the wheel without adding a second command row. */
+.bridgeView .helmBar.navalRail{position:relative;max-width:max-content;margin-inline:auto}
+.bridgeView .navalRail .btn{touch-action:none;user-select:none;min-width:112px;padding-inline:11px}
+.bridgeView .navalRail .btn.active{border-color:#7be7d8;color:#8efbe4;background:#125953}
+.bridgeView .navalRail .btn[data-act^="b:rudder"]{min-width:101px}
+.bridgeView .navalRail .btn[data-act="b:rudder:1"]{border-radius:10px 35px 35px 10px}
+.bridgeView .navalRail .navalStop,.bridgeView .navalBearing{
+ position:absolute;bottom:-40px;width:190px;height:37px;min-height:37px;z-index:3;
+ border:1px solid #b69253;border-radius:6px 6px 18px 18px;background:var(--enamel);
+ color:var(--pale);display:flex;gap:10px;align-items:center;justify-content:center;
+ font:16px var(--sans);box-shadow:var(--etch);white-space:nowrap
+}
+.bridgeView .navalRail .navalStop{right:32px}
+.bridgeView .navalRail .navalStop kbd{height:25px;min-width:25px}
+.bridgeView .navalBearing{left:32px;pointer-events:none;color:var(--teal);padding-inline:10px;gap:7px;box-sizing:border-box}
+.bridgeView .navalBearing i{display:block;width:64px;height:11px;position:relative;
+ background:repeating-linear-gradient(90deg,#d1aa6e 0 1px,transparent 1px 7px);
+ border-bottom:1px solid #f7d193}
+.bridgeView .navalBearing i:after{
+ content:'';position:absolute;width:6px;height:15px;left:calc(50% + var(--swing,0%) - 3px);bottom:-2px;
+ border-radius:2px;background:var(--teal);box-shadow:0 0 2px #000
+}
+.bridgeView .navalWeak .navalBearing{color:#ffca8f}
+.bridgeView .navalWeak .navalBearing i{width:46px}
+.bridgeView .navalWeak .navalBearing i:after{background:#ffca8f}
+.bridgeView .navalAstern #combatMode{color:#ffce85}
+.bridgeView .navalRail .logNumber{font-size:13px}
+.bridgeView .navalRail .logNumber strong{font-size:24px}
+.bridgeView .navalRail #combatMode{font-size:14px;max-width:88px}
+.bridgeView .navalRail.navalCanvas #combatMode{font-size:13px;letter-spacing:0;max-width:96px}
+.bridgeView .navalBearing #navalRudder{font-size:15px;letter-spacing:0;font-variant-numeric:tabular-nums}
+.bridgeView .bridgeClock [data-act="b:rate:0.5"]{font-size:16px;width:41px}
+.bridgeView .bridgeOrders [data-act="b:rate:0.5"]{font-size:15px}
+
+/* The action rail sits above the pedestal. Keep its position fixed when
+   opening orders or moving the emergency repair button to the fleet. */
+#frame .bridgeView .pedestal .navalRail.mounted{max-width:none}
+#frame .bridgeView .pedestal .battleStrip{
+ position:absolute;bottom:201px;left:50%;transform:translateX(-50%);
+ width:max-content;gap:7px;padding:8px 13px;margin:0;z-index:2
+}
+#frame .bridgeFull .pedestal .battleStrip .btn{
+ font-size:16px;letter-spacing:0;gap:6px;padding-inline:8px;min-height:43px
+}
+/* Reserve the same row for the two air groups. Neither the flight deck
+   nor its changing status should move the helm or the fire control. */
+#frame .bridgeCompact .battleStrip.withReserve .btn{
+ min-width:130px;padding-inline:10px;letter-spacing:0;gap:7px
+}
+#frame .bridgeCompact .battleStrip.withReserve .reserveAction{min-width:148px}
+#frame .bridgeView .battleStrip .reserveAction:not(.waiting,.danger){
+ border-color:#d9ab69;color:#ffe0a6;background:linear-gradient(130deg,#633b28,#2e2530)
+}
+#frame .bridgeView .battleStrip .reserveAction.waiting:not(.danger){color:#afc3c7}
+#frame .bridgeView .battleStrip .btn[data-act="b:fire"][aria-pressed="true"]{
+ color:#dcfff2;border-color:#9df9d3;background:linear-gradient(125deg,#0e564b,#143b44);
+ box-shadow:inset 0 -3px #7ee4ba,0 1px 6px #0417208c
+}
+#frame .bridgeView #fireSolution .mountState .strikeRisk{color:#ffbc99}
+#frame .bridgeFull .battleStrip.withReserve{gap:5px;padding-inline:9px}
+#frame .bridgeFull .battleStrip.withReserve .btn{
+ font-size:15px;min-width:0;letter-spacing:0;gap:4px;padding-inline:6px
+}
+#frame .bridgeFull .battleStrip.withReserve kbd{padding-inline:3px;font-size:13px;min-width:20px}
+.fightHud .supportGrid.withReserve{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fightHud .supportGrid.withReserve .castButton .grow{min-width:0;overflow:hidden}
+.fightHud .supportGrid.withReserve .castButton :is(b,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fightHud .supportGrid.tripleCast{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.fightHud .supportGrid.tripleCast .orderSlot{grid-column:span 3}
+.fightHud .supportGrid.tripleCast .castButton{grid-column:span 2;gap:2px;padding-inline:4px}
+.fightHud .supportGrid.tripleCast .castButton b{display:block;font-size:13px}
+.fightHud .supportGrid.tripleCast .castButton kbd{min-width:16px;padding-inline:2px}
+#frame .bridgeView .pedestal .bridgeOrders{bottom:272px;gap:6px}
+#frame .bridgeView .pedestal .bridgeOrders>.btn,
+#frame .bridgeView .pedestal #bridgeRepairSeat .btn{min-width:91px;font-size:16px;gap:6px;padding-inline:9px}
+
+/* Clear the lowest grips (27 px above the sill) and the centre wheel.
+   Keep X on the telegraph side even when the controls are port-handed. */
+#frame .bridgeView .mounted.navalRail :is(.navalBearing,.navalStop){
+ bottom:2px;height:30px;min-height:30px;width:228px;padding:0 9px;
+ border:1px solid var(--rim);border-radius:11px 4px;
+ background:linear-gradient(#35291f,#201511);
+ box-shadow:0 2px 4px #000a,inset 0 0 0 2px #21130e,inset 0 0 0 3px #d4ad6052;
+ font-size:15px;line-height:1;letter-spacing:0
+}
+#frame .bridgeView .mounted.navalRail .navalBearing{left:104px}
+#frame .bridgeView .mounted.navalRail .navalStop{right:104px;color:var(--nickel)}
+#frame .bridgeView .pedestal:is([data-yard=freight],[data-yard=twin],[data-yard=paddle]) .navalBearing{left:auto;right:104px}
+#frame .bridgeView .pedestal:is([data-yard=freight],[data-yard=twin],[data-yard=paddle]) .navalStop{right:auto;left:104px}
+#frame .bridgeView .mounted.navalRail .navalStop kbd{min-width:22px;height:22px;font-size:14px}
+#frame .bridgeView .mounted.navalRail .navalStop.active{color:#a2efdc;border-color:#79c7ad;background:linear-gradient(#214746,#0d292e)}
+#frame .bridgeView .mounted.navalRail .navalStop:is(:hover,:focus-visible){filter:brightness(1.36)}
+#frame .bridgeView .mounted.navalRail #combatMode{letter-spacing:0;max-width:96px}
+
+/* Only a paused lesson uses the scrim. At sea the small gold pointer
+   stays on the actual control, with no overlay intercepting helm input. */
+.bridgeView #battleLesson{
+ position:relative;margin:19px 0 0 7px;width:336px;padding:9px 15px 14px;
+ background:linear-gradient(115deg,#113b40fa,#071e2af5 74%);
+ border:1px solid #dba860;border-radius:12px;pointer-events:none;
+ box-shadow:inset 0 0 0 4px #0c2731,inset 0 0 0 5px #e8bf7561,0 8px 17px #01151e94;
+}
+.bridgeView #battleLesson header{
+ display:flex;align-items:center;gap:8px;color:#f4d697;font-size:17px;letter-spacing:.08em;
+}
+.bridgeView #battleLesson .btn{
+ min-height:34px;padding:0 9px;pointer-events:auto;font-size:15px;
+ color:#d0e0dd;background:#061e27a1;border:1px solid #c6b08b6e;border-radius:16px;
+}
+.bridgeView #battleLesson .btn:hover{color:#ffeca7;border-color:#ffcf82}
+.bridgeView #battleLesson p{color:#fff5de;margin:5px 3px 8px;line-height:1.48;font-size:18px;text-wrap:pretty}
+.bridgeView #battleLesson .lessonKey{
+ display:flex;align-items:center;gap:10px;color:#ffe6ad;font-size:17px;
+ padding:8px 3px 2px;border-top:1px solid #e3b56857;
+}
+.bridgeView #battleLesson .lessonKey small{color:#b5d4d4;font-size:15px}
+.bridgeView #battleLesson kbd{
+ display:inline-block;font:700 18px Georgia,serif;padding:3px 7px;color:#43290c;
+ background:linear-gradient(#fff3ca,#ecb461);box-shadow:0 2px #4e3012;border:1px solid #dda451;text-shadow:none;
+}
+.bridgeView .btn.lessonSpot{position:relative;z-index:1}
+.bridgeView .btn.lessonSpot:before{
+ content:"";position:absolute;pointer-events:none;inset:-6px;border-radius:12px;
+ border:2px solid #ffdd88;box-shadow:0 0 12px 1px #efbb5299,0 0 0 1px #603812;
+}
+.bridgeView.lessonShade .watchTop{z-index:9}
+.bridgeView.lessonShade:not(.lessonSight) .btn.lessonSpot:before{
+ box-shadow:0 0 0 1px #7b5127,0 0 0 360vmax rgba(1,8,15,.53),inset 0 0 6px #ffd27680;
+}
+/* During the first shot the water itself is part of the lesson. Keep the
+   ships, nameplates and firing arc clear between the clock and the helm. */
+.bridgeView.lessonSight .navShade:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse 55% 61% at 51% 43%,transparent 60%,rgba(1,8,15,.08) 72%,rgba(1,8,15,.48) 100%);
+}
+.bridgeView.lessonSight :is(.watchButtons,.watchMap,.navFleet,.helmBar,.bridgeClock,.battleStrip .btn:not(.lessonSpot)){
+ opacity:.66;
+}
+.bridgeView.lessonSight :is(.watchButtons,.watchMap,.navFleet,.helmBar,.bridgeClock,.battleStrip .btn):is(:hover,:focus-within){
+ opacity:1;
+}
+.bridgeView .btn.lessonSpot:after{
+ content:"";position:absolute;pointer-events:none;bottom:calc(100% + 13px);left:50%;
+ width:30px;height:19px;margin-left:-15px;background:linear-gradient(#ffefb4,#fbc471 58%,#dc8030);
+ clip-path:polygon(0 0,50% 26%,100% 0,50% 100%);
+}
+.bridgeView :is(.watchButtons,.bridgeClock) .btn.lessonSpot:after{
+ top:calc(100% + 14px);bottom:auto;rotate:180deg;
+}
+#frame .modal-signals .signalChoice[data-reveal="lessonFlag"]{
+ outline-offset:-4px;outline:2px solid #ffdd88;border-color:#e6b268;box-shadow:inset 0 0 24px #c8812920;
+ color:#fff4d7;background:linear-gradient(104deg,#165256,#0a353e 80%);
+}
+#frame .modal-signals .signalChoice[data-reveal="lessonFlag"]:focus-visible{outline:3px double #fff4cf}
+#frame .modal-signals .signalChoice[data-reveal="lessonFlag"]:hover{background:#18535a}

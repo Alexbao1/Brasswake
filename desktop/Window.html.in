@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+ <meta name="theme-color" content="#071923">
+ <title>烬潮 · BRASSWAKE</title>
+ <link rel="icon" type="image/svg+xml" href="assets/emblem.svg">
+ <link rel="stylesheet" href="game/brasswake.css">
+ <style>:root{--cast-img:url(assets/cast.png)}body{margin:0;background:#051321;color:#ffdfaa}#load{position:fixed;inset:0;z-index:1000;display:grid;place-content:center;background:#06141f;text-align:center;font:24px 'STZhongsong',serif;letter-spacing:.23em}#load i{display:block;margin:0 auto 24px;width:58px;height:58px;background:url(assets/emblem.svg) center / contain}#load[hidden]{display:none}</style>
+</head>
+<body>
+ <canvas id="water" aria-label="三维港湾与海战场景"></canvas>
+ <canvas id="overlay"></canvas>
+ <div id="frame">
+  <main id="screen"></main>
+  <section id="modal"></section>
+  <div id="helpbubble"></div>
+  <div id="notices" role="status" aria-live="polite"></div>
+  <div id="wash"></div>
+ </div>
+ <div id="load"><i></i>烬潮</div>
+ <input type="file" hidden id="restore" accept="application/json,.json">
+ <script src="game/brasswake.js"></script>
+</body>
+</html>

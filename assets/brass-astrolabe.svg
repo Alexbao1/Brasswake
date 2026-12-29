@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="620" height="620" viewBox="-310 -310 620 620">
+ <defs><linearGradient id="br" x1="0" y1="0" x2=".6" y2="1">
+  <stop stop-color="#ffebae"/><stop offset=".25" stop-color="#c08a46"/><stop offset=".44" stop-color="#82522d"/><stop offset=".64" stop-color="#f4c679"/><stop offset="1" stop-color="#87572d"/>
+ </linearGradient>
+ <linearGradient id="gold" x2=".47" y2="1"><stop stop-color="#fff1bc"/><stop offset=".43" stop-color="#e8bc72"/><stop offset="1" stop-color="#976634"/></linearGradient>
+ <radialGradient id="rivet" cx=".34" cy=".25" r=".75"><stop stop-color="#fff3c5"/><stop offset=".45" stop-color="#ecbd75"/><stop offset=".75" stop-color="#ae7238"/><stop offset="1" stop-color="#59371c"/></radialGradient>
+ <radialGradient id="enamel" cx=".36" cy=".2" r=".93"><stop stop-color="#285765"/><stop offset=".55" stop-color="#0e3442"/><stop offset=".9" stop-color="#071925"/><stop offset="1" stop-color="#020b13"/></radialGradient>
+ <g id="point"><path fill="none" stroke="#d9b168" stroke-width="2" d="M0-279L28-41L0 0L-28-41Z"/><path fill="url(#gold)" d="M0-278V0L-26-40Z"/></g>
+ <g id="mark"><path stroke="#d4b074" d="M0-296V-281M7.8-296L7.6-288M15.5-296L14.9-288M23-296L22.1-286M30.6-295L29.8-287M38.6-294L37.5-286"/><path stroke="#d4b074" d="M0-242V-6" stroke-width=".7"/></g>
+ <g id="rhumb"><path stroke="#b58b49" stroke-width="1" d="M0-243L172 172M0-243L-172 172M0-243L243 0M0-243L-243 0" fill="none"/></g>
+ </defs>
+ <g fill="none" stroke="#d9b576">
+  <circle r="304" stroke-width="1.25"/><circle r="298" stroke-width="3"/><circle r="281"/>
+  <circle r="273" stroke-dasharray="1 7"/><circle r="252" stroke-width="2"/>
+  <circle r="244"/><circle r="199" stroke-width="1.2"/><circle r="119"/>
+  <circle r="90" stroke-dasharray="3 7"/><circle r="82" stroke-width="3"/>
+ </g>
+ <use xlink:href="#mark" transform="rotate(0)"/>
+ <use xlink:href="#mark" transform="rotate(9)"/>
+ <use xlink:href="#mark" transform="rotate(18)"/>
+ <use xlink:href="#mark" transform="rotate(27)"/>
+ <use xlink:href="#mark" transform="rotate(36)"/>
+ <use xlink:href="#mark" transform="rotate(45)"/>
+ <use xlink:href="#mark" transform="rotate(54)"/>
+ <use xlink:href="#mark" transform="rotate(63)"/>
+ <use xlink:href="#mark" transform="rotate(72)"/>
+ <use xlink:href="#mark" transform="rotate(81)"/>
+ <use xlink:href="#mark" transform="rotate(90)"/>
+ <use xlink:href="#mark" transform="rotate(99)"/>
+ <use xlink:href="#mark" transform="rotate(108)"/>
+ <use xlink:href="#mark" transform="rotate(117)"/>
+ <use xlink:href="#mark" transform="rotate(126)"/>
+ <use xlink:href="#mark" transform="rotate(135)"/>
+ <use xlink:href="#mark" transform="rotate(144)"/>
+ <use xlink:href="#mark" transform="rotate(153)"/>
+ <use xlink:href="#mark" transform="rotate(162)"/>
+ <use xlink:href="#mark" transform="rotate(171)"/>
+ <use xlink:href="#mark" transform="rotate(180)"/>
+ <use xlink:href="#mark" transform="rotate(189)"/>
+ <use xlink:href="#mark" transform="rotate(198)"/>
+ <use xlink:href="#mark" transform="rotate(207)"/>
+ <use xlink:href="#mark" transform="rotate(216)"/>
+ <use xlink:href="#mark" transform="rotate(225)"/>
+ <use xlink:href="#mark" transform="rotate(234)"/>
+ <use xlink:href="#mark" transform="rotate(243)"/>
+ <use xlink:href="#mark" transform="rotate(252)"/>
+ <use xlink:href="#mark" transform="rotate(261)"/>
+ <use xlink:href="#mark" transform="rotate(270)"/>
+ <use xlink:href="#mark" transform="rotate(279)"/>
+ <use xlink:href="#mark" transform="rotate(288)"/>
+ <use xlink:href="#mark" transform="rotate(297)"/>
+ <use xlink:href="#mark" transform="rotate(306)"/>
+ <use xlink:href="#mark" transform="rotate(315)"/>
+ <use xlink:href="#mark" transform="rotate(324)"/>
+ <use xlink:href="#mark" transform="rotate(333)"/>
+ <use xlink:href="#mark" transform="rotate(342)"/>
+ <use xlink:href="#mark" transform="rotate(351)"/>
+ <use xlink:href="#rhumb" transform="rotate(0)"/>
+ <use xlink:href="#rhumb" transform="rotate(45)"/>
+ <use xlink:href="#rhumb" transform="rotate(90)"/>
+ <use xlink:href="#rhumb" transform="rotate(135)"/>
+ <use xlink:href="#rhumb" transform="rotate(180)"/>
+ <use xlink:href="#rhumb" transform="rotate(225)"/>
+ <use xlink:href="#rhumb" transform="rotate(270)"/>
+ <use xlink:href="#rhumb" transform="rotate(315)"/>
+ <use xlink:href="#point" transform="rotate(0) scale(0.89)"/>
+ <use xlink:href="#point" transform="rotate(22.5) scale(0.51)"/>
+ <use xlink:href="#point" transform="rotate(45) scale(0.74)"/>
+ <use xlink:href="#point" transform="rotate(67.5) scale(0.51)"/>
+ <use xlink:href="#point" transform="rotate(90) scale(0.89)"/>
+ <use xlink:href="#point" transform="rotate(112.5) scale(0.51)"/>
+ <use xlink:href="#point" transform="rotate(135) scale(0.74)"/>
+ <use xlink:href="#point" transform="rotate(157.5) scale(0.51)"/>
+ <use xlink:href="#point" transform="rotate(180) scale(0.89)"/>
+ <use xlink:href="#point" transform="rotate(202.5) scale(0.51)"/>
+ <use xlink:href="#point" transform="rotate(225) scale(0.74)"/>
+ <use xlink:href="#point" transform="rotate(247.5) scale(0.51)"/>
+ <use xlink:href="#point" transform="rotate(270) scale(0.89)"/>
+ <use xlink:href="#point" transform="rotate(292.5) scale(0.51)"/>
+ <use xlink:href="#point" transform="rotate(315) scale(0.74)"/>
+ <use xlink:href="#point" transform="rotate(337.5) scale(0.51)"/>
+ <g fill="#ffe0a5" font-family="Georgia,serif" font-size="25" text-anchor="middle">
+ <text y="-253">N</text><text y="270">S</text><text x="-262" y="9">W</text><text x="262" y="9">E</text></g>
+</svg>

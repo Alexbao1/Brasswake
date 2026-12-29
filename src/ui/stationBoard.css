@@ -1,0 +1,99 @@
+/* The map redraws after a move. Keep its axes fixed under the pointer. */
+#frame .modalBg:has(.modal-stations),#frame .modalCard.modal-stations{animation:none}
+#frame .modalCard.modal-stations{
+ width:min(1260px,94%);height:780px;max-height:91%;padding:28px 36px 26px;
+ background:radial-gradient(ellipse at 25% -28%,#25827f5e,transparent 61%),var(--ink-canvas);
+ box-shadow:inset 0 0 0 6px #102a32,inset 0 0 0 7px #cc996351,0 30px 80px #010810c9
+}
+.stationSheet{display:grid;grid-template-rows:48px 34px minmax(0,1fr) 66px;min-height:0;flex:1}
+.stationHeading{display:grid;grid-template-columns:280px 559px minmax(0,1fr);gap:20px;align-items:center;padding-right:56px}
+.stationHeading h2{display:flex;align-items:center;gap:12px;font-size:28px;letter-spacing:.09em;margin:0}
+.stationHeading>span{justify-self:end;font-size:17px;color:#c2dfdc}
+.stationHeading nav{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid #dbb6716b;border-radius:7px;overflow:hidden;background:#061b25a6}
+.stationHeading button{font:20px var(--title);letter-spacing:.12em;height:43px;border-right:1px solid #ddce9733}
+.stationHeading button:last-child{border-right:0}
+.stationHeading button:hover{background-color:#26616d77;color:#fff0c7}
+.stationHeading button[aria-pressed=true]{color:#ffde9e;background:linear-gradient(#71563ead,#67463174);box-shadow:inset 0 -3px #efc376}
+.stationUse{color:#b6d7da;text-align:center;font-size:16px;padding-top:5px}
+.stationColumns{display:grid;grid-template-columns:280px 559px minmax(0,1fr);gap:20px;min-height:0}
+.stationRoster{display:flex;flex-direction:column;min-height:0;gap:12px;padding:16px 0}
+.stationRoster h3{display:flex;align-items:center;gap:12px;font-size:18px;color:#e6c995;letter-spacing:.12em}
+.stationRoster h3:after{content:"";flex:1;height:1px;background:var(--tab-edge)}
+.stationRoster>.scroll{display:flex;flex-direction:column;gap:7px}
+.stationLift{margin-top:auto;flex:none;border-top:1px solid var(--edge);padding:15px 12px 9px 4px}
+.stationLift b{font-size:17px;font-weight:500;color:#9fddd6;display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.stationLift p{font-size:16px;line-height:1.62;color:#b6d1d2}
+.stationLift strong{font-weight:500;color:var(--pale);white-space:nowrap}
+.stationRosterLine,.stationLead{border-radius:5px 9px;width:100%;display:grid;grid-template-columns:53px 63px minmax(0,1fr);gap:7px;padding:10px 5px 10px 7px;align-items:center;min-height:76px;text-align:left}
+.stationLead{border:1px solid var(--edge);background:linear-gradient(110deg,#73512846,#52423642)}
+.stationLead .stationSerial,.stationLead b{color:#f5ce8c}
+.stationRosterLine{border:1px solid var(--line);background:linear-gradient(90deg,#18435269,#102a3480)}
+.stationRosterLine:hover{background-color:#1f5160;border-color:#86bfc4}
+.stationRosterLine[aria-pressed=true]{background:linear-gradient(100deg,#24595aa1,#236a675e);border-color:#74ded0;box-shadow:inset 3px 0 #71d9c3}
+.stationRosterLine[aria-pressed=true] b,.stationRosterLine[aria-pressed=true] .stationSerial{color:#9ff4df}
+.stationIdentity{display:block;min-width:0}
+.stationIdentity b,.stationIdentity small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stationIdentity b{color:#efeee2;font:20px var(--title);margin-bottom:6px}
+.stationIdentity small{font-size:14px;color:#b5d1d7}
+.stationRoster .shipPic{height:47px;filter:drop-shadow(0 5px 4px #0007)}
+.stationSerial{font:15px var(--num);color:#add3d1;text-align:center;white-space:nowrap}
+.stationChart{display:flex;flex-direction:column;align-items:stretch;justify-content:center;min-height:0}
+.stationBow,.stationStern,.portHand,.starboardHand{display:flex;align-items:center;justify-content:center;color:#9fc5c8;font-size:15px;letter-spacing:.08em}
+.stationBow,.stationStern{flex:0 0 33px}
+.stationBow{color:#f6d892;letter-spacing:.2em}
+.stationStern{color:#c9d7d2}
+.portHand,.starboardHand{writing-mode:vertical-rl;letter-spacing:.55em}
+.stationSea{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;min-height:0}
+.stationGrid{
+ --line-a:#b8dde124;
+ display:grid;grid-template-rows:repeat(9,1fr);aspect-ratio:1;min-height:0;max-height:100%;width:100%;position:relative;
+ border:1px solid #d4a660b5;border-radius:3px;overflow:hidden;
+ background:radial-gradient(ellipse at center,#18607870,#132e4059),linear-gradient(155deg,#0b2734 26%,#0c3d46);
+ box-shadow:0 0 0 3px #092633,0 0 0 4px #c3985c5e,inset 0 0 52px #06101890,0 12px 22px #01070d57
+}
+.stationGrid:after{content:"";pointer-events:none;position:absolute;inset:0}
+.stationRose{position:absolute;inset:1%;width:98%;height:98%;pointer-events:none;color:#cfbe86;opacity:.26}
+.stationGrid:after{background:linear-gradient(90deg,transparent calc(50% - .5px),#f6d08e50 50%,transparent calc(50% + .5px)),linear-gradient(0deg,transparent calc(50% - .5px),#f6d08e50 50%,transparent calc(50% + .5px))}
+.stationGrid [role=row]{display:grid;grid-template-columns:repeat(9,1fr);min-height:0}
+.stationCell{position:relative;display:grid;place-items:center;min-height:0;min-width:0;border:0;box-shadow:inset -1px -1px var(--line-a)}
+.stationCell:not(.occupied):before{content:"";width:3px;height:3px;border-radius:100%;background:#bbe5e73b}
+.stationCell.occupied{background:#71c6d118}
+.stationCell.lead{background:#d49a3a31;box-shadow:inset 0 0 0 1px #f0c27b94}
+.stationCell.chosen{background:#3fb6a348;box-shadow:inset 0 0 0 2px #60d8bd}
+.stationCell[aria-disabled=true]{cursor:default}
+.stationSheet [draggable=true]{cursor:grab}
+.stationSheet [draggable=true]:active{cursor:grabbing}
+.stationSheet .lifting{opacity:.58}
+.stationCell[aria-disabled=false]:hover,.stationCell.hoverCell{background:#55d6ab51;box-shadow:inset 0 0 0 2px #a3f5d6}
+.stationCell.hoverCell{outline:2px solid #fed895;outline-offset:-5px}
+.stationCell:hover:not(.occupied)[aria-disabled=false]:before{content:"+";background:transparent;color:var(--teal);width:auto;height:auto;font:28px var(--num)}
+.stationCell:focus-visible{outline:2px dashed var(--pale);outline-offset:-4px}
+.stationToken{display:grid;position:absolute;inset:0;place-items:center;color:#a3e6f9;filter:drop-shadow(0 3px 2px #0009);pointer-events:none;z-index:1;font-style:normal}
+.stationToken svg{height:84%;width:77%;position:absolute;--hull:#153952}
+.stationToken.small svg{height:77%}
+.stationToken.large svg{height:96%}
+.stationToken b{font:600 16px/1 var(--sans);font-variant-numeric:tabular-nums;padding-top:3px;position:relative;color:#d6f4fc;letter-spacing:-.04em;text-shadow:0 1px 3px #041823}
+.stationToken b.compact{font-size:12px;letter-spacing:-.08em}
+.stationCell.chosen .stationToken,.stationCell.chosen .stationToken b{color:#b5ffdf}
+.stationCell.chosen .stationToken svg{--hull:#096250}
+.stationToken.admiral,.stationToken.admiral b{color:#ffde9e}
+.stationToken.admiral svg{--hull:#754e26}
+.stationNotes{display:flex;flex-direction:column;gap:15px;min-height:0;padding:16px 0}
+.stationInspection,.stationRisk,.stationFlagNote{padding:15px 17px;border-radius:7px;border:1px solid #76a6b63d;background:linear-gradient(110deg,#16424d59,#071f2a8c)}
+.stationNotes h3{font:22px var(--title);color:#ffdfaa;overflow-wrap:anywhere}
+.stationNotes p{color:#bcd8dd;font-size:16px;line-height:1.72}
+.stationNotes b{font-size:17px;font-weight:500;color:#e8d5b0}
+.stationInspection{display:flex;flex-direction:column;min-height:0;flex:1}
+.stationInspection header{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}
+.stationInspection header span{font:18px var(--num);white-space:nowrap;color:#9dede0}
+.stationPlate{min-height:0;flex:1;position:relative;margin:10px 0}
+.stationPlate img{position:absolute;inset:0;height:100%;object-fit:contain}
+.stationPosition{font-size:17px;text-align:center;color:#94ead8;border-top:1px solid var(--line);padding-top:10px}
+.stationRisk,.stationFlagNote{display:flex;flex-direction:column;gap:7px}
+.stationRisk{border-color:#d7b2734a;background:linear-gradient(140deg,#8a66312e,#432b0b26)}
+.stationRisk .btn{align-self:start}
+.stationFlagNote b{display:flex;align-items:center;gap:8px;color:#a0dfda}
+.stationFooter{border-top:1px solid var(--edge);display:flex;gap:11px;align-items:center;padding-top:12px}
+.stationFooter p{color:#b6d1d2;font-size:16px;margin-right:auto}
+.stationFooter .btn{font-size:17px;min-width:95px;min-height:46px}
+.stationFooter .primary{min-width:191px}

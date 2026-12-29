@@ -1,0 +1,25 @@
+.keelBill{background:linear-gradient(120deg,#183e49d6,#102c33c9);border:1px solid #a6c6c445;box-shadow:inset 3px 0 0 #71c5be;margin:5px 0 12px;padding:14px 13px 12px 16px;font-size:15px}
+.keelBill.role-heritage{background:linear-gradient(125deg,#462649b8,#1c3140ab);box-shadow:inset 3px 0 0 #d5abe7}
+.keelBill.role-capital{box-shadow:inset 3px 0 0 var(--gold)}
+.keelBill strong{display:flex;align-items:center;gap:7px;font-size:16px;font-weight:500}
+.keelBill .serial{color:#fde1a4;font:18px var(--num);letter-spacing:.07em}
+.keelBill .row{padding:7px 0 3px}
+.folioLine{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px;color:#fcdb9d}
+.folioLine span+span{font-size:14px;color:#c8e9e2;text-align:right}
+.folioWear{font:16px var(--num);color:#daecec;letter-spacing:.07em}
+.varnish{margin-top:7px;height:4px;background:linear-gradient(90deg,#3cccad 7%,#82af84 7.1% 16%,#b29758 16.1% 39%,#b86342 39.1% 59%,#70493e 59.1%);position:relative}
+.varnish b{position:absolute;top:50%;width:8px;height:8px;background:#fff9dd;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 0 2px #0a1728}
+.folioFine{margin-top:12px;border-top:1px solid var(--line);padding-top:7px}
+.folioFine .row{color:#afccd3;font-size:14px;min-height:25px;padding:4px 0}
+.folioFine .row span+span{color:#e9f2ef;text-align:right}
+.careLink{width:100%;margin:0 0 11px;font-size:14px;color:#ccdede;min-height:32px}
+.careLink span+span{display:flex;align-items:center;gap:5px}
+.careLink:hover{color:var(--gold)}
+.slipTabs{margin:0 0 14px;gap:5px}
+.offerTerms{margin-top:8px;padding-top:11px;border-top:1px solid var(--line);margin-right:10px}
+.offerTerms+.showAction{border-top:none;margin-top:0}
+.showroomSheet.contract .shipNumbers{padding:10px 0;margin-top:10px}
+.showroomSheet.contract{padding-top:24px}
+.signedName{padding:12px 0 0 67px;font-size:17px;color:#f8e4bf;letter-spacing:.08em}
+.saleTag{display:flex;align-items:center;justify-content:space-between;font-size:15px;gap:8px;color:#f8dfaf;margin:9px 0;padding:8px 2px;border-bottom:1px solid var(--line)}
+.saleTag span:last-child{color:#bce3e3}

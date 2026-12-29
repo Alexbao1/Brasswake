@@ -1,0 +1,37 @@
+.marketHall .roomHead .tabs .btn{padding-inline:15px;white-space:nowrap}
+.marketHall .auctionName{flex-wrap:wrap;row-gap:4px}
+.marketHall .auctionName span{font-size:15px}
+.marketHall .auctionRoom>section:first-child{overflow-y:auto}
+.localShop{grid-template-columns:clamp(222px,18%,300px) minmax(0,1fr) clamp(298px,25%,394px)}
+.localShop>aside{overflow:auto}
+.localShop .shipPic{width:100%;height:110px;object-fit:contain}
+.localShop small{font-size:15px;color:#b4d1d0}
+.localShop .shopShip{width:100%;display:flex;justify-content:flex-start;gap:10px;margin-bottom:5px}
+.localShop .shopShip b{font-size:15px;color:var(--gold);white-space:nowrap}
+.localShop .shopSign{display:flex;align-items:center;gap:18px;padding:10px 18px;background:linear-gradient(100deg,#1e4852,#0f2e38);border-block:1px solid #a68a54}
+.localShop .shopSign small{letter-spacing:3px;color:var(--gold)}
+.localShop .shopSign h3{font:600 23px var(--serif)}
+.localShop .tabs{display:flex;margin:0}
+.localShop .tabs .btn{flex:1;white-space:nowrap}
+.localShop .tabs .btn[aria-pressed="true"]{color:var(--shine);border-bottom-color:var(--gold);background:linear-gradient(transparent,#c5994a21)}
+.shopGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));align-content:start;gap:10px;padding:3px 6px 8px 2px}
+.localShop .shopItem{display:grid;grid-template-columns:65px minmax(0,1fr);grid-template-rows:auto auto;gap:7px 14px;text-align:left;padding:14px;white-space:normal;background:linear-gradient(115deg,#173747,#0d252f);color:#fff2d3;border:1px solid #41616a}
+.localShop .shopItem:is(:hover,:focus-visible,.active){border-color:#edcd81;background:linear-gradient(115deg,#28565b,#17343b);box-shadow:inset 4px 0 #e5bc6c}
+.shopItem b,.shopItem small{display:block}
+.shopItem .bill{gap:9px}
+.shopItem b{font:600 18px var(--serif)}
+.shopItem .amount b{font:600 16px var(--serif)}
+.shopItem em{color:#9fd4c9;font-size:16px}
+.shopStamp{position:relative;display:grid;place-items:center;grid-row:1/3;width:64px;height:64px;align-self:center;color:#ecc77c;border:1px solid #a48a5d;border-radius:8px;background:radial-gradient(ellipse at 50% 78%,#33505b,#071d28);box-shadow:inset 0 0 0 4px #102a35,inset 0 0 0 5px #826944}
+.shopStamp .ico{color:inherit}
+.shopBill .shopStamp{width:140px;height:140px;flex:none;margin:12px auto;border-radius:50%}
+.shopBill h3{text-align:center;font:600 24px var(--serif)}
+.shopBill p{font-size:17px;line-height:1.65;margin:7px 0}
+.shopBill>.bill{justify-content:center;border-top:1px solid var(--edge);padding-top:12px}
+.shopBill>.btn{white-space:normal;height:auto;min-height:46px}
+@media(max-width:1366px),(max-height:768px){
+ .marketHall .roomHead .tabs .btn{padding-inline:10px}
+ .localShop .shopItem{padding:10px}
+ .shopBill .shopStamp{width:112px;height:112px;margin:4px auto}
+ .localShop .shipPic{height:82px}
+}

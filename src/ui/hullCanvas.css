@@ -1,0 +1,38 @@
+/* No footprint over the 3D drag surface until a plate is open. */
+.hullCanvas{position:absolute;inset:0;pointer-events:none;z-index:3;isolation:isolate}
+#frame .hullCanvas[hidden],#frame .hullCanvas [hidden]{display:none!important}
+.hullSwitch{
+ position:absolute;top:8px;right:10px;display:flex;gap:2px;padding:3px;pointer-events:auto;
+ background:linear-gradient(135deg,#214447,#071f29 78%);border:1px solid #bc9960;
+ box-shadow:inset 0 0 0 2px #072025,0 4px 9px #02131965;border-radius:7px
+}
+.hullSwitch button{
+ min-height:34px;padding:0 15px;font:600 16px var(--serif);letter-spacing:.07em;
+ border:1px solid transparent;border-radius:4px;color:#d1dcd6;white-space:nowrap
+}
+.hullSwitch button[aria-pressed=true]{
+ background:linear-gradient(#f7e1b0,#c8a167);box-shadow:inset 0 0 0 1px #82592f;
+ border-color:#ffde9d;color:#162e30
+}
+.hullSwitch button:hover:not([aria-pressed=true]){color:#ffe8b3;border-color:#9d824d}
+.hullSwitch button:focus-visible{outline:2px solid #8bf2e6;outline-offset:0}
+.hullCanvas .hullPrint:before{content:none}
+.hullCanvas .hullPrint{
+ height:auto;align-items:stretch;justify-content:stretch;
+ position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;
+ gap:6px;padding:54px 10px 7px;pointer-events:auto;
+ background:radial-gradient(ellipse at 49% 52%,#304c48,#102f34 63%,#071e26);
+ border:1px solid #9f7f4e;box-shadow:inset 0 0 0 3px #05191f,inset 0 0 0 4px #cfa5685e
+}
+.hullPaper{container-type:size;display:grid;place-items:center;min-height:0;min-width:0}
+.hullPlate{
+ width:min(100cqw,calc(100cqh * var(--print-ratio)));aspect-ratio:var(--print-ratio);
+ background-repeat:no-repeat;box-shadow:0 0 0 1px #e1bb7a,0 0 0 3px #031719,0 4px 12px #01090a99
+}
+.hullCaption{display:flex;align-items:center;justify-content:center;gap:14px;height:26px;
+ color:#f2d69e;letter-spacing:.12em;font:600 16px var(--serif);min-width:0}
+.hullCaption span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hullCaption i{width:clamp(20px,12%,110px);height:1px;background:linear-gradient(90deg,transparent,#c79f60);position:relative}
+.hullCaption i:last-child{transform:rotate(180deg)}
+.hullCaption i:after{content:"";position:absolute;right:0;top:-3px;width:7px;height:7px;background:#c79f60;transform:rotate(45deg)}
+.modelBay:has(.hullCanvas[data-mode="art"]) :is(.previewControls,.sectionLegend){visibility:hidden}

@@ -1,0 +1,40 @@
+#frame .modalCard.modal-signals:has(.signalBoard){width:min(1240px,96%);height:min(825px,94%);padding:18px 22px}
+.signalBoard{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;flex:1;min-height:0;color:var(--pale)}
+.signalBoard header,.signalBoard footer,.boardTarget{display:flex;align-items:center;gap:9px;min-width:0}
+.signalBoard header{padding-right:48px;flex-wrap:wrap}
+.signalBoard h2{font:600 25px var(--serif);color:var(--gold);margin:0 12px 0 0}
+.signalBoard header b,.signalBoard footer .primary,.boardTarget .btn{margin-left:auto}
+.signalBoard header b,.boardCenter b{color:#94efea}
+.signalBoard footer span{font-size:16px;color:var(--light)}
+.boardBody{display:grid;min-height:0;grid-template-columns:23% minmax(0,1fr) 22%;gap:12px}
+.boardBody aside{min-width:0;overflow:auto;padding-right:5px}
+.boardShip{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.boardShip button:first-child{min-width:0;flex:1;text-align:left;padding:8px}
+.boardShip button:first-child[aria-pressed=true]{background:#21636070;box-shadow:inset 3px 0 #89ddd1}
+.boardShip b,.boardShip small,.boardShip em{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:500}
+.boardShip small,.boardShip em{font-size:14px;color:#bed6db;margin-top:3px}
+.boardShip em{color:var(--gold);font-style:normal;white-space:normal}
+.signalBoard .boardShip .btn{padding:4px;min-width:30px}
+.boardOrders>.btn,.boardTargets>.btn{width:100%;justify-content:flex-start;font-size:16px;padding:6px 8px;gap:5px;margin-bottom:6px;min-height:42px;letter-spacing:0}
+.boardOrders .btn small{margin-left:auto;min-width:0;font-size:14px;white-space:normal;color:var(--gold)}
+.boardOrders .boardDevice{border-color:#dda65e}
+.boardTargets{border-top:1px solid var(--edge);padding-top:10px;margin-top:6px}
+.boardTargets>.btn{white-space:normal;color:#ffb69c;font-size:15px}
+.boardTargets>.btn.active{border-color:#ffad91;background:#773f36}
+.boardCenter{min-width:0;min-height:0;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:16px}
+.boardCenter>div:first-child span{margin-left:16px;color:#ffb19b}
+.boardTarget{width:100%;min-height:38px;color:var(--gold)}
+.signalChart{position:relative;width:min(100%,calc((100cqh - 88px)*1.4));aspect-ratio:1.4;background-color:#0b3444;
+ background-image:linear-gradient(#8bcac51a 1px,transparent 1px),linear-gradient(90deg,#8bcac51a 1px,transparent 1px);
+ background-size:7.143% 10%;border:1px solid #b89357;box-shadow:inset 0 0 32px #021b29}
+.signalChart>svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.plotShip{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;border-radius:50%;
+ background:#083b51;color:#a1f3ff;border:1px solid currentColor;width:6%;aspect-ratio:1;padding:0}
+.plotShip.hostile{border-radius:4px;background:#682d29;color:#ffb7a1;transform:translate(-50%,-50%) rotate(45deg);width:4.8%}
+.plotShip.hostile svg{transform:rotate(-45deg)}
+.plotShip.hostile b{transform:rotate(-45deg);right:-10px;top:-10px}
+.plotShip.lead{color:#ffdf91}
+.plotShip b{position:absolute;top:-7px;right:-8px;border-radius:7px;padding:0 3px;font-size:12px;line-height:16px;background:#041e29}
+.plotShip[aria-pressed=true]{outline:2px solid #ffdb8e;outline-offset:2px}
+.plotShip:hover,.plotShip:focus-visible,.boardShip button:hover{filter:brightness(1.42);z-index:2}
+.plotShip>*{pointer-events:none}

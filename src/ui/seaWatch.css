@@ -1,0 +1,260 @@
+#voyage #watchDeck #deckOrder{min-width:30px;flex:0 0 30px;padding:2px}
+#voyage #watchDeck #trialBattery{min-width:60px;flex:0 1 auto;padding:2px 7px;white-space:nowrap}
+#voyage #watchDeck #trialBattery[aria-pressed=true]{color:#b4fff0;background:#0c4545;border-color:#68dec2}
+#voyage #watchDeck #deckAbility{min-width:0}
+#voyage #watchDeck .plumbGuns{gap:4px}
+/* The central sightline stays open. Readings and controls live at the
+   edge of the glass, with expanded information in the paused chart. */
+#voyage .watchButtons{gap:6px}
+#voyage .timeDial{display:inline-flex;align-items:center;border:1px solid #af925b;border-radius:24px;overflow:hidden;background:#08222b;box-shadow:inset 0 1px 5px #041113}
+#voyage .timeDial .btn{height:36px;min-height:36px;width:31px;border-radius:0;border:0;box-shadow:none;background:none;font-size:21px}
+#voyage .timeDial .btn:hover:not(:disabled){background:#a2823e41}
+#voyage .timeDial #navRate{padding:0 5px;min-width:47px;gap:4px;border-radius:0;border-inline:1px solid #ad91595e;font-variant-numeric:tabular-nums}
+#voyage #navView,#voyage #navRate{width:auto;padding:0 12px;min-width:65px;border-radius:26px;font-size:17px}
+#voyage #navView kbd{font-size:14px;margin-right:2px;padding:1px 5px}
+#voyage #navRate small{color:#e9c07b;font:13px var(--sans)}
+.chartLog,.wheelInfo,.operation,.sightAt,#seaSignal .btn{display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;color:#eddeb8;border:1px solid #c49e60a6;border-radius:18px;background:linear-gradient(#123743ed,#051823ed);text-shadow:0 1px 3px #001723;box-shadow:0 2px 5px #00101e59}
+.chartLog,.wheelInfo,#seaSignal{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.chartLog{top:104px;padding:5px 18px;letter-spacing:.02em;pointer-events:none}
+#voyage .helmBox{bottom:51px}
+#voyage .wheelInfo{display:grid;grid-template-columns:53px 113px 180px 156px;gap:5px;bottom:-31px;padding:4px 19px;font-size:14px;border-top-color:#77502c;border-radius:0 0 17px 17px;width:95%}
+#wheelLabel{min-width:51px;color:#fff0c6}
+#engineLabel{grid-column:4;text-align:center;min-width:118px;color:#a9e9db;font-weight:500}
+#wheelAngle{display:block;width:105px;height:11px;position:relative;background:linear-gradient(90deg,#d74f3c99,transparent 41%,transparent 59%,#61c68eac),repeating-linear-gradient(90deg,#ffe4a522 0 2px,transparent 2px 12px);border-block:1px solid #d9bb74a1}
+#wheelAngle:before{content:'';position:absolute;left:50%;height:100%;width:1px;background:#eedcac}
+#wheelAngle:after{content:'';position:absolute;left:var(--wheelPos,50%);top:-2px;width:5px;height:14px;background:#ffdc8b;box-shadow:0 0 4px #ddb56d;transform:translateX(-50%);border-radius:2px}
+#stationNote{color:#aacfc9;font-size:14px;line-height:21px}
+#voyage #actionAtSea{margin-bottom:34px;white-space:nowrap}
+#voyage #actionAtSea .btn{font-size:16px;padding-inline:14px}
+#voyage #actionAtSea .btn.primary{color:#342110}
+#voyage #actionAtSea .btn.primary:hover{color:#050c0c}
+#seaSignal{bottom:237px;z-index:3}
+#seaSignal .btn.primary{background:linear-gradient(#ffe0a0,#eab15b);color:#382212;text-shadow:none}
+#seaSignal .btn{border-radius:7px;letter-spacing:.08em;font-size:17px}
+#seaSignal .btn:disabled{opacity:.95}
+#seaSignal .seaPennant{width:33px;height:24px}
+#voyage .watchStation{position:absolute;right:33px;bottom:30px;width:248px;display:grid;gap:9px}
+#voyage .watchStation .watchMap{position:relative;inset:auto}
+#voyage .sightAt{min-height:36px;gap:7px}
+#voyage .sightAt:hover{border-color:#ffdc8b}
+#voyage .operation{border-radius:8px;padding:13px 20px;color:var(--gold)}
+.operation progress{height:11px;width:142px;accent-color:#72e4ce}
+#voyage .dockReading{color:#f6dfac;line-height:1.6;margin-top:9px;border-top:1px solid #e6cd8445;padding-top:8px}
+#voyage .dockReading small{color:#d4d4c2;margin:0}
+#voyage .dockReading.ready{color:#8bffde}
+#voyage:not([data-mode=chart]) #contactLabels,#voyage:not([data-mode=chart]) #navMini{display:none}
+#voyage:not([data-mode=chart]) .navFleetRows{display:none}
+#voyage:not([data-mode=chart]) .watchStation{bottom:34px}
+
+#voyage[data-mode=pilot] .watchTop{left:31px}
+#voyage[data-mode=pilot] #passageNote,#voyage[data-mode=pilot] .navBrand{background:linear-gradient(110deg,#041622ec,#0a2736d4)}
+.mapModes{display:flex;gap:9px}
+.navPorts .mapModes button{height:42px;min-height:40px;font-size:17px;justify-content:center}
+.navPorts>button{height:69px}
+.navPorts>button b{font-family:var(--num);font-size:19px}
+#navPanel .signallingCard{width:min(850px,96%);max-height:94%;overflow:auto}
+.orderPages{display:grid;grid-template-columns:repeat(var(--pages),minmax(0,1fr));gap:10px;position:relative}
+.orderPages>input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.orderPages>label{grid-row:1;text-align:center;cursor:pointer;padding:10px;color:var(--light);font:600 19px var(--serif);border-bottom:2px solid var(--edge)}
+.orderPages>input:focus-visible+label{outline:2px solid var(--teal)}
+.orderPages>label:hover,.orderPages>input:checked+label{color:var(--gold);background:#edcd8420;border-color:currentColor}
+.orderPages>section{display:none;grid-column:1/-1;grid-row:2;min-width:0}
+.orderPages>input:checked+label+section{display:block}
+.flagOrders{min-width:0}
+.flagOrders h3{font:600 18px var(--serif);color:var(--gold)}
+.flagOrders .btn{width:100%;min-width:0;display:flex;gap:9px;justify-content:flex-start}
+.flagOrders .flagOrder,.orderPages .seaSignals button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;padding:9px 4px;min-height:120px;border:1px solid var(--edge);background:#08162255;border-radius:5px}
+.flagOrders .flagOrder{display:inline-flex;width:130px;color:#95e7d6}
+.flagOrder small{font:16px var(--num)}
+.flagOrders .flagCargo,.flagNow{display:flex;align-items:center;gap:8px;margin-top:17px;padding-block:8px;border-top:1px solid var(--edge)}
+.flagCargo span{flex:1;min-width:0;color:#d9e9e7;font:16px var(--sans)}
+.flagBoats{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:6px}
+.flagOrders .flagBoat{height:40px;min-height:40px;padding:4px 8px;font-size:16px;gap:5px}
+.flagBoat span{min-width:0}
+.flagBoat small{color:var(--teal);font-size:14px}
+.flagOrders p{margin:16px 0 0;font-size:16px}
+.flagNow{color:var(--gold);overflow-wrap:anywhere}
+.orderPages .seaSignals{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px}
+.orderPages .seaSignals button:hover:not(:disabled){border-color:var(--gold);background:#7acdc516}
+.orderPages .seaSignals button:disabled{opacity:.85;background:#7acdc516}
+#voyageShipSummary .vh-reading span{white-space:normal;text-align:right}
+.flagHint,.sightingCard p{color:#bcd4d3;line-height:1.7}
+.seaSignals{padding:9px 0}
+.seaSignals button{width:100%;display:grid;grid-template-columns:69px 64px 1fr 78px;align-items:center;gap:12px;text-align:left;border-top:1px solid #dac98f47;min-height:81px;padding:9px 14px}
+.seaSignals button:hover:not(:disabled){background:#7acdc516}
+.seaSignals button:disabled{opacity:.63}
+.seaSignals button b,.sightingCard h2{font:700 23px var(--serif);color:var(--gold)}
+.seaSignals button span{font-size:17px;color:#e1ece4}
+.seaSignals em{color:var(--teal);font-style:normal}
+.seaPennant{display:inline-block;position:relative;width:48px;height:32px;background:linear-gradient(45deg,#215f90 50%,#ebd58f 50%);border:1px solid #e2c88a;box-shadow:3px 3px 6px #081622}
+.seaPennant.wake{background:repeating-linear-gradient(90deg,#902e2a 0 11px,#f3db99 11px 22px)}
+.seaPennant.wedge{background:conic-gradient(#135477 25%,#e8c675 0 50%,#135477 0 75%,#e8c675 0)}
+.seaPennant.abreast{background:linear-gradient(#f9de9f 33%,#993e39 33% 66%,#f9de9f 66%)}
+.seaPennant.custom{background:radial-gradient(circle,#f9da8f 0 33%,#185e52 35%)}
+.watchAlert.navCurtain{background:linear-gradient(#08161aab,#02192584)}
+#navPanel .sightingCard{width:755px;border:2px solid #c9ac74;box-shadow:0 0 0 5px #192923,0 0 0 6px #d5b780,0 22px 95px #011420ad}
+.sightingCard header{color:#e0c69a}
+#frame #voyage .helmAlmanac #navHeading{border:0;background:none;box-shadow:none;padding:0;pointer-events:auto;cursor:pointer;white-space:nowrap;color:#f5e3b5;min-height:32px}
+#frame #voyage .helmAlmanac #navHeading::after{content:'B';font:13px var(--sans);border:1px solid #d8c49f88;border-radius:4px;margin-left:5px;padding:0 3px}
+#frame #voyage .helmAlmanac #navHeading:is(:hover,.firstTarget,[aria-pressed=true]){color:#94eadc}
+#navPanel .sightingCard footer{display:flex;gap:7px;flex-wrap:wrap}
+#navPanel .sightingCard footer .btn{flex:auto;white-space:nowrap;padding:0 10px}
+#navPanel .sightingCard header .push{height:auto;background:none;opacity:1}
+.reportBody{display:flex;gap:35px;align-items:center;padding:15px}
+.reportBody small{color:#8fd7ca;font:16px var(--sans)}
+.reportBody h2{margin:6px 0 12px;font-size:28px}
+.reportBody p{margin-top:6px}
+.reportFacts{min-width:0;flex:1}
+.reportVoice{display:flex;gap:14px;align-items:center;margin-top:16px}
+.reportVoice>.marinerFace{width:58px;height:58px;flex:none;border:1px solid #dfbd79;box-shadow:0 0 0 2px #102932,0 0 0 3px #977849}
+.reportVoice .reliefFace{display:grid;place-items:center;background:#113843;color:#f6ce88}
+.reportVoice small{display:block;line-height:1.35;overflow-wrap:anywhere}
+.reportVoice p[data-lookout]{margin:2px 0 0;color:#ffe4bd;font:19px/1.55 var(--title)}
+.reportVoice>div{flex:1;min-width:0}
+.reportRose{width:152px;aspect-ratio:1;flex:none;position:relative;text-align:center;color:#ddbb76;border:2px solid #d5b471;border-radius:50%;box-shadow:inset 0 0 0 6px #08232c,inset 0 0 0 7px #bb9c68;background:radial-gradient(circle,#1b4850 27%,#7ebcb6 28%,#0e343e 29% 52%,#537978 53%,#112832 54%)}
+.reportRose b{line-height:55px}
+.reportRose i,.reportRose em{position:absolute;inset:0;transform:rotate(var(--bearing));display:grid;justify-items:center}
+.reportRose i:before{content:'';margin-top:10px;border-inline:8px solid transparent;border-top:16px solid #ff7554}
+.reportRose em{transform:rotate(var(--ship));align-items:center}
+.reportRose em:before{content:'';width:20px;height:39px;clip-path:polygon(50% 0%,100% 100%,50% 76%,0 100%);background:#ffde88}
+#seaSignal{display:flex;gap:9px}
+#seaSignal .sml{font-size:14px;min-height:33px}
+.stopDistance{padding-top:7px;color:#ffe6b2;font-size:16px}
+.navPorts .mapModes button{padding:0 4px;font-size:15px;white-space:nowrap}
+
+#navPanel .paperTools{display:flex;gap:5px}
+#navPanel .paperTools .btn{font-size:17px;padding:4px 12px;height:34px;min-height:34px}
+#scaleReading{color:#9ee0d9;font-size:16px;min-width:218px;text-align:right;margin-right:8px;font-variant-numeric:tabular-nums}
+
+#navPanel .pilotExercise{width:770px}
+.pilotExercise p{font-size:18px;line-height:1.7;margin:7px 0}
+.pilotExercise .sub{font-size:15px;color:#abcbcc}
+.pilotExercise .drillTips,.pilotExercise .planNums{margin:17px 0;padding:11px 18px;border:1px solid #caa76270;background:linear-gradient(95deg,#0b20298a,#0d2834c2)}
+.drillTips p{font-size:16px}
+.drillTips p:last-child{color:var(--gold)}
+#voyage.training .navBrand strong{color:#ffda92}
+.windRose:not(.sailing) .windLimit{display:none}
+.windRose .windLimit{transform:rotate(var(--wind,0deg))}
+#wingCall:empty{display:none}
+#wingCall:not(:empty){position:absolute;z-index:2;bottom:calc(100% + 9px);left:0;width:312px;text-align:left;padding:12px 17px 11px 22px;
+ background:linear-gradient(107deg,#522b22f5,#142b34f5 42%,#0b212ef0);border:1px solid #f4c879;border-left:4px solid #fa9770;
+ border-radius:4px 17px 4px 4px;box-shadow:0 3px 12px #02132293,inset 0 0 0 3px #2517096b;line-height:1.52}
+#wingCall b,#wingCall span{display:block}
+#wingCall b{font-size:16px;color:#ffdb9b;overflow-wrap:anywhere}
+#wingCall span{font-size:16px;color:#fff3d9}
+#wingCall:after{content:"";position:absolute;top:100%;left:17px;border:7px solid transparent;border-top-color:#fcc070}
+.scoutStudy{border-block:1px solid #b7995b67;padding:11px 20px;background:#122b34a1;line-height:1.55;color:#cfe9dc}
+.scoutStudy b{color:var(--gold)}
+.scoutStudy p{margin:3px 0 0}
+#navPanel .logPanel footer .fleetPace{color:#bce4de;margin-right:auto;line-height:1.45;font-size:15px}
+
+#wingBubble,#wingCall{pointer-events:none;user-select:none}
+#wingBubble[hidden]{display:none}
+#wingBubble{position:absolute;inset:0 auto auto 0;z-index:6;width:max-content;max-width:264px;
+ border-radius:15px 15px 15px 7px;padding:9px 14px 10px;line-height:1.43;
+ background:linear-gradient(#173f48f8,#092833f9);color:#fff3d5;border:1px solid #f1cb80;
+ box-shadow:0 4px 12px #08171887,inset 0 0 0 3px #04182077;font-size:16px}
+#wingBubble b,#wingBubble span{display:block;overflow-wrap:anywhere}
+#wingBubble b{font-size:14px;line-height:1.6;color:#86e2d2}
+#wingBubble i,#wingCall i{opacity:.88;font-style:normal}
+#wingBubble.danger{background:linear-gradient(#542c24fa,#301b21f9);border-color:#ffae70}
+#wingBubble.danger b{color:#ffca98}
+#wingBubble:after{content:"";position:absolute;left:var(--tip);transform:translateX(-50%);bottom:-10px;border-inline:9px solid transparent;border-top:10px solid #f1cb80}
+#wingBubble.flipped:after{transform:translateX(-50%) rotate(180deg);bottom:auto;top:-10px}
+
+/* Two graduated arms read from the home buoy, not from the player. */
+.letterGrid .paperSlip{display:flex;flex-direction:column;gap:15px;justify-content:center}
+.paperSlip .written,.paperSlip .ruler,.paperSlip .fisherLine{padding:17px 23px}
+.paperSlip .written{background:repeating-linear-gradient(#0000 0 29px,#8a4f3221 29px 30px),linear-gradient(97deg,#cba56c,#f7e1af 14%,#e5c38b 90%,#ba9057);color:#412c18;transform:rotate(-.65deg);clip-path:polygon(0 5%,21% 1%,35% 4%,50% 1%,70% 3%,98% 0,100% 96%,75% 100%,30% 97%,2% 100%);font:19px/1.54 var(--title,serif)}
+.paperSlip .written p,.paperSlip .ruler p{margin:7px 0 0;line-height:1.5}
+.paperSlip .ruler{border-block:1px solid #d6af775c;background:#091d26aa;font-size:17px}
+.paperSlip .ruler>b,.paperSlip .fisherLine b{color:var(--gold)}
+.paperSlip .ruler p{color:#c5dada;margin-bottom:10px}
+.paperSlip .ruleRow{display:grid;align-items:center;grid-template-columns:1fr 42px 96px 42px;min-height:52px;gap:6px}
+.ruleRow output{text-align:center;font:26px var(--num);color:#ffe8ae;font-variant-numeric:tabular-nums}
+#paperRun{display:block;margin:12px 0;color:var(--teal);min-height:24px}
+#inkRun{width:100%}
+.paperSlip .fisherLine{color:#cedcd8;font-size:16px;line-height:1.6;margin:0;padding-block:3px}
+.navPorts>button.letterTab{background:linear-gradient(90deg,#d0ab5925,transparent);color:var(--gold)}
+
+.paperSlip .written strong{color:#583316;text-shadow:none}
+.letterGrid .fisherLine{line-break:strict;text-wrap:pretty}
+#frame:has(#navPaused:not(:empty)) #notices{top:192px}
+#frame:has(#navPanel .navCurtain) #notices{top:14px}
+/* Bound the chart by the scaled frame, not viewport pixels. The map and
+   ruler keep their original box; only the right column can scroll. */
+#navPanel .navCurtain:has(>.mapPanel){grid-template-rows:minmax(0,1fr)}
+#navPanel .mapPanel{
+ max-height:calc(100% - 32px);min-height:0;
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto
+}
+#navPanel .mapPanel>.seaMapGrid{min-height:0;grid-template-rows:minmax(0,1fr)}
+#navPanel .mapPanel :is(.navPorts,.paperSlip){
+ min-height:0;min-width:0;overflow:hidden auto;overscroll-behavior:contain
+}
+#navPanel .mapPanel .navPorts{display:flex;flex-direction:column}
+#navPanel .mapPanel .navPorts>*{flex:none}
+#navPanel .mapPanel .navPorts>button:not(.unseenLamp){
+ flex:0 1 69px;min-height:57px
+}
+#navPanel .mapPanel .paperSlip{justify-content:safe center}
+#navPanel .mapPanel .paperSlip>*{flex:none}
+/* Use the margin beside the 1160px chart. Keep the header and ruler clear. */
+#frame:has(#navPanel .mapPanel) #notices{
+ left:calc(50% + 592px);right:12px;top:14%;bottom:auto;transform:none;
+ max-width:360px;grid-template-columns:minmax(0,1fr);justify-items:start
+}
+#frame:has(#navPanel .mapPanel) #notices>div{
+ max-width:100%;min-width:0;padding:10px 12px;gap:7px;
+ white-space:normal;overflow-wrap:anywhere;align-items:flex-start
+}
+#frame:has(#navPanel .mapPanel) #notices>div>svg{flex:none;margin-top:3px}
+/* Chart table. The log and the map use the same pencil wash. */
+#navPanel .chartKeys,#navPanel .chartKey{display:inline-flex;align-items:center;gap:10px}
+#navPanel .chartKeys{gap:18px;color:#e4d6b8}
+#navPanel .chartKey svg{color:#9ce3d6}
+#frame #navPanel .navLegend{gap:18px;align-items:center}
+.logWash,.coastHatch{display:inline-block;vertical-align:middle;width:23px;height:16px;margin-right:6px;border:1.5px dashed #ffda87;border-radius:50%;background:repeating-linear-gradient(-32deg,#ffda8744 0 2px,#ffda8714 2px 5px)}
+.coastHatch{border:0;border-radius:0;background:repeating-linear-gradient(55deg,#b8d0ce99 0 1px,transparent 1px 4px);clip-path:polygon(0 100%,32% 22%,46% 55%,72% 0,100% 100%)}
+#frame #navPanel .paperWatch small{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-variant-numeric:tabular-nums}
+#frame #navPanel .paperWatch button{height:34px}
+#navPanel .paperSlip .ruleRow{--leg:#ffce77;color:var(--leg)}
+#navPanel .paperSlip [data-axis=n]{--leg:#88ead8}
+#navPanel .ruleRow output{color:var(--leg)}
+#navPanel .ruleRow span:after{content:"";display:block;width:45px;margin-top:4px;border-bottom:2px dashed currentColor}
+#navPanel .ruleRow[data-axis=n] span:after{border-bottom-style:dotted}
+#voyage #glassDesk .glassRule{display:flex;align-items:center;justify-content:space-between;margin:0;font-size:15px;color:#c5d8d5}
+#voyage #glassDesk .readAngles{margin-top:12px}
+#frame #glassDesk :is([data-adjust=up] button:last-child,[data-adjust=down] button:first-child){
+ color:#241909;background:linear-gradient(#ffe8b2,#dca553);border-color:#ffeac0;box-shadow:0 0 12px #fec77160;text-shadow:none}
+#frame #glassDesk.onLine #readGlass{border-color:#bbffe8;background:linear-gradient(#aff3dc,#57bcae);color:#092830;text-shadow:none}
+#voyage #glassDesk.inspecting .glassRule span{display:none}
+#voyage #glassDesk .readAngles small{pointer-events:auto}
+#voyage #passageNote.idleHelm:has(#pursuit:empty){display:none}
+#voyage #passageFacts .weatherBearings{display:flex;align-items:center;justify-content:space-between;border-color:#74c6bd55}
+#voyage #passageFacts .weatherBearings b{font:600 19px var(--num);color:#9be3d6;font-variant-numeric:tabular-nums}
+#voyage #lessonTitle svg{vertical-align:middle}
+#voyage:has(#waterWatch:not([hidden])) #passageNote.holdOnly:has(#pursuit:empty){display:none}
+
+/* Fleet offer and the paired hundred-metre run share the existing P board. */
+#voyage .paceInvite{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #c6a05a9c;border-radius:5px;color:#ffdf98;background:linear-gradient(#58432794,#34291694);height:27px;padding:0 9px;font:600 15px var(--serif);vertical-align:middle}
+#voyage .paceInvite:is(:hover,:focus-visible){background:#665338;color:#fff3d1;border-color:#f1ce85}
+#stationNote:has(.paceInvite){display:flex;align-items:center;justify-content:space-between}
+#waterWatch>.paceInvite{width:100%;margin-bottom:6px}
+#paceRun{padding:4px 0 5px;border-block:1px solid #c3a76f59;margin-bottom:6px}
+#paceRun>svg{display:block;width:100%;height:31px}
+#paceRun .paceScore{display:flex;align-items:baseline;justify-content:space-between;font:15px/22px var(--sans,sans-serif);color:#b9e4e2}
+#paceRun b{font:600 16px var(--serif);color:#ffda89}
+#paceRun strong{color:#fff0ce;font-size:16px}
+#paceRun[data-phase=win] .paceScore{background:linear-gradient(90deg,#ac914036,transparent);color:#fff2bd}
+#paceRun[data-phase=win] strong:before{content:"★ ";color:#ffda89}
+#waterWatch:has(#paceRun:is([data-phase=ready],[data-phase=losing])) #paceDial{outline:1px solid #f1cf8899;outline-offset:1px}
+
+#paceRun .paceAgain .ico{flex:none;width:15px;height:15px}
+#paceRun .paceAgain{display:inline-flex;white-space:nowrap;flex:none;align-items:center;gap:4px;border:1px solid #d4ad75;border-radius:5px;line-height:22px;padding:0 5px;color:#ffe8b2;font-size:15px}
+#paceRun .paceAgain:is(:hover,:focus-visible){background:#655334}
+#paceRun[data-phase=losing] .paceScore span{color:#ffca88}
+
+.reportVoice .lookoutMotion{display:inline-flex;gap:4px;align-items:center;margin-left:14px;padding-left:12px;border-left:1px solid #94b9b779;vertical-align:middle;color:#f3d290;white-space:nowrap;font-weight:600}
+.reportVoice .lookoutMotion[data-motion=closing]{color:#ffab8b}
+.reportVoice .lookoutMotion[data-motion=away]{color:#a5e3dd}

@@ -1,0 +1,93 @@
+{
+  "id": "postman-v1",
+  "title": "灰色的邮筒",
+  "subtitle": "剧本包替换样例",
+  "cast": {
+    "p": {
+      "name": "邮袋管理员",
+      "role": "见习",
+      "portrait": 2
+    }
+  },
+  "start": "home",
+  "clues": {
+    "ticket": [
+      "邮戳",
+      "邮戳上的日期是明天。"
+    ]
+  },
+  "letters": {},
+  "endings": {
+    "arrival": {
+      "title": "信到了",
+      "summary": "明天会抵达。"
+    }
+  },
+  "nodes": {
+    "home": {
+      "chapter": 0,
+      "title": "给明天的信",
+      "goal": "在白鲸湾见一位迟到的邮差。",
+      "where": [
+        0
+      ],
+      "art": "office",
+      "lines": [
+        "邮袋里有封信，寄给明天的你。",
+        [
+          "p",
+          "要不要我替你保管？"
+        ]
+      ],
+      "choices": [
+        {
+          "label": "请她代存。",
+          "go": "end",
+          "set": [
+            "trusted"
+          ],
+          "clues": [
+            "ticket"
+          ]
+        },
+        {
+          "label": "自己收好。",
+          "go": "end"
+        }
+      ]
+    },
+    "end": {
+      "chapter": 1,
+      "title": "第二天",
+      "where": [
+        1
+      ],
+      "goal": "到赤炉港拆信。",
+      "art": "foundry",
+      "lines": [
+        {
+          "who": "p",
+          "text": "你很守时。",
+          "if": {
+            "all": [
+              "trusted"
+            ]
+          }
+        },
+        "信上只有一枚钥匙。"
+      ],
+      "choices": [
+        {
+          "label": "收起钥匙。",
+          "ending": "arrival",
+          "effects": [
+            {
+              "kind": "cores",
+              "n": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

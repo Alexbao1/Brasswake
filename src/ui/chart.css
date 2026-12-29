@@ -1,0 +1,74 @@
+.chartRoom{grid-template-columns:minmax(0,1fr) 425px;gap:18px}
+.chartPanel{display:grid;grid-template-columns:minmax(0,1fr) 198px;grid-template-rows:minmax(0,1fr);gap:13px;padding:16px 17px 13px 15px;background:linear-gradient(120deg,#153542,#092232)}
+.portSheet{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;gap:8px}
+.chartSurface{display:grid;place-items:center;position:relative;container-type:size;overflow:hidden;border:1px solid #bba97577;background:repeating-linear-gradient(-45deg,#0b202b,#0b202b 6px,#102631 6px,#102631 7px)}
+.chartSurface:after{position:absolute;content:"";inset:0;pointer-events:none;box-shadow:inset 0 0 33px #04131f8c}
+#portMap{width:min(100cqw,127.5cqh);height:auto;aspect-ratio:1530/1200;display:block;background:#0d2431;touch-action:none;cursor:crosshair}
+#portMap:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.chartMeter{display:flex;gap:8px;align-items:center;justify-content:space-between;min-width:0}
+.chartReading{color:#f1dfbc;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.portIndex{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.chartTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.chartTools .btn.sml,.chartMeter .btn.sml{padding:0 9px;min-width:0}
+.chartTools .btn.sml{padding:0 4px}
+.chartRoster{flex:1;padding-right:5px}
+.chartRoster .ribbon{margin:15px 0 8px;font-size:15px;gap:6px}
+.chartRoster .ribbon:first-child{margin-top:2px}
+.chartRoster .btn.sml,.chartLocation,.chartConvoy{width:100%;justify-content:flex-start;margin-bottom:5px;min-width:0}
+.chartRoster .btn.sml{padding:0 9px;font-size:14px}
+.chartLocation,.chartConvoy{display:flex;gap:6px;align-items:center;padding:8px 6px;border:1px solid #abbdba54;border-radius:5px;color:#dcedee;background:#163648ab;font-size:15px}
+.chartLocation small,.chartConvoy small{margin-left:auto;font-size:12px;white-space:nowrap;color:inherit}
+.chartLocation svg,.chartConvoy svg{color:var(--gold);flex-shrink:0}
+.chartLocation.here{background:#0a474b;border-color:#6acebb;color:#b6ffea}
+.chartLocation.planned{background:#49371e;border-color:#ebbd74;color:#ffe1a5}
+.chartLocation:hover,.chartConvoy:hover,.chartLocation:focus-visible,.chartConvoy:focus-visible{background:#305665;color:#fff1c6;border-color:var(--gold)}
+.chartConvoy{display:grid;grid-template-columns:auto minmax(0,1fr);text-align:left}
+.chartConvoy small{grid-column:2;margin-left:0}
+.portMapKey{display:grid;gap:4px;padding-top:9px;border-top:1px solid var(--line);font-size:13px;color:#b7ced1}
+.portMapKey i{display:inline-block;width:16px;height:11px;margin-right:7px;background:repeating-linear-gradient(-45deg,#d7c294aa,#d7c294aa 1px,transparent 1px,transparent 4px)}
+.chartNotes{margin-top:13px;padding:10px 12px;background:#0b1e27a8;border:1px solid #c2a47745;border-radius:6px;font-size:15px;line-height:1.62}
+.chartNotes summary{cursor:pointer;color:var(--gold)}
+.chartNotes summary:hover{color:#fff2c8}
+.chartNotes p{padding:9px 0 3px;color:#d5e2db}
+.chartNotes b{display:block;color:#efddb9;font-size:14px}
+.chartNotes .btn{margin-top:8px}
+.planCard{padding:20px 17px 23px 22px}
+.planRoute{margin-bottom:13px}
+.planRoute select{min-width:0;max-width:185px;font-size:17px}
+.planCard>.scroll{padding-right:8px}
+.planNums{padding:15px 0 17px;border-top:1px solid var(--line);margin:10px 0 0}
+.planNums strong{font-size:22px}
+.sailStyles{gap:6px;margin-bottom:4px}
+.sailStyles .btn.sml{padding:0 7px}
+.planCard .ribbon{margin-top:14px;margin-bottom:8px}
+.planCard .wareName{font-size:14px;gap:5px}
+.planCard .sub{font-size:14.5px}
+.suggestCargo{padding:6px 11px;background:#20475965;width:100%;margin:5px 0;font-size:15px}
+.suggestCargo:hover{background:#335a65}
+
+/* The log shares the 740px sheet with the atlas. Leave room for both
+   reference frames and the action on a 1280 x 720 desktop. */
+#navPanel .mapPanel .voyageLog{gap:12px;line-height:1.44}
+#navPanel .voyageLog .written{padding:13px 17px;font-size:17px;line-height:1.45}
+#navPanel .voyageLog .written summary{cursor:pointer;color:#523218;font-weight:bold}
+#navPanel .voyageLog .written p{margin:3px 0 0;line-height:1.48;text-align:left}
+#navPanel .voyageLog .written .fisherLine{margin:0 0 8px;padding:0 0 7px;border-bottom:1px solid #75482450;color:#422813}
+#navPanel .voyageLog .written .fisherLine b{color:#573016}
+#navPanel .voyageLog .ruler{padding:12px 16px}
+#navPanel .voyageLog .ruleRow{grid-template-columns:minmax(54px,1fr) 43px 96px 43px;min-height:46px}
+#navPanel .voyageLog .ruleRow .btn{padding:2px;min-height:35px;height:35px}
+#navPanel .voyageLog .ruler>b,#navPanel .voyageLog .paperBearing>b{display:flex;align-items:center;gap:8px;color:#efcf95;font-size:18px}
+#navPanel .voyageLog .ruler small{font-family:var(--sans);font-size:15px;color:#d1c4ac;margin-left:auto}
+#navPanel .voyageLog .logDelta{margin-top:6px;border-top:1px dashed #e2c08545;padding-top:9px;font-size:16px;color:#e9d6b3;font-variant-numeric:tabular-nums}
+#navPanel .voyageLog .paperBearing{border-left:3px solid #9be9da;padding:11px 13px 12px 14px;background:linear-gradient(102deg,#144344,#0b2e35cc);font-size:17px;color:#eaf6ea}
+#navPanel .voyageLog .paperBearing>b{color:#b5f9e9}
+#navPanel .voyageLog #paperRun{margin:7px 0 10px;font-size:19px;color:#fff1d1;font-variant-numeric:tabular-nums}
+#navPanel .voyageLog .runHint{margin:8px 0 0;color:#d2e6e5;font-size:16px;line-height:1.42;text-align:left}
+#navPanel .voyageLog .logRecord{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 9px;font-size:15px;color:#c8d9d9;padding:0 6px}
+#navPanel .voyageLog .logRecord b{display:block;flex-basis:100%;color:#dcbd8b;font-weight:normal}
+#navPanel .mapPanel #navMap{touch-action:none}
+#navPanel .mapPanel #navMap:active{cursor:grabbing}
+#navPanel .mapPanel [data-clear-origin]{border-bottom:1px dotted currentColor;color:#ffdf9d;cursor:pointer}
+#navPanel .mapPanel [data-clear-origin]:hover{color:#fff9cb}
+#navPanel .voyageLog #invoiceRun{width:100%;margin-top:7px;font-size:16px;min-height:34px;padding:4px 7px}
+#frame #navPanel .mapPanel .navLegend:has([data-clear-origin]){gap:12px;font-size:14px}

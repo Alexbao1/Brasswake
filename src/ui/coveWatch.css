@@ -1,0 +1,21 @@
+#navPanel .bayVerify{width:min(750px,92%);padding:24px 32px;text-align:center;box-shadow:0 0 0 5px #19323a,0 0 0 6px #c5a364,0 25px 80px #000b;background:radial-gradient(ellipse at top,#285058,#102b34 77%);border:1px solid #d8bb81}
+.bayVerify small{letter-spacing:5px;color:#e3d0a1}
+.bayVerify>div{display:flex;gap:20px;margin:22px 0}
+.bayVerify>div button{display:block;flex:1;line-height:2;padding:8px 8px 4px;background:#eee1bd;color:#172f37;border:2px solid #ad9356;box-shadow:0 8px 24px #02182190}
+.bayVerify>div button:is(:hover,:focus-visible,[aria-pressed=true]){outline:3px solid #fce59d;outline-offset:3px}
+.bayVerify>div button svg{display:block;width:100%;height:auto;background:linear-gradient(#668c99,#d1d9c8 61%,#578797 62%);margin-bottom:5px}
+#actionAtSea .bayWork{background:linear-gradient(#32555b,#142e35);color:#f6dda7;border:1px solid #ccaa69}
+
+#navPanel .navCurtain:has(>.bayVerify){z-index:35;background:radial-gradient(ellipse,#061f3085,#05121edb)}
+#frame:has(.bayVerify) #notices>div:not(.fail){display:none}
+#navPanel .bayVerify h2{font:24px var(--title);margin-top:12px}
+#navPanel .bayVerify>div button{font:17px/2 var(--serif);border-radius:6px;cursor:pointer}
+#navPanel .bayVerify>div button b{font-weight:700;color:#122934}
+
+#calfCall{position:absolute;bottom:146px;left:32px;z-index:6;display:flex;align-items:center;gap:14px;
+ border:1px solid #bb9d65;border-radius:4px 19px 4px 14px;background:linear-gradient(125deg,#153f48f5,#061d2bec);
+ color:#a2ece0;box-shadow:inset 0 0 0 3px #0b2738,0 4px 11px #001b2c61;cursor:pointer;
+ font:16px var(--sans);padding:9px 17px;pointer-events:auto}
+#calfCall span{color:#ffdc99;border-left:1px solid #758f86;padding-left:12px}
+#calfCall:hover,#calfCall:focus-visible{border-color:#ffecba;filter:brightness(1.25)}
+#calfCall[hidden],#voyage.lookingOut #calfCall{display:none}

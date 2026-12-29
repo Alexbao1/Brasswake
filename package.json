@@ -1,0 +1,26 @@
+{
+  "name": "brasswake",
+  "version": "1.10.0",
+  "description": "烬潮 · Brasswake | 离线单人蒸汽海战与商会经营游戏",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm run desktop",
+    "dev": "npm run desktop",
+    "desktop": "pwsh -NoProfile -File desktop/Build.ps1",
+    "desktop:zip": "pwsh -NoProfile -File desktop/Build.ps1 -Zip",
+    "desktop:verify": "pwsh -NoProfile -File desktop/Verify.ps1",
+    "test": "node --test tests/*.test.mjs",
+    "qa": "npm run desktop:verify",
+    "qa:delivery": "node qa/Windows-1.10/delivery.mjs",
+    "qa:delivery:1.9": "node qa/Windows-1.9/delivery.mjs",
+    "qa:delivery:1.5": "node qa/check-desktop-delivery.mjs",
+    "qa:publish": "pwsh -NoProfile -File qa/check-publish.ps1",
+    "qa:tactics": "node tools/check-tactics.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.25.10",
+    "playwright-core": "^1.55.0",
+    "three": "^0.180.0"
+  }
+}

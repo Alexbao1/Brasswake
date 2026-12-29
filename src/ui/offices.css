@@ -1,0 +1,205 @@
+/* Port offices, ship cards and tactical instruments. */
+.captainBar,.warHeader{
+ background:linear-gradient(#081723,#0d2a38f7 52%,#081f2af7 91%,#031620 96%,#b18345 97%,#f8d699 99%,#6b4822);
+ border:0;box-shadow:0 4px 12px #03142461
+}
+:is(.captainBar,.warHeader):after{
+ content:"";position:absolute;pointer-events:none;bottom:4px;left:0;right:0;height:5px;
+ background:var(--rope) 0 0/36px 5px repeat-x;opacity:.6
+}
+.companyBrand,.warHeader .battleName{gap:15px;padding-bottom:5px}
+.companyBrand h3,.battleName h3{color:#f8d79f;letter-spacing:.085em}
+.companyBrand small{color:#b2d4d3}
+.companyBrand>.crest,.battleName>.crest{
+ width:59px;height:59px;border-radius:50%;border:2px solid #bf8b48;padding:5px;background:var(--enamel);
+ box-shadow:0 0 0 2px #281e14,inset 0 0 0 2px #0e2634,inset 0 0 0 3px #ab8750,0 3px 6px #0009
+}
+.resourceBar,.warHeader .battleTime{
+ margin-top:-5px;padding:5px 15px;height:54px;max-width:calc(100% - 715px);
+ border:1px solid #cc985a99;border-radius:27px 8px;
+ background:linear-gradient(#071925,#0b2230 60%,#102d34);
+ box-shadow:inset 0 0 0 2px #06141c,inset 0 0 0 3px #ab7c484d,inset 0 3px 15px #0009,0 1px #c9a77344
+}
+.resourceBar button{padding:0 14px;gap:7px;min-height:40px;min-width:0;border-radius:24px}
+.resourceBar button:hover{background:radial-gradient(#46768180,transparent)}
+.resourceBar button span{font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:.015em;overflow:hidden;text-overflow:ellipsis}
+.resourceBar button+button:before{height:6px;left:-3px;width:6px;transform:rotate(45deg);background:#b18c56;box-shadow:inset 0 1px #ffde9f,1px 1px #130e08}
+.resourceBar small{color:#aac7c7}
+.captainBar .actions,.battleUtils{gap:7px;margin-top:-5px}
+:is(.captainBar,.warHeader) .actions .btn.ghost,.battleUtils button.btn:not(.iconOnly),.currentQuick .btn{
+ border:1px solid #bc975b9e;border-radius:22px 7px;box-shadow:var(--button-edge);background:var(--enamel);color:#f4d793
+}
+.captainBar .actions .btn.iconOnly,.currentQuick .btn.iconOnly{border-radius:50%}
+.captainBar .actions .btn:hover,.battleUtils .btn:hover,.currentQuick .btn:hover{filter:brightness(1.27)}
+.barLower{
+ align-items:center;gap:9px;background:linear-gradient(#e6c47f,#8f622c 3px,#071420 5px,#11323d 11px,#071c29 61%,#051520);
+ box-shadow:0 -6px 17px #030e1b69;border:0;padding-top:6px
+}
+.barLower:before{
+ position:absolute;content:"";width:100%;height:7px;top:4px;left:0;
+ background:var(--rope) center/53px 7px repeat-x;pointer-events:none
+}
+.barLower button{
+ padding:0 7px;height:56px;gap:11px;font:20px/1.1 var(--title);letter-spacing:.06em;white-space:nowrap;
+ color:#d0e2df;border:1px solid #bc95564f;border-radius:32px 7px;box-shadow:0 2px 4px #030d18b3,inset 0 1px #e3c9891c;
+ background:linear-gradient(137deg,#1c4150,#102c38 55%,#0b222e)
+}
+.barLower button+button:before,.barLower button.current:after{display:none}
+.barLower button .ico,.roomLabel>.ico,.extraServices button>.ico{
+ width:43px;height:43px;padding:8px;color:#efd093;border:1px solid #c79d5b;background:var(--enamel);
+ border-radius:50%;box-shadow:var(--button-edge);transition:transform .2s ease
+}
+.barLower button:hover,.barLower button.current{
+ color:#ffdf9e;border-color:#e3b475;background:linear-gradient(105deg,#733923,#542b20 45%,#382128);
+ box-shadow:inset 0 0 0 2px #31251d,inset 0 0 0 3px #d4a15d8f,0 2px 7px #0008
+}
+.barLower button.current{height:63px;transform:translateY(-5px);font-weight:600}
+.barLower button.current .ico,.barLower button:hover .ico{
+ color:#381e10;background:var(--gilt);box-shadow:inset 0 0 0 2px #905e2a,inset 0 0 0 3px #ffdd96,0 0 0 2px #372415;
+ transform:scale(1.1)
+}
+.barLower button.ping span:after{top:8px;right:9px;border:1px solid #c6fff6}
+.barLower .navDepart{color:#ffdc91;border-color:#c5a065b3;background:linear-gradient(118deg,#154549,#183c44 65%,#112935)}
+/* The port name hangs over the scene. Leave the whole ship clear for orbiting. */
+.portShade{background:linear-gradient(to top,#030f1bdf,transparent 32%),radial-gradient(ellipse at 0 100%,#021424c9,transparent 36%),radial-gradient(ellipse at 0 0,#021220e6,transparent 36%)}
+.portIdentity{top:5.2%;isolation:isolate}
+.portIdentity:before{position:absolute;content:"";inset:-113px auto auto -164px;width:445px;height:445px;z-index:-1;pointer-events:none;background:var(--astrolabe) center/contain no-repeat;opacity:.22;mask-image:radial-gradient(#000,#0009 63%,transparent 72%)}
+.portIdentity .eyebrow{color:var(--shine);letter-spacing:.2em}
+.portIdentity h1{font-size:56px;margin:7px 0 0;line-height:1.42;color:#ffedc4;letter-spacing:.13em;text-shadow:0 2px #634328,0 4px 8px #021422}
+.portSub{display:flex;flex-direction:column;align-items:flex-start}
+.portSub:after{content:"";display:block;background:var(--finial) center/contain no-repeat;width:230px;height:33px;margin-top:4px;filter:drop-shadow(0 2px 2px #0009)}
+.portWeather{margin:3px 0 8px}
+.portIdentity .btn.sml{padding-inline:16px 11px;margin-left:0;border:1px solid #f4ca849e;border-radius:17px 5px;background:linear-gradient(#123949b3,#071926d9);box-shadow:var(--button-edge)}
+.dockPins{gap:13px}
+.dockPins button{
+ padding:14px 35px 15px 49px;border:1px solid #7ad4c099;border-radius:3px 19px;
+ background:linear-gradient(106deg,#103741f5,#091e2dee 62%,#0b2530e8);
+ box-shadow:0 5px 13px #02132066,inset 0 0 0 3px #0a172366,inset 0 0 0 4px #75c3bf47
+}
+.dockPins button.storyPin{border:1px solid #f2c682c7;background:linear-gradient(111deg,#583325f5,#352823eb 60%,#1d2530f5);box-shadow:0 5px 13px #02132066,inset 0 0 0 3px #240f0c99,inset 0 0 0 4px #f6ce7a4f}
+.dockPins button>div>.ico{
+ position:absolute;top:14px;left:-12px;width:49px;height:49px;padding:11px;border-radius:50%;
+ background:var(--enamel);color:#85eddc;box-shadow:var(--button-edge);border:1px solid #74c4ba
+}
+.dockPins button.storyPin>div>.ico{background:var(--gilt);color:#492717;border-color:#eac279;box-shadow:0 0 0 2px #381e13,inset 0 0 0 2px #956432,inset 0 0 0 3px #ffecb9,0 3px 8px #0005}
+.dockPins .storyPin>div>span:not(.tag){color:var(--pale);font:600 19px var(--title);letter-spacing:.04em}
+.dockPins button:hover{filter:brightness(1.17)}
+.dockPins button>.ico{right:9px;color:var(--shine)}
+.currentVessel h1{position:relative;max-width:509px;font-size:46px;line-height:1.22;margin:9px 0 16px;color:#ffe8b5;text-shadow:0 2px 0 #684528,0 4px 12px #00111b}
+.currentVessel .tag{border-radius:4px 12px;background:#5f341fe8;border-color:#c39456;color:#ffdd9c;padding-inline:10px}
+.portCenterTip{gap:11px;padding:6px 17px;border-radius:21px;background:linear-gradient(90deg,transparent,#031822b0 8% 92%,transparent)}
+.departure{
+ width:419px;padding:17px 17px 15px;bottom:4.6%;border-radius:21px;background:var(--lacquer);box-shadow:var(--deep-sea)
+}
+.departure:before{
+ content:"";position:absolute;inset:-1px;border:28px solid transparent;border-image:var(--fillet) 38 stretch;pointer-events:none
+}
+.departure>div:first-child{gap:11px;padding:0 6px}
+.departure .stat{min-width:0}
+.departure .stat small{font-size:14px;color:#9fcbcb}
+.departure .stat strong{font-size:20px}
+.departure .actions{margin-top:12px}
+.departure .actions .btn{min-height:49px}
+.departure .btn.big:not(.primary){background:var(--enamel);box-shadow:var(--button-edge)}
+.extraServices button{border-radius:30px 9px;background:var(--enamel)}
+#helpbubble{border-radius:5px 15px;background:linear-gradient(145deg,#16404a,#071a26 72%);box-shadow:var(--button-edge),0 6px 13px #0006}
+#notices div{border-radius:22px 5px}
+#notices .fail{background:linear-gradient(105deg,#682e23f5,#311d1ef5 70%)}
+/* The captain's chart, ship register and log */
+.barLower button[data-act="portServices"].current{font-size:18px;letter-spacing:0;gap:8px}
+.barLower button.current{transform:translateY(-2px)}
+.barLower button.current .ico{transform:scale(1.04)}
+.resourceBar button:focus-visible{outline-color:var(--gold)}
+.priceLine,.tradeHead{border-radius:6px}
+.tradeHead{color:#ecd6ac;background:linear-gradient(100deg,#73523791,#38291f70 70%,#91663547);border-block:1px solid #edcd8e5e}
+.tradeHead button{font-family:var(--serif);font-size:16px;align-self:stretch;min-height:36px;border-radius:7px 2px}
+.tradeHead button:is(:hover,:focus-visible){background:#d5ae6d24;box-shadow:inset 0 -2px #e9be79}
+.priceLine.active{background:linear-gradient(105deg,#90593396,#59402b82 53%,#122e36);border-color:#ebb267ae;box-shadow:inset 4px 0 #dfae66}
+.priceLine .tag,.dockCard .tag,.observation .tag,.tag.gold{border-radius:3px 9px}
+.tradeList,.dockRoom .wharfShips{background:repeating-linear-gradient(100deg,#fff1cb03 0 1px,transparent 1px 5px),linear-gradient(110deg,#133b43,#0a2431 53%,#0d2834)}
+.roomBody>.orderPad,.dockRoom .wharfDetails{background:radial-gradient(ellipse at 3% 1%,#1c5051d9,#0c2936f7 36%,#081d29f7 94%)}
+.priceByPort button,.regionBtn,.recipe,.otherVault,.battleMemory,.btn.sml:not(.round,.iconOnly,.ghost){border-radius:6px}
+.quantity .btn.iconOnly,.cameraKeys .btn.iconOnly,.deckPanel header .btn.iconOnly{border-radius:50%;background:var(--enamel);border-color:#bc9e63;box-shadow:var(--button-edge);color:var(--gold)}
+.cameraKeys .btn.iconOnly:hover,.deckPanel header .btn.iconOnly:hover{filter:brightness(1.34)}
+.wharfShips .dockCard{border-radius:18px 7px;background:radial-gradient(ellipse at 24% 27%,#3669687d,#143a466e 48%,#092331);border-color:#6faeae55}
+.wharfShips .dockCard.on,.wharfShips .dockCard:hover{
+ border-color:#d4a964;box-shadow:inset 0 0 0 2px #06222ac9,inset 0 0 0 3px #d3a25655;
+ background:linear-gradient(120deg,#90592ab3,#453321ca 35%,#123243 78%)
+}
+.squadLabel:after{height:5px;background:var(--rope) center/42px 5px repeat-x;opacity:.71;mask-image:linear-gradient(to right,black,transparent)}
+.dockTitle:after{content:"";display:block;width:230px;height:34px;margin:2px auto 0;background:var(--finial) center/contain no-repeat;filter:drop-shadow(0 2px 2px #150d0599)}
+.dockTitle h1{color:#ffdfa6;text-shadow:0 2px #573620,0 3px 12px #000c}
+.shipNumbers{border-block-color:#e4b86e57;background:linear-gradient(90deg,transparent,#122f3cb0,transparent)}
+.logBrand{position:relative;isolation:isolate}
+.logBrand:before{content:"";position:absolute;inset:-26px 0 -48px;z-index:-1;pointer-events:none;background:var(--astrolabe) center/240px no-repeat;opacity:.18;mask-image:linear-gradient(transparent,#000 24%,#0005 74%,transparent)}
+.logBrand h3,.observation b,.battleMemory strong{color:#f3d59e}
+.observation{border-bottom-color:#ead1a125}
+.observation:nth-child(even){background:linear-gradient(90deg,transparent,#b7d1cd09,transparent)}
+.dialogue{border-radius:18px}
+.dialogue:before,.deckPanel:before{
+ content:"";display:block;pointer-events:none;position:absolute;inset:-3px;width:auto;height:auto;background:transparent;
+ transform:none;border:32px solid transparent;border-image:var(--fillet) 38 stretch;z-index:2
+}
+.dialogue:after{inset:auto auto -17px 50%;transform:translateX(-50%);width:178px;height:31px;background:var(--finial) center/contain no-repeat}
+.dialogue .answer,.incidentSheet .answer{border-radius:6px 16px}
+.deckPanel{position:relative;border-radius:20px}
+.deckPanel header>svg,.deckPanel header>h2{color:var(--shine)}
+.deckPanel header>.ico{width:44px;height:44px;padding:8px;border-radius:50%;border:1px solid #d2a260;background:var(--enamel);box-shadow:var(--button-edge)}
+.deckPanel header{border-color:#ddac6366}
+.deckPanel header .push{height:28px;background:var(--finial) center/contain no-repeat;opacity:.8}
+.navCurtain{background:#02111ac2;backdrop-filter:blur(3px)}
+#navMap{border:1px solid #d2ae6e;border-radius:15px 4px;box-shadow:0 0 0 2px #311e10,0 0 0 3px #a88454,inset 0 0 50px #011725;background:radial-gradient(ellipse,#17505d,#082937 77%);}
+.navPorts button{border-radius:16px 3px;border-color:#ccb27547}
+.navPorts button>.ico:first-child{width:36px;height:36px;border-radius:50%;padding:7px;background:var(--enamel);box-shadow:var(--button-edge);color:var(--gold);border:1px solid #b19059}
+.navPorts button:hover,.navPorts button:focus-visible{background:linear-gradient(106deg,#6e3d28e6,#212a2de6);color:#ffe7b5}
+.navPorts button.station>.ico:first-child{background:var(--gilt);color:#4f2916;box-shadow:inset 0 0 0 2px #975128,inset 0 0 0 3px #fddca2}
+.seaRoster>div{background:linear-gradient(115deg,#1c4248a6,#0a2837a3);border-radius:18px 4px;margin-bottom:4px}
+.seaRoster>div:first-child{background:linear-gradient(112deg,#704328bf,#271f1e80 41%,#0d2c3b99);border-top-color:#c6995e96}
+.seaRoster .tag{border-radius:4px 8px}
+/* Fleet command and the brass rail housing the order keys. */
+.warHeader .battleTime{height:57px;gap:16px;padding-inline:20px 12px}
+.battleTime .controls .btn.speedBtn{border-radius:22px;background:var(--enamel);color:#fae2ba;border:1px solid #a88957;box-shadow:var(--button-edge);padding-inline:11px}
+.battleTime .controls .speedBtn.active,.formationSelect .btn.active{background:var(--gilt);border-color:#e4bc71;color:#2d1911;box-shadow:inset 0 0 0 2px #9e6a37,inset 0 0 0 3px #f5d393}
+.battleClock{font-variant-numeric:tabular-nums;color:var(--pale)}
+.battleWing .formationSelect{border-radius:21px 5px;gap:3px;border-color:#dda45491;background:var(--lacquer);box-shadow:var(--deep-sea)}
+.formationSelect .btn.sml:not(.iconOnly,.ghost){border-radius:50%;font-family:var(--num);font-size:17px;color:#f4d196;background:var(--enamel);border-color:#c490509c}
+.formationSelect .btn.sml:first-child{font-family:var(--sans);font-size:14px;border-radius:18px 6px;color:#f7d799}
+.battleWing .unitRow{border-radius:20px 5px;grid-template-columns:74px 1fr;box-shadow:inset 0 1px #c7955040,0 3px 6px #06111c33}
+.unitRow .flagNum{font-size:13px;top:2px;left:5px;color:#f7d99f;min-width:22px;height:22px;display:grid;place-items:center;border-radius:50%;border:1px solid #d4a765aa;background:var(--enamel);z-index:1}
+.battleWing .unitRow.lead{border-color:#ffd782;background:linear-gradient(120deg,#864328f5,#473126f5 43%,#0a2532f5);box-shadow:inset 0 0 0 2px #081921c9,inset 0 0 0 3px #d0985b9c}
+.unitRow.lead .flagNum{color:#432b1b;background:var(--gilt)}
+.unitRow .unitInfo strong{color:#ffe0ad;letter-spacing:.04em}
+.unitRow .unitOrders{color:#c4dad8}
+.pauseBanner span{background:linear-gradient(#103847f5,#09212eed);border-bottom:2px solid #d6a15e}
+.fightHud .miniBox,.fightHud .miniBox canvas,.fightHud .targetBox>.panel,.infoBrief:not(:empty),.orderDeck{border-radius:16px}
+.fightHud .infoBrief:not(:empty),.fightHud .targetBox>.panel{padding:16px 19px;background:var(--lacquer)}
+.fightHud .orderDeck{background:var(--lacquer);border-color:#60462c}
+.battleTools{border-bottom:1px solid #ca9b5940;margin-bottom:2px;background:linear-gradient(105deg,#13435066,#09232f99 42%,#30261533);border-radius:17px 17px 0 0}
+.battleTools .btn.sml{border-color:#c5985670}
+.battleTools .btn.sml.active,.ammoGrid .orderSlot.btn.active,.orderSlot.btn.active{border-color:#dbaf64;color:#ffe2ad;background:linear-gradient(109deg,#87482aeb,#462c22e0 72%);box-shadow:inset 0 0 0 2px #301c1699,inset 0 0 0 3px #bf8a4a73}
+.battleTools .warTools .btn.sml:first-child,.battleTools .push .btn.sml:last-child{border-radius:15px 5px}
+.batteryCard,.ordGrid,.ordHint{border-color:#b69a6859}
+.fightHud .orderSlot.btn{border-radius:7px;border-color:#b08d5577;background:var(--enamel);box-shadow:var(--button-edge)}
+.fightHud .ammoGrid .orderSlot.btn{border-radius:21px 6px}
+.orderSlot.btn>.ico,.castButton.btn>.ico{color:#edc888}
+.ammoGrid .orderSlot.btn>.ico{height:29px;width:29px;padding:4px;background:#081e2bb0;border:1px solid #bd995e94;border-radius:50%}
+.ammoGrid .orderSlot.btn.active>.ico{color:#472a13;background:var(--gilt);border-color:#e8bb73}
+.fightHud .orderSlot.btn.active{border-color:#dcaa61;background:linear-gradient(109deg,#87482aeb,#462c22e0 72%)}
+.castButton.btn.ready{border-radius:6px 18px;box-shadow:inset 0 0 0 2px #10393f,inset 0 0 0 3px #7bd6bc6e;background:linear-gradient(103deg,#22615df7,#0e3746f7 64%);border-color:#7bcebf}
+.doubleCast .auxButton.btn.ready{background:linear-gradient(93deg,#644329,#433826);box-shadow:inset 0 0 0 2px #674425,inset 0 0 0 3px #dda84b70;border-color:#d8aa64}
+.fightHud .starHelp button.btn{background:var(--enamel);border-color:#bd945c;border-radius:50%;box-shadow:var(--button-edge)}
+.fightHud .warRadio>div{border-radius:10px 3px}
+.fightHud .warRadio time{color:#eacf99}
+.fightHud :is(.orderSlot.btn,.castButton.btn,.formationSelect .btn,.speedBtn):hover:not(:disabled){filter:brightness(1.27)}
+.orderDeck .ordHint{padding-inline:20px}
+.battleStrip .btn.danger,.fightHud .castButton.danger{background:linear-gradient(119deg,#7e3729,#431f1e);color:#ffe0c1;border-color:#ef9269;box-shadow:inset 0 0 0 2px #421a19}
+#fireSolution .mountState.bad strong,.castButton.danger #castTime{color:#ffb698}
+#combatMode{font-size:14px;text-overflow:ellipsis;overflow:hidden}
+.bookTop .actions .btn{box-shadow:var(--button-edge);border-radius:17px 5px;border-color:#d4b07188}
+.bookTop .actions .btn.iconOnly{border-radius:50%}
+#frame:has(.bridgeView) #notices{top:192px}
+#frame:has(.fightHud) #notices{top:148px}
+#frame:has(.bridgeView) #notices div,#frame:has(.fightHud) #notices div{padding-block:7px;font-size:15px}
+@media (prefers-reduced-motion:reduce){
+ .menuLine,.splashPage .sceneBg,.titleBrand,.menuLine .ico,.barLower button .ico,.embers i{animation:none!important;transition:none!important}
+}

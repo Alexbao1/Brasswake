@@ -1,0 +1,1413 @@
+[
+  {
+    "id": "p0",
+    "name": "白鲸湾",
+    "x": 0,
+    "z": 0,
+    "kind": "port",
+    "phase": 1,
+    "status": "playable",
+    "region": "鲸湾",
+    "from": 1,
+    "role": "家港",
+    "mode": "fixed",
+    "trigger": "在白鲸湾启航或靠港。",
+    "result": "可领首航便笺。听过柳婶、见过南洞和东环后回港，小满问另一截链子去了哪里。",
+    "port": 0,
+    "book": [
+      "home"
+    ]
+  },
+  {
+    "id": "p1",
+    "name": "赤炉港",
+    "x": 54784,
+    "z": -35072,
+    "kind": "port",
+    "phase": 1,
+    "status": "playable",
+    "region": "瓷心",
+    "from": 0,
+    "role": "主线",
+    "mode": "fixed",
+    "trigger": "抵达赤炉港，取决于麦粮、货单和旧见闻。",
+    "result": "柳婶用袖口挂钩。空舱有另一句，重返可听东豁失铜的事。",
+    "port": 1,
+    "book": [
+      "empty",
+      "forge",
+      "horn"
+    ],
+    "campaign": {
+      "pack": "lowtide-v1",
+      "label": "接收白昼",
+      "scenes": [
+        "dock"
+      ]
+    }
+  },
+  {
+    "id": "lamp0",
+    "name": "归帆灯",
+    "x": 15842,
+    "z": -18666,
+    "kind": "light",
+    "phase": 1,
+    "status": "playable",
+    "region": "鲸湾",
+    "from": 0,
+    "role": "导航",
+    "mode": "fixed",
+    "trigger": "在能见范围内无遮挡望见灯塔。",
+    "result": "可登记灯名和日期，旗舰可用已识别的塔重新校位。",
+    "light": 0,
+    "islet": 3,
+    "aim": {
+      "x": 16160,
+      "z": -19040
+    },
+    "clue": "渔人的归途"
+  },
+  {
+    "id": "c0",
+    "name": "漂流货箱",
+    "x": 1186,
+    "z": 552,
+    "kind": "salvage",
+    "phase": 1,
+    "status": "playable",
+    "region": "鲸湾",
+    "from": 0,
+    "role": "主线",
+    "mode": "fixed",
+    "trigger": "目视后接近，实际起货入舱。",
+    "result": "麦袋的袖口与货单。新便笺档用此处，旧档保留原位。",
+    "cache": 0,
+    "book": [
+      "sack"
+    ],
+    "legacy": {
+      "x": 452,
+      "z": 36
+    }
+  },
+  {
+    "id": "e0",
+    "name": "盐滩私掠者",
+    "x": 1680,
+    "z": -690,
+    "kind": "patrol",
+    "phase": 1,
+    "status": "playable",
+    "region": "鲸湾",
+    "from": 0,
+    "role": "巡逻",
+    "mode": "variable",
+    "trigger": "本项只标既有船队的活动海域。是否遇上看本档存续、航行和接触情况。",
+    "result": "可绕航或交战。战后仍按现行规则自行校位。",
+    "patrol": 0,
+    "positionMeaning": "area-reference",
+    "patrolPlan": {
+      "status": "planned",
+      "intent": "盐滩私掠者抢收渔网，快帆撵人，后面的货船收网。返湾的重船也得给它让路。",
+      "guard": "归帆灯方向进湾线外缘的网场与收货水面",
+      "routine": "沿炉港货路横扫，快帆掠过网头，货船跟着收网，再一起折往东北。避开首箱和外锚地。",
+      "opening": "见快帆领着货船往东北折，西边收网后可能有空。过了归帆灯仍要重新看船影。",
+      "hearsay": "掌勺人敲了敲桶沿。“快的那条又回去找它家胖子了。”",
+      "ties": [
+        "p0",
+        "A2",
+        "A3",
+        "lamp0"
+      ]
+    }
+  },
+  {
+    "id": "front28",
+    "name": "断口雨墙",
+    "x": 18144,
+    "z": -10915,
+    "kind": "weather",
+    "phase": 1,
+    "status": "playable",
+    "region": "鲸湾",
+    "from": 0,
+    "role": "天气",
+    "mode": "variable",
+    "trigger": "这是西口雨墙的名义中心，雨缘随日时移动。",
+    "result": "压低视距，能绕开或穿越。未穷举其他天气带。",
+    "front": 28
+  },
+  {
+    "id": "rim",
+    "name": "西断口回望",
+    "x": 23620,
+    "z": -14900,
+    "kind": "landmark",
+    "phase": 1,
+    "status": "playable",
+    "region": "瓷心",
+    "from": 1,
+    "role": "主线",
+    "mode": "fixed",
+    "trigger": "看见三道白痕。",
+    "result": "小满想起父亲说海落过三回。",
+    "book": [
+      "rim"
+    ],
+    "headmark": "lift",
+    "heading": 210,
+    "aim": {
+      "x": 21616,
+      "z": -11464
+    }
+  },
+  {
+    "id": "cut",
+    "name": "双黄旗旧梯",
+    "x": 21520,
+    "z": -12008,
+    "kind": "landmark",
+    "phase": 1,
+    "status": "playable",
+    "region": "瓷心",
+    "from": 0,
+    "role": "主线",
+    "mode": "fixed",
+    "trigger": "两面旗和梯台都在视野内。",
+    "result": "黄旗也可能是吊货的，目击不会替人命名目的港。",
+    "book": [
+      "cut"
+    ],
+    "headmark": "lift",
+    "heading": 162,
+    "aim": {
+      "x": 21616,
+      "z": -11464
+    }
+  },
+  {
+    "id": "A1",
+    "name": "两头都向前",
+    "x": 32600,
+    "z": -8000,
+    "kind": "encounter",
+    "phase": 1,
+    "status": "planned",
+    "region": "瓷心",
+    "from": 1,
+    "role": "回程",
+    "mode": "variable",
+    "trigger": "交麦或空舱到过赤炉港后，返航可能迎面遇到同色双旗。",
+    "result": "窄驳换舵不掉头。当班人记得失踪驳船「燕回」最后朝东，朱漆补板在船头。可让行或先过。",
+    "revisit": "涨落潮换班时船头对调。错过不追，下一班另遇。",
+    "radius": 650,
+    "hints": [
+      "A2",
+      "B4"
+    ],
+    "thread": "燕回"
+  },
+  {
+    "id": "A2",
+    "name": "缺口饭驳",
+    "x": 18700,
+    "z": -21600,
+    "kind": "supply",
+    "phase": 1,
+    "status": "planned",
+    "region": "鲸湾",
+    "from": 1,
+    "role": "沿岸补给",
+    "mode": "fixed",
+    "trigger": "从归帆灯认北唇，听见敲空饭桶声，驶近停稳后可接驳。",
+    "result": "热饭、淡水与雨墙口信。捞过麦袋能认出袖口，案板底下刻着半只燕子。",
+    "revisit": "返航有旧袖口做的桶套。见过北岸另一半后，可请掌勺人翻过案板对纹。",
+    "hail": {
+      "when": "巡逻存续与避战状态要吻合，还要有人近来真看过湾口。停稳问过才答，离开不追报。",
+      "active": "东头还见黑帆。回去留神那排网浮子，西边的网刚收。",
+      "quiet": "今早网边没见黑帆。晚饭前的事，我可不敢说。",
+      "caution": "不标坐标，不画路线，不承诺安全，也不替玩家回避战斗。",
+      "unknown": "我这班没出去。要不你问那条刚收网的？",
+      "patrol": "e0"
+    },
+    "hints": [
+      "lamp0",
+      "D4"
+    ],
+    "bank": "瓷背",
+    "aim": {
+      "x": 19232,
+      "z": -21947
+    },
+    "heading": 57,
+    "thread": "燕回"
+  },
+  {
+    "id": "A3",
+    "name": "慢半拍的网",
+    "x": 7250,
+    "z": -7750,
+    "kind": "encounter",
+    "phase": 1,
+    "status": "planned",
+    "region": "鲸湾",
+    "from": 0,
+    "role": "支线",
+    "mode": "variable",
+    "trigger": "返家靠近收网船时，有时碰见一头还没出网的幼鲸。",
+    "result": "收速等幼鲸游出或绕行，捎回的软木浮子在湾里串上新绳。",
+    "revisit": "再来时浮子串在新网头，若曾让路，渔人留了一截旧网绳。",
+    "radius": 850,
+    "hints": [
+      "p0"
+    ]
+  },
+  {
+    "id": "p4",
+    "name": "铁棘堡",
+    "x": 114944,
+    "z": -8704,
+    "kind": "port",
+    "phase": 2,
+    "status": "playable",
+    "region": "棘东",
+    "from": 1,
+    "role": "港口",
+    "mode": "fixed",
+    "trigger": "进入铁棘堡外锚地，停稳靠港。",
+    "result": "港口出铜、收木。链闸是地方习俗，现有靠泊不要求开闸解谜。",
+    "port": 4,
+    "book": [],
+    "campaign": {
+      "pack": "lowtide-v1",
+      "label": "海籍庭",
+      "scenes": [
+        "du"
+      ]
+    }
+  },
+  {
+    "id": "p6",
+    "name": "鳐背集市",
+    "x": 51456,
+    "z": 37888,
+    "kind": "port",
+    "phase": 2,
+    "status": "playable",
+    "region": "鳐床",
+    "from": 0,
+    "role": "港口",
+    "mode": "fixed",
+    "trigger": "进入鳐背集市外锚地，停稳靠港。",
+    "result": "摊旗是地方见闻，现有港位固定，可交易树脂与绯染料。",
+    "port": 6,
+    "book": [],
+    "campaign": {
+      "pack": "lowtide-v1",
+      "label": "三十七盏门灯",
+      "scenes": [
+        "market"
+      ]
+    }
+  },
+  {
+    "id": "lamp2",
+    "name": "望炉灯",
+    "x": 80484,
+    "z": -10373,
+    "kind": "light",
+    "phase": 2,
+    "status": "playable",
+    "region": "瓷心",
+    "from": 4,
+    "role": "导航",
+    "mode": "fixed",
+    "trigger": "在能见范围内无遮挡望见灯塔。",
+    "result": "可登记灯名和日期，旗舰可用已识别的塔重新校位。",
+    "light": 2,
+    "islet": 15,
+    "aim": {
+      "x": 79936,
+      "z": -10400
+    },
+    "clue": "炉火映着海"
+  },
+  {
+    "id": "lamp5",
+    "name": "南邮灯",
+    "x": 56667,
+    "z": 4161,
+    "kind": "light",
+    "phase": 2,
+    "status": "playable",
+    "region": "瓷心",
+    "from": 6,
+    "role": "导航",
+    "mode": "fixed",
+    "trigger": "在能见范围内无遮挡望见灯塔。",
+    "result": "可登记灯名和日期，旗舰可用已识别的塔重新校位。",
+    "light": 5,
+    "islet": 33,
+    "aim": {
+      "x": 56736,
+      "z": 3712
+    },
+    "clue": "迟到的邮船"
+  },
+  {
+    "id": "lamp7",
+    "name": "引鳐灯",
+    "x": 26421,
+    "z": 63365,
+    "kind": "light",
+    "phase": 2,
+    "status": "playable",
+    "region": "鳐床",
+    "from": 6,
+    "role": "导航",
+    "mode": "fixed",
+    "trigger": "在能见范围内无遮挡望见灯塔。",
+    "result": "可登记灯名和日期，旗舰可用已识别的塔重新校位。",
+    "light": 7,
+    "islet": 45,
+    "aim": {
+      "x": 26080,
+      "z": 63712
+    },
+    "clue": "鳐群回游"
+  },
+  {
+    "id": "c2",
+    "name": "散落的帆布",
+    "x": 14912,
+    "z": 11008,
+    "kind": "salvage",
+    "phase": 2,
+    "status": "playable",
+    "region": "鲸湾",
+    "from": 0,
+    "role": "支线",
+    "mode": "fixed",
+    "trigger": "目视后接近，实际起货入舱。",
+    "result": "打捞帆布，原有库存结算。",
+    "cache": 2,
+    "book": []
+  },
+  {
+    "id": "c3",
+    "name": "旧矿车",
+    "x": 37888,
+    "z": -32832,
+    "kind": "salvage",
+    "phase": 2,
+    "status": "playable",
+    "region": "瓷心",
+    "from": 1,
+    "role": "支线",
+    "mode": "fixed",
+    "trigger": "目视后接近，实际起货入舱。",
+    "result": "收回矿石，现版没有附带矿车铭文解谜。",
+    "cache": 3,
+    "book": []
+  },
+  {
+    "id": "c5",
+    "name": "失落的铜货",
+    "x": 86784,
+    "z": -21376,
+    "kind": "salvage",
+    "phase": 2,
+    "status": "playable",
+    "region": "瓷心",
+    "from": 1,
+    "role": "救援",
+    "mode": "fixed",
+    "trigger": "目视后接近，实际起货入舱。",
+    "result": "铜管里有盐阶的求救纸条。",
+    "cache": 5,
+    "book": [
+      "copper"
+    ]
+  },
+  {
+    "id": "c6",
+    "name": "沉船遗物",
+    "x": 66560,
+    "z": 7424,
+    "kind": "salvage",
+    "phase": 2,
+    "status": "playable",
+    "region": "瓷心",
+    "from": 6,
+    "role": "支线",
+    "mode": "fixed",
+    "trigger": "目视后接近，实际起货入舱。",
+    "result": "打捞沉船里的擒纵轮。",
+    "cache": 6,
+    "book": []
+  },
+  {
+    "id": "e3",
+    "name": "截邮船队",
+    "x": 36000,
+    "z": 17440,
+    "kind": "patrol",
+    "phase": 2,
+    "status": "playable",
+    "region": "鳐床",
+    "from": 6,
+    "role": "巡逻",
+    "mode": "variable",
+    "trigger": "本项只标既有船队的活动海域。是否遇上看本档存续、航行和接触情况。",
+    "result": "可绕航或交战。战后仍按现行规则自行校位。",
+    "patrol": 3,
+    "positionMeaning": "area-reference",
+    "patrolPlan": {
+      "status": "planned",
+      "intent": "截邮船队要找能对出闸班和货主的副单。",
+      "guard": "沉边内弧通往南邮灯的邮船交接水面",
+      "routine": "沿沉边内侧搜近岸小邮船，折向北边的大邮路，再收回内弧。始终在山脊同一侧。",
+      "opening": "见船队向北展开，可趁其离岸时取内侧，崖前转圜余地更少。",
+      "hearsay": "补帆人翻开帆边。“闸单就缝这儿。谁还敢挂邮旗。”",
+      "ties": [
+        "lamp5",
+        "B2",
+        "B4"
+      ]
+    }
+  },
+  {
+    "id": "e4",
+    "name": "围灯舰群",
+    "x": 85888,
+    "z": -28416,
+    "kind": "patrol",
+    "phase": 2,
+    "status": "playable",
+    "region": "瓷心",
+    "from": 1,
+    "role": "巡逻",
+    "mode": "variable",
+    "trigger": "本项只标既有船队的活动海域。是否遇上看本档存续、航行和接触情况。",
+    "result": "可绕航或交战。战后仍按现行规则自行校位。",
+    "patrol": 4,
+    "positionMeaning": "area-reference",
+    "patrolPlan": {
+      "status": "planned",
+      "intent": "围灯舰群想让望炉灯断了修灯用的铜材。",
+      "guard": "失铜水面以北的运料线和东豁北来船",
+      "routine": "在盆内北线验货，折回东豁上游等下一驳。盯住过船，不跨越瓷背去围外海的船。",
+      "opening": "主群靠向一端时另一端较空。也可放弃运料线，改认南邮灯，多绕一道岸。",
+      "hearsay": "煤筏上有人拿指头戳了戳旧灯罩。“他们不来拆灯。等铜皮锈穿就行。”",
+      "ties": [
+        "lamp2",
+        "c5",
+        "B5",
+        "lamp5"
+      ]
+    }
+  },
+  {
+    "id": "east",
+    "name": "东豁船环",
+    "x": 96650,
+    "z": -6170,
+    "kind": "landmark",
+    "phase": 2,
+    "status": "playable",
+    "region": "瓷心",
+    "from": 4,
+    "role": "主线",
+    "mode": "fixed",
+    "trigger": "可见船环两边与断链。",
+    "result": "高处为何挂着船环？可先去南岸。",
+    "book": [
+      "east"
+    ],
+    "headmark": "eye",
+    "heading": 248,
+    "aim": {
+      "x": 96125,
+      "z": -6042
+    }
+  },
+  {
+    "id": "south",
+    "name": "南岸看海洞",
+    "x": 51556,
+    "z": 25162,
+    "kind": "landmark",
+    "phase": 2,
+    "status": "playable",
+    "region": "鳐床",
+    "from": 6,
+    "role": "主线",
+    "mode": "fixed",
+    "trigger": "能望见洞心、两肩和洞顶。",
+    "result": "没有码头的石拱上也有白杠。可先看东环。",
+    "book": [
+      "south"
+    ],
+    "headmark": "window",
+    "heading": 7,
+    "aim": {
+      "x": 51678,
+      "z": 24159
+    }
+  },
+  {
+    "id": "B1",
+    "name": "白壳里的楔孔",
+    "x": 36300,
+    "z": -20250,
+    "kind": "story",
+    "phase": 2,
+    "status": "planned",
+    "region": "瓷心",
+    "from": 1,
+    "role": "主线",
+    "mode": "fixed",
+    "trigger": "从落款西北近看工匠拔下来的旧木楔，天色和遮挡允许才可看见。",
+    "result": "孔沿切断了白壳。至少有一截桥比白痕新，拓样留在账本上。",
+    "revisit": "新雨冲掉楔边的褐锈，换个光向仍可补记。",
+    "hints": [
+      "south",
+      "D1"
+    ],
+    "bank": "落款",
+    "aim": {
+      "x": 36819,
+      "z": -19514
+    },
+    "heading": 145
+  },
+  {
+    "id": "B2",
+    "name": "内唇补帆排",
+    "x": 26700,
+    "z": 3400,
+    "kind": "supply",
+    "phase": 2,
+    "status": "planned",
+    "region": "瓷心",
+    "from": 1,
+    "role": "沿岸补给",
+    "mode": "fixed",
+    "trigger": "绕过内唇西端，认倒挂的旧帆。停稳再交易。",
+    "result": "帆布小修、淡水。捎上旧帆可换南邮灯的口述方位，不给坐标。",
+    "revisit": "下次来帆排换了旗边，坏天气只留一只系桶。",
+    "hints": [
+      "lamp5",
+      "south"
+    ],
+    "bank": "内唇",
+    "aim": {
+      "x": 27000,
+      "z": 3000
+    },
+    "heading": 37
+  },
+  {
+    "id": "B3",
+    "name": "走错的摊旗",
+    "x": 92200,
+    "z": 33100,
+    "kind": "encounter",
+    "phase": 2,
+    "status": "planned",
+    "region": "鳐床",
+    "from": 6,
+    "role": "支线",
+    "mode": "variable",
+    "trigger": "雨脚背风侧，赶集日可见两条扁船互换染色旗。",
+    "result": "认船帮旧缆痕找到旗主，送布或帮忙传话。只变临时摊位，固定港位不动。",
+    "revisit": "下一汛问摊主，会听说无人南岸也有三道白线。",
+    "radius": 660,
+    "hints": [
+      "p6",
+      "south"
+    ]
+  },
+  {
+    "id": "B4",
+    "name": "闸房缺的一联",
+    "x": 118950,
+    "z": -2350,
+    "kind": "story",
+    "phase": 2,
+    "status": "planned",
+    "region": "棘东",
+    "from": 4,
+    "role": "主线",
+    "mode": "fixed",
+    "trigger": "在铁棘堡以东接近落闸班船，读完公文的两份副本。",
+    "result": "第三联送给木料行。闸工说「燕回」朝西，船尾有块朱漆补板。老图把高环画在吊重架上。",
+    "revisit": "换班人记得曾帮过忙的船，允许补抄。",
+    "hints": [
+      "east",
+      "C4"
+    ],
+    "bank": "铁棘",
+    "aim": {
+      "x": 120000,
+      "z": -2000
+    },
+    "heading": 108,
+    "thread": "燕回"
+  },
+  {
+    "id": "B5",
+    "name": "东豁煤筏",
+    "x": 100300,
+    "z": -16300,
+    "kind": "supply",
+    "phase": 2,
+    "status": "planned",
+    "region": "棘东",
+    "from": 4,
+    "role": "沿岸补给",
+    "mode": "fixed",
+    "trigger": "认瓷背东端内侧的短烟，靠筏停稳。",
+    "result": "散煤、淡水或帆索，领到闸班时刻。没有煤炉的船也能受益。",
+    "revisit": "风暴收筏，留舷灯指向既有安全水面。天晴后恢复。",
+    "hints": [
+      "c5",
+      "B4"
+    ],
+    "bank": "瓷背",
+    "aim": {
+      "x": 100967,
+      "z": -16176
+    },
+    "heading": 101
+  },
+  {
+    "id": "M31",
+    "name": "舟市南礁",
+    "x": 70020,
+    "z": 52180,
+    "kind": "islet",
+    "phase": 2,
+    "status": "relocate",
+    "region": "鳐床",
+    "from": 6,
+    "role": "地貌修正",
+    "mode": "fixed",
+    "trigger": "旧岛圆已陷入实岸，须复核迁移后再用。",
+    "result": "只作无灯离岛与近岸目测参照，不加任务。",
+    "islet": 31,
+    "legacy": {
+      "x": 67648,
+      "z": 50560,
+      "r": 126
+    },
+    "proposedCenter": {
+      "x": 70500,
+      "z": 52550,
+      "r": 126
+    }
+  },
+  {
+    "id": "M41",
+    "name": "鳐床西缘礁",
+    "x": 92551,
+    "z": 57883,
+    "kind": "islet",
+    "phase": 2,
+    "status": "relocate",
+    "region": "鳐床",
+    "from": 6,
+    "role": "地貌修正",
+    "mode": "fixed",
+    "trigger": "旧岛圆已陷入实岸，须复核迁移后再用。",
+    "result": "只作无灯离岛与近岸目测参照，不加任务。",
+    "islet": 41,
+    "legacy": {
+      "x": 102720,
+      "z": 71872,
+      "r": 131
+    },
+    "proposedCenter": {
+      "x": 93100,
+      "z": 58150,
+      "r": 131
+    }
+  },
+  {
+    "id": "M42",
+    "name": "鳐床东缘屿",
+    "x": 130644,
+    "z": 51190,
+    "kind": "islet",
+    "phase": 2,
+    "status": "relocate",
+    "region": "鳐床",
+    "from": 6,
+    "role": "地貌修正",
+    "mode": "fixed",
+    "trigger": "旧岛圆已陷入实岸，须复核迁移后再用。",
+    "result": "只作无灯离岛与近岸目测参照，不加任务。",
+    "islet": 42,
+    "legacy": {
+      "x": 130720,
+      "z": 57760,
+      "r": 185
+    },
+    "proposedCenter": {
+      "x": 131300,
+      "z": 51300,
+      "r": 185
+    }
+  },
+  {
+    "id": "p2",
+    "name": "雾灯角",
+    "x": -45568,
+    "z": -46336,
+    "kind": "port",
+    "phase": 3,
+    "status": "playable",
+    "region": "盐眠",
+    "from": 0,
+    "role": "救援",
+    "mode": "fixed",
+    "trigger": "从异港抵达雾灯角，铜管和药箱两页见闻都在。",
+    "result": "盐工认牌接人，只记见闻，不凭空增加船员。",
+    "port": 2,
+    "book": [
+      "rescued"
+    ],
+    "campaign": {
+      "pack": "lowtide-v1",
+      "label": "钟船与密会",
+      "scenes": [
+        "bell",
+        "ambush"
+      ]
+    }
+  },
+  {
+    "id": "p3",
+    "name": "花冠洲",
+    "x": -30464,
+    "z": 50688,
+    "kind": "port",
+    "phase": 3,
+    "status": "playable",
+    "region": "花汊",
+    "from": 0,
+    "role": "港口",
+    "mode": "fixed",
+    "trigger": "进入花冠洲外锚地，停稳靠港。",
+    "result": "港口产麦、木和树脂，收盐。可读关于雨季仓棚的地方见闻。",
+    "port": 3,
+    "book": [],
+    "campaign": {
+      "pack": "lowtide-v1",
+      "label": "海上温室",
+      "scenes": [
+        "garden"
+      ]
+    }
+  },
+  {
+    "id": "lamp1",
+    "name": "百结灯",
+    "x": -57153,
+    "z": 29419,
+    "kind": "light",
+    "phase": 3,
+    "status": "playable",
+    "region": "花汊",
+    "from": 3,
+    "role": "导航",
+    "mode": "fixed",
+    "trigger": "在能见范围内无遮挡望见灯塔。",
+    "result": "可登记灯名和日期，旗舰可用已识别的塔重新校位。",
+    "light": 1,
+    "islet": 9,
+    "aim": {
+      "x": -57568,
+      "z": 29088
+    },
+    "clue": "一百个绳结"
+  },
+  {
+    "id": "lamp3",
+    "name": "白羽灯",
+    "x": -50517,
+    "z": -16010,
+    "kind": "light",
+    "phase": 3,
+    "status": "playable",
+    "region": "盐眠",
+    "from": 2,
+    "role": "导航",
+    "mode": "fixed",
+    "trigger": "在能见范围内无遮挡望见灯塔。",
+    "result": "可登记灯名和日期，旗舰可用已识别的塔重新校位。",
+    "light": 3,
+    "islet": 21,
+    "aim": {
+      "x": -50592,
+      "z": -15552
+    },
+    "clue": "白鸟的旧巢"
+  },
+  {
+    "id": "c1",
+    "name": "搁浅的药箱",
+    "x": -12288,
+    "z": -11968,
+    "kind": "salvage",
+    "phase": 3,
+    "status": "playable",
+    "region": "鲸湾",
+    "from": 0,
+    "role": "救援",
+    "mode": "fixed",
+    "trigger": "目视后接近，实际起货入舱。",
+    "result": "药箱底有半张工牌，与铜管先后不限。",
+    "cache": 1,
+    "book": [
+      "medicine"
+    ]
+  },
+  {
+    "id": "c4",
+    "name": "海员的补给",
+    "x": -7296,
+    "z": 45856,
+    "kind": "salvage",
+    "phase": 3,
+    "status": "playable",
+    "region": "花汊",
+    "from": 3,
+    "role": "支线",
+    "mode": "fixed",
+    "trigger": "目视后接近，实际起货入舱。",
+    "result": "回收粮食，收完不再补货。",
+    "cache": 4,
+    "book": []
+  },
+  {
+    "id": "e1",
+    "name": "湾南私掠船",
+    "x": -17920,
+    "z": 10816,
+    "kind": "patrol",
+    "phase": 3,
+    "status": "playable",
+    "region": "鲸湾",
+    "from": 0,
+    "role": "巡逻",
+    "mode": "variable",
+    "trigger": "本项只标既有船队的活动海域。是否遇上看本档存续、航行和接触情况。",
+    "result": "可绕航或交战。战后仍按现行规则自行校位。",
+    "patrol": 1,
+    "positionMeaning": "area-reference",
+    "patrolPlan": {
+      "status": "planned",
+      "intent": "湾南私掠船找花冠洲来的木排，拖着湿木的船不便急转。",
+      "guard": "花冠洲至白鲸湾的北上运木线",
+      "routine": "绕湾南孤礁巡一圈，从背风面探向运木线，再从另一侧收回。留在湾南。",
+      "opening": "两根桅杆靠向岛影时，外侧空一些。它们绕了背面还会再出来。",
+      "hearsay": "排头拿篙比着远处。“它俩不肯下去拖木头，专等我们拖上来。”",
+      "ties": [
+        "p3",
+        "p0",
+        "C2"
+      ]
+    }
+  },
+  {
+    "id": "C1",
+    "name": "盐工的两把尺",
+    "x": -48400,
+    "z": -57200,
+    "kind": "story",
+    "phase": 3,
+    "status": "planned",
+    "region": "盐眠",
+    "from": 2,
+    "role": "救援",
+    "mode": "fixed",
+    "trigger": "到过雾灯角后，盐阶南齿有人用空斗听盐。",
+    "result": "盐工分清海水结壳和晒床涂白。若已接回姑娘，她记得船员拆开「燕回」的舷板当跳板接人。",
+    "revisit": "旧档已经接人便直接听她讲那趟船，绝不重复发救援。",
+    "hints": [
+      "p2",
+      "C4"
+    ],
+    "bank": "盐阶",
+    "aim": {
+      "x": -49000,
+      "z": -58000
+    },
+    "heading": 323,
+    "thread": "燕回"
+  },
+  {
+    "id": "C2",
+    "name": "树根上的水栈",
+    "x": -41800,
+    "z": 36000,
+    "kind": "supply",
+    "phase": 3,
+    "status": "planned",
+    "region": "花汊",
+    "from": 3,
+    "role": "沿岸补给",
+    "mode": "fixed",
+    "trigger": "进根河南侧水道，认并排的两只活枝筏。",
+    "result": "雨水、密木小修和晒床用木条。盐可换货，付银也能靠。",
+    "revisit": "汛期高架引水，枯期从细槽接水。航点不迁移。",
+    "hints": [
+      "lamp1",
+      "C4"
+    ],
+    "bank": "根河",
+    "aim": {
+      "x": -42009,
+      "z": 34893
+    },
+    "heading": 349
+  },
+  {
+    "id": "C3",
+    "name": "毡底艇不打桨",
+    "x": -46100,
+    "z": -27100,
+    "kind": "encounter",
+    "phase": 3,
+    "status": "planned",
+    "region": "盐眠",
+    "from": 2,
+    "role": "救援",
+    "mode": "variable",
+    "trigger": "近盐眠的雾散时偶遇白羽灯方向来的毡底艇。",
+    "result": "静听艇底盐响，替盐工传一声回信。任一工牌线索都能引出对话。",
+    "revisit": "人已获救时，船运的是归还给家属的旧药箱。",
+    "radius": 850,
+    "hints": [
+      "p2",
+      "C1"
+    ]
+  },
+  {
+    "id": "C4",
+    "name": "每月重画的线",
+    "x": -19500,
+    "z": 34000,
+    "kind": "story",
+    "phase": 3,
+    "status": "planned",
+    "region": "花汊",
+    "from": 3,
+    "role": "主线",
+    "mode": "fixed",
+    "trigger": "在花汊北缘近看漂仓的旧水尺，向管仓人借看木料票。",
+    "result": "找回第三联，「燕回」两端各领一副舵。月月重画的吃水线也不能拿来当海平面。",
+    "revisit": "涨水重刻短线，下一次进汊可比对旧拓。",
+    "hints": [
+      "B4",
+      "D4"
+    ],
+    "bank": "花汊",
+    "aim": {
+      "x": -19225,
+      "z": 35058
+    },
+    "heading": 165,
+    "thread": "燕回"
+  },
+  {
+    "id": "M28",
+    "name": "根河西屿",
+    "x": -43160,
+    "z": 50174,
+    "kind": "islet",
+    "phase": 3,
+    "status": "relocate",
+    "region": "花汊",
+    "from": 3,
+    "role": "地貌修正",
+    "mode": "fixed",
+    "trigger": "旧岛圆已陷入实岸，须复核迁移后再用。",
+    "result": "只作无灯离岛与近岸目测参照，不加任务。",
+    "islet": 28,
+    "legacy": {
+      "x": -48736,
+      "z": 52480,
+      "r": 110
+    },
+    "proposedCenter": {
+      "x": -43750,
+      "z": 50150,
+      "r": 110
+    }
+  },
+  {
+    "id": "M29",
+    "name": "树脂背风屿",
+    "x": -16860,
+    "z": 60675,
+    "kind": "islet",
+    "phase": 3,
+    "status": "relocate",
+    "region": "花汊",
+    "from": 3,
+    "role": "地貌修正",
+    "mode": "fixed",
+    "trigger": "旧岛圆已陷入实岸，须复核迁移后再用。",
+    "result": "只作无灯离岛与近岸目测参照，不加任务。",
+    "islet": 29,
+    "legacy": {
+      "x": -16064,
+      "z": 64512,
+      "r": 153
+    },
+    "proposedCenter": {
+      "x": -16350,
+      "z": 61050,
+      "r": 153
+    }
+  },
+  {
+    "id": "M43",
+    "name": "南汛小屿",
+    "x": -39319,
+    "z": 55746,
+    "kind": "islet",
+    "phase": 3,
+    "status": "relocate",
+    "region": "花汊",
+    "from": 3,
+    "role": "地貌修正",
+    "mode": "fixed",
+    "trigger": "旧岛圆已陷入实岸，须复核迁移后再用。",
+    "result": "只作无灯离岛与近岸目测参照，不加任务。",
+    "islet": 43,
+    "legacy": {
+      "x": -51744,
+      "z": 64352,
+      "r": 132
+    },
+    "proposedCenter": {
+      "x": -39850,
+      "z": 56050,
+      "r": 132
+    }
+  },
+  {
+    "id": "p5",
+    "name": "望月台",
+    "x": 31744,
+    "z": -68864,
+    "kind": "port",
+    "phase": 4,
+    "status": "playable",
+    "region": "月阶",
+    "from": 0,
+    "role": "港口",
+    "mode": "fixed",
+    "trigger": "进入望月台外锚地，停稳靠港。",
+    "result": "磨镜棚收煤、铜和镜料，有当地交易与港口见闻。",
+    "port": 5,
+    "book": [],
+    "campaign": {
+      "pack": "lowtide-v1",
+      "label": "撤离铜簿",
+      "scenes": [
+        "register"
+      ]
+    }
+  },
+  {
+    "id": "p7",
+    "name": "折光岬",
+    "x": 122624,
+    "z": -61696,
+    "kind": "port",
+    "phase": 4,
+    "status": "playable",
+    "region": "梳北",
+    "from": 5,
+    "role": "港口",
+    "mode": "fixed",
+    "trigger": "进入折光岬外锚地，停稳靠港。",
+    "result": "矿砂、盐和铜换修梯的木材，港口与船名册照常可用。",
+    "port": 7,
+    "book": [],
+    "campaign": {
+      "pack": "lowtide-v1",
+      "label": "短笛与海峡",
+      "scenes": [
+        "parley",
+        "strait"
+      ]
+    }
+  },
+  {
+    "id": "lamp4",
+    "name": "弦月灯",
+    "x": 3423,
+    "z": -78241,
+    "kind": "light",
+    "phase": 4,
+    "status": "playable",
+    "region": "月阶",
+    "from": 5,
+    "role": "导航",
+    "mode": "fixed",
+    "trigger": "在能见范围内无遮挡望见灯塔。",
+    "result": "可登记灯名和日期，旗舰可用已识别的塔重新校位。",
+    "light": 4,
+    "islet": 27,
+    "aim": {
+      "x": 2944,
+      "z": -78400
+    },
+    "clue": "月亮缺了一角"
+  },
+  {
+    "id": "lamp6",
+    "name": "琉璃灯",
+    "x": 80848,
+    "z": -79772,
+    "kind": "light",
+    "phase": 4,
+    "status": "playable",
+    "region": "月阶",
+    "from": 7,
+    "role": "导航",
+    "mode": "fixed",
+    "trigger": "在能见范围内无遮挡望见灯塔。",
+    "result": "可登记灯名和日期，旗舰可用已识别的塔重新校位。",
+    "light": 6,
+    "islet": 39,
+    "aim": {
+      "x": 80320,
+      "z": -80000
+    },
+    "clue": "玻璃匠的信"
+  },
+  {
+    "id": "c7",
+    "name": "棱镜木箱",
+    "x": -6112,
+    "z": -43392,
+    "kind": "salvage",
+    "phase": 4,
+    "status": "playable",
+    "region": "鲸湾",
+    "from": 5,
+    "role": "支线",
+    "mode": "fixed",
+    "trigger": "目视后接近，实际起货入舱。",
+    "result": "回收箱里的星砂镜，见闻不替玩家认出北岸。",
+    "cache": 7,
+    "book": []
+  },
+  {
+    "id": "e2",
+    "name": "雾中截邮队",
+    "x": 2112,
+    "z": -34112,
+    "kind": "patrol",
+    "phase": 4,
+    "status": "playable",
+    "region": "鲸湾",
+    "from": 0,
+    "role": "巡逻",
+    "mode": "variable",
+    "trigger": "本项只标既有船队的活动海域。是否遇上看本档存续、航行和接触情况。",
+    "result": "可绕航或交战。战后仍按现行规则自行校位。",
+    "patrol": 2,
+    "positionMeaning": "area-reference",
+    "patrolPlan": {
+      "status": "planned",
+      "intent": "雾中截邮队抢望月台送往南边的磨镜样片与镜信。",
+      "guard": "瓷背西北外嘴的南下邮路",
+      "routine": "沿外坡向北探望邮帆，折返岬外听铃。失去视线就收回，不跟到内海。",
+      "opening": "等桅影往北拔，近岬一侧会暂时松开。雾里同时难看清岩角。",
+      "hearsay": "镜工摇了摇包着毡的木匣。“现在连搭扣都不敢用铜的。”",
+      "ties": [
+        "p5",
+        "c7",
+        "D2"
+      ]
+    }
+  },
+  {
+    "id": "e5",
+    "name": "王庭巡弋队",
+    "x": 96960,
+    "z": -56480,
+    "kind": "patrol",
+    "phase": 4,
+    "status": "playable",
+    "region": "瓷心",
+    "from": 7,
+    "role": "巡逻",
+    "mode": "variable",
+    "trigger": "本项只标既有船队的活动海域。是否遇上看本档存续、航行和接触情况。",
+    "result": "可绕航或交战。战后仍按现行规则自行校位。",
+    "patrol": 5,
+    "positionMeaning": "area-reference",
+    "patrolPlan": {
+      "status": "planned",
+      "intent": "王庭巡弋队护送授时舰，骨帆船在外哨回铃，前后两列要让中间的大船准点南下。",
+      "guard": "折光岬以西回铃外哨至瓷背北坡的南下水面与队中的授时舰",
+      "routine": "在外哨合队，分两列护送授时舰南下，再循外洋北返。给后卫留出转舵水面。",
+      "opening": "等南下尾舰也驶离外哨，再从北侧绕过。若已向北折返，先让铃船回完这一班。",
+      "hearsay": "吊篮工拽住绳。“还差两声。你听，后头还有一排。”",
+      "ties": [
+        "lamp6",
+        "p7",
+        "D3",
+        "D4"
+      ]
+    }
+  },
+  {
+    "id": "D1",
+    "name": "瓷背朝外的一面",
+    "x": 44450,
+    "z": -62400,
+    "kind": "story",
+    "phase": 4,
+    "status": "planned",
+    "region": "月阶",
+    "from": 5,
+    "role": "主线",
+    "mode": "fixed",
+    "trigger": "从望月台南下，在外坡侧光里对着岩层看一段没有船环的白壳。",
+    "result": "白壳包过天然裂隙，楔孔却切断它。和落款、闸房或花汊的证据比对。",
+    "revisit": "换季向光面不同，原见闻仍在，允许从反向航程补看。",
+    "hints": [
+      "B1",
+      "D5"
+    ],
+    "bank": "瓷背",
+    "aim": {
+      "x": 44062,
+      "z": -60699
+    },
+    "heading": 193
+  },
+  {
+    "id": "D2",
+    "name": "翻镜台下的炭舟",
+    "x": 35800,
+    "z": -82900,
+    "kind": "supply",
+    "phase": 4,
+    "status": "planned",
+    "region": "月阶",
+    "from": 5,
+    "role": "沿岸补给",
+    "mode": "fixed",
+    "trigger": "看镜台正午反光，靠近当班炭舟。",
+    "result": "补煤或帆索，借用测绘院的刻尺。仍由玩家观测校位。",
+    "revisit": "煤船靠班次换货，错过午光还有系泊绳与棚灯。",
+    "hints": [
+      "D1",
+      "lamp6"
+    ],
+    "bank": "镜台",
+    "aim": {
+      "x": 35342,
+      "z": -84128
+    },
+    "heading": 340
+  },
+  {
+    "id": "D3",
+    "name": "隔雾回铃",
+    "x": 110500,
+    "z": -62500,
+    "kind": "encounter",
+    "phase": 4,
+    "status": "planned",
+    "region": "梳北",
+    "from": 7,
+    "role": "支线",
+    "mode": "variable",
+    "trigger": "雾边听见运矿船的铃不成对。等回铃外哨没有追逐和编队冲突再接近。",
+    "result": "可应铃护航或静候雾散，带回旧吊篮磨断的半枚链环。",
+    "revisit": "帮过护航再来时，上回紧张得敲错的学徒能独自回铃了。",
+    "radius": 1100,
+    "hints": [
+      "D4",
+      "p7"
+    ],
+    "yieldTo": [
+      "e5"
+    ]
+  },
+  {
+    "id": "D4",
+    "name": "鲸梳吊篮",
+    "x": 131100,
+    "z": -68400,
+    "kind": "supply",
+    "phase": 4,
+    "status": "planned",
+    "region": "梳北",
+    "from": 7,
+    "role": "沿岸补给",
+    "mode": "fixed",
+    "trigger": "鲸梳内齿应铃后靠近垂篮，停稳再接。",
+    "result": "补木梁、药和淡水。吊篮底刻着半只燕子，缺口那排铜钉能与饭驳案板对上。",
+    "revisit": "横风时不开篮。来过饭驳可拓下钉列带回，反向也能比对。",
+    "hints": [
+      "A2",
+      "east"
+    ],
+    "bank": "鲸梳",
+    "aim": {
+      "x": 131647,
+      "z": -69232
+    },
+    "heading": 33,
+    "thread": "燕回"
+  },
+  {
+    "id": "D5",
+    "name": "写在旧袖口上",
+    "x": -1150,
+    "z": 1100,
+    "kind": "story",
+    "phase": 4,
+    "status": "planned",
+    "region": "鲸湾",
+    "from": 0,
+    "role": "回望",
+    "mode": "fixed",
+    "trigger": "在白鲸湾外的晒网船旁交拓样。壳层和用工各有一条即可对读，少一类可先记一半。",
+    "result": "小满给爹和柳婶各留一张拓片。见过落款的楔孔才能认定一截旧桥晚于白壳，海为何变低仍有疑问。",
+    "revisit": "旧袖口缝进下一批麦袋。少一类证据便先记所知，再来可补。",
+    "hints": [
+      "p0",
+      "A2"
+    ],
+    "aim": {
+      "x": 0,
+      "z": 0
+    },
+    "heading": 46,
+    "evidence": {
+      "natural": [
+        "B1",
+        "D1"
+      ],
+      "work": [
+        "B4",
+        "C4"
+      ],
+      "sequenceNeeds": "B1"
+    }
+  }
+]

@@ -1,0 +1,34 @@
+/* Anchor to the view selector without adding width to the top rail. */
+#frame #voyage .watchButtons #walkEntry{
+ position:absolute;left:8px;top:calc(100% + 8px);width:auto;min-height:37px;
+ padding:0 11px;gap:6px;white-space:nowrap;border-radius:20px;font-size:16px;
+ background:var(--lacquer);color:var(--shine);z-index:2
+}
+#voyage #walkEntry kbd,#walkHud kbd{font-size:14px;padding:1px 5px}
+#frame #voyage :is(#walkEntry,#walkHud,#walkHud .wheelRoute,#walkTake)[hidden],
+#frame #voyage:is(.beingTaught,.lookingOut,.atGlass) #walkEntry,
+#frame #voyage:has(#firstSail:not([hidden])) #walkEntry{display:none!important}
+
+/* Keep the canvas and the separate encounter panel live. Only clear the
+   sailing overlay while both the controller and the walk HUD are active. */
+#frame #voyage[data-walk="yes"]:has(>#walkHud:not([hidden]))>:not(#walkHud){display:none!important}
+#walkHud{position:absolute;inset:0;pointer-events:none;z-index:5}
+#walkHud .walkKeys,#walkHud .wheelRoute,#walkHud #walkTake{
+ position:absolute;display:flex;align-items:center;gap:8px;white-space:nowrap
+}
+#walkHud .walkKeys{right:33px;top:28px}
+#walkHud .btn{min-height:40px;pointer-events:auto;font-size:16px;border-radius:24px}
+#walkHud .walkKeys .btn,#walkHud .wheelRoute{
+ border:1px solid #be995f;background:linear-gradient(#163b45ed,#061923f2);
+ color:var(--pale);box-shadow:var(--etch)
+}
+#walkHud .walkKeys .btn:is(:hover,:focus-visible),#walkPause[data-paused=true]{color:var(--gold);border-color:currentColor}
+#walkHud .wheelRoute,#walkHud #walkTake{bottom:29px;left:50%;transform:translateX(-50%)}
+#walkHud .wheelRoute{padding:3px 19px 3px 5px;border-radius:30px;font-size:17px;pointer-events:auto}
+#walkHud .wheelRoute b{font-variant-numeric:tabular-nums;font-weight:500;color:var(--gold)}
+#walkHud .walkNeedle{transform-origin:center;transform-box:view-box;color:#ffdc86}
+#frame #walkHud #walkTake{min-height:50px;font:600 21px var(--serif);padding:0 19px;gap:12px}
+#walkHud:has(#walkTake[data-act^="nav:fit-"]:not([hidden]))::after{
+ content:"";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);
+ width:5px;height:5px;border-radius:50%;background:var(--shine);box-shadow:0 0 0 1px #142b32,0 0 0 5px #fff6
+}

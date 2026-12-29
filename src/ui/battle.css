@@ -1,0 +1,111 @@
+.fightHud{--hud:#081c2ae8;--rule:1px solid #9ebbc254;--contrast:0 2px 25px #02121c53;color:#d3e3e4}
+.warHeader{position:absolute;left:0;top:0;right:0;display:flex;height:79px;align-items:center;background:linear-gradient(#041421f7,#091f2fde 83%,#102330da);border-bottom:1px solid var(--edge);padding:0 23px;box-shadow:var(--contrast);pointer-events:auto}
+.warHeader .battleName{width:34%;line-height:1.1}.battleName h3{font-size:22px;margin-bottom:4px}
+.battleName small{color:#bbe1dc;font-size:14px}
+.warHeader .battleTime{position:absolute;left:50%;transform:translateX(-50%);gap:22px}
+.battleTime .controls .btn{min-height:39px;padding:0 12px;font-size:15px}.battleTime .controls .iconOnly{border-color:#e7c17781}
+.battleTime .navalRates .btn.speedBtn{padding:0 8px;min-width:39px}
+.battleUtils{margin-left:auto}
+#weather{line-height:1.08;color:var(--gold)}
+#weather small{color:#c2dadc;display:block;font-size:13px;margin-top:3px}
+.battleClock{padding-left:20px;border-left:1px solid var(--line);letter-spacing:1px;min-width:96px;font:26px var(--num);color:#efead8}
+.pauseBanner{position:absolute;top:80px;left:50%;transform:translateX(-50%);color:var(--gold);letter-spacing:.08em;font-size:15px}
+.pauseBanner span{display:flex;align-items:center;gap:9px;padding:9px 28px 11px;background:linear-gradient(#0b2333f7,#0c2632dc);border:1px solid #dec18861;border-top:0;clip-path:polygon(0 0,100% 0,95% 100%,5% 100%)}
+.battleWing{position:absolute;top:95px;bottom:244px;left:15px;width:230px;gap:6px;pointer-events:none}
+.formationSelect{gap:5px;width:222px;padding:5px;background:var(--hud);border:var(--rule)}
+.formationSelect .btn{min-width:32px;padding:0 5px;flex:1}
+.formationSelect .btn:first-child{min-width:58px}
+.battleList{gap:5px}
+.unitRow{position:relative;display:grid;grid-template-columns:72px 1fr;align-items:center;min-height:76px;background:linear-gradient(103deg,#122f3dcc,#071b29ee 66%);border:var(--rule);text-align:left;padding:6px 10px 5px 2px;gap:4px;box-shadow:var(--contrast)}
+.unitRow:hover,.unitRow.on{border-color:#67e6d6;background:linear-gradient(117deg,#1c525bcc,#0c3340f7)}
+.unitRow.lead{border-color:var(--gold);box-shadow:4px 0 0 var(--gold) inset;background:linear-gradient(115deg,#5e482be5,#142c39f7 62%)}
+.unitRow .flagNum{position:absolute;left:6px;top:2px;font-size:12px;color:#cfdccd}
+.unitRow:disabled{opacity:.74;filter:saturate(.26)}
+.unitInfo{min-width:0;font-size:16px}
+.unitInfo .between{gap:4px}
+.unitInfo strong{font-size:16px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.unitOrders{font-size:13px;color:#a2bac3}
+.unitOrders span:last-child{white-space:nowrap}
+.unitInfo .gauge{margin:3px 0 5px}
+.targetBox,.infoBrief{position:absolute;top:96px;right:16px;width:260px}
+.infoBrief:not(:empty){background:var(--hud);border:var(--rule);border-top-color:var(--gold);padding:14px 18px 15px;font-size:15px;box-shadow:var(--contrast);pointer-events:auto}
+.infoBrief .briefTitle{display:flex;align-items:center;gap:10px;font-size:17px;color:var(--gold)}
+.infoBrief p{margin:8px 0 10px;color:#d3ddd9}
+.infoBrief .btn.sml{padding:0 11px}
+.targetBox>.panel{background:var(--hud);padding:13px 17px 14px;pointer-events:auto;font-size:14px}
+.targetBox .iconOnly{width:32px;min-height:30px}.targetBox .row{min-height:31px}
+.targetName h3{font-size:21px;margin-bottom:4px;max-width:137px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.targetName{margin:9px 0}.targetName img{width:91px}
+.targetName small{font-size:13px}
+.partList{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;gap:6px;color:#a8c7c8;font-size:13px;margin-bottom:13px}
+.partList .gauge{margin-top:4px}
+.targetFiring{border-top:var(--rule);padding-top:3px;color:var(--gold)}
+.targetFiring small{font-size:13px;display:block}
+.fallReport{color:#8ce5d7;font-size:15px;line-height:1.4;font-variant-numeric:tabular-nums;pointer-events:auto}
+.fallReport.bad{color:#ffab87}
+#fireSolution .fallReport{margin:-4px 0 9px}
+.miniBox{position:absolute;left:15px;bottom:15px;width:222px;background:var(--hud);border:var(--rule);box-shadow:var(--contrast)}
+#miniSea{width:220px;height:189px;display:block;cursor:crosshair}
+.miniCount{display:flex;align-items:center;justify-content:center;gap:19px;line-height:28px;font-size:14px}
+.miniCount i{width:4px;height:4px;background:var(--gold);transform:rotate(45deg)}
+.warRadio{position:absolute;bottom:249px;right:16px;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.warRadio>div{font-size:13.5px;color:#d1e3e3;padding:6px 10px 6px 29px;max-width:460px;text-shadow:0 1px 3px #001018;background:linear-gradient(90deg,transparent,#061926db 9%,#061926ce);border-right:2px solid var(--sea)}
+.warRadio>div.foe{border-color:var(--red)}
+.warRadio time{color:#b6bbb1;margin-right:9px;font-size:13px}
+.orderDeck{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);margin-left:33px;width:1095px;box-shadow:var(--contrast);border:var(--rule);border-top-color:#eac385a1;background:linear-gradient(110deg,#0f2e3cf5,#071826f7 63%,#0a202ef5);pointer-events:auto}
+.waitSelect{padding:11px;text-align:center;color:var(--faint);font-size:15px}
+.battleTools{padding:9px 11px 7px;gap:12px;background:linear-gradient(125deg,#5d97a015,#07202b48)}
+.battleTools .btn.sml{min-height:31px;padding:0 12px;font-size:14px;gap:6px}
+.warTools{gap:5px}
+.selectedBadge{color:var(--gold);font-size:14px;padding:0 5px;white-space:nowrap}
+.selectedBadge .ico{margin-right:5px}
+.formFloater{position:absolute;left:105px;bottom:calc(100% + 6px);padding:13px;display:flex;gap:5px}
+.deckLower{display:grid;grid-template-columns:235px 218px 259px 1fr;gap:12px;padding:5px 13px 10px}
+.batteryCard{border-right:1px solid var(--line);padding-right:14px}
+.unitName h3{font-size:20px;max-width:218px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.unitName small{font-size:13px;color:#a4b9c3}
+.rollUnit{font-size:14px;line-height:24px;padding-bottom:2px;border-bottom:1px solid var(--line);margin-bottom:3px}
+.rollUnit span{color:#c3e1dd}
+.coolRow{display:flex;align-items:center;gap:7px;color:#b5bbbd;font-size:13.5px;line-height:20px}
+.coolRow .gauge{flex:1}.coolRow span:last-child{width:40px;text-align:right}
+/* Previously each cooldown sample was a fresh gauge. Keep that exact
+   timing instead of adding a width animation to the reused bar. */
+#batteryDetail .gauge>i{transition:none}
+.ordGrid,.ammoGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ordGrid{border-left:var(--rule);padding-left:12px}
+.orderSlot.btn{padding:0 9px;gap:7px;font-size:15px;letter-spacing:0}
+.orderSlot kbd{padding:1px 5px;min-width:20px}
+.orderSlot span{color:inherit}.orderSlot svg{color:#d4c193}.ordGrid .orderSlot span{flex:1}
+.castButton{grid-column:1/-1;text-align:left}
+.castButton b{font-weight:500}.castButton small{margin-left:14px;font-size:13px}
+.castButton.ready{border-color:#63e8d099;color:#acfff2;background:linear-gradient(110deg,#256b6f76,#2778834a)}
+.castButton.ready small{color:#8fe6dc}
+.ordHint{display:flex;align-items:center;justify-content:space-between;padding:6px 16px 8px;border-top:1px solid var(--line)}
+.ordHint .hotkey{color:#a8bdc2;font-size:13px}.ordHint kbd{font-size:12px;padding:1px 4px}
+.starHelp{position:absolute;right:16px;bottom:15px;display:flex;gap:8px}
+.starHelp button.btn{background:var(--hud);border:var(--rule);box-shadow:var(--contrast)}
+
+.doubleCast .castButton{grid-column:auto;font-size:14px;line-height:1.35;min-width:0;gap:4px;padding:1px 8px}
+.doubleCast .castButton small{display:block;font-size:12px;margin:1px 0 0}
+.doubleCast .castButton>.ico{display:none}
+.doubleCast .castButton kbd{font-size:13px;padding:1px 4px}
+.doubleCast .auxButton.ready{border-color:#eac26d99;background:#bc892023;color:#ffe6ac}
+.doubleCast .auxButton.ready small{color:#f3c77b}
+
+/* The lookout shares the sea's coordinate system. No glass over the wheel. */
+.navalLookout{
+ --ink:#80e6dc;position:absolute;inset:0 auto auto 0;z-index:26;box-sizing:border-box;
+ border:1px solid #cda2649c;border-radius:3px 13px;background:linear-gradient(115deg,#123545f8,#051d2bfa 74%);
+ box-shadow:inset 0 0 0 3px #071d29,inset 0 0 0 4px #92cabe33,0 4px 17px #0006;
+ color:#eaf4f1;padding:11px 16px;pointer-events:none;line-height:21px;text-align:left;
+ font-size:15px;letter-spacing:.02em;user-select:none;
+}
+.navalLookout[data-side=foe]{--ink:#ffb88c;background:linear-gradient(115deg,#39292bf9,#0a1f2bfa 72%)}
+.navalLookout[data-level=silhouette]{--ink:#cfd8e0;background:linear-gradient(115deg,#293d4df9,#091d2afa 72%)}
+.navalLookout>div{pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navalLookout .watch-title{display:flex;font-size:18px;line-height:25px;font-weight:600;color:#ffe3ab}
+.navalLookout .watch-title>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navalLookout .watch-title>span+span{flex:none}
+.navalLookout .watch-tag{float:right;font-size:13px;color:var(--ink);margin:3px 0 0 6px}
+.navalLookout .watch-line{color:#c3d4d9}
+.navalLookout .watch-hull{color:var(--ink);font-weight:500}

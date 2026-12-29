@@ -1,0 +1,50 @@
+/* The reading is ink on a loose slip. The mark below it belongs to the player. */
+#navPanel .mapPanel .plotReceipt {
+ margin:0; padding:9px 15px 10px; color:#452e1e;
+ border:1px solid #c79c59; border-radius:3px 9px 4px 3px;
+ background:linear-gradient(94deg,#d7b277,#fae6b9 10%,#f2d5a1 84%,#dbb57d);
+ box-shadow:inset 0 0 0 3px #ab764c4f,0 3px 5px #06182066;
+ font:16px/1.32 var(--sans); font-variant-numeric:tabular-nums;
+}
+#navPanel .plotReceipt :is(.slipTitle,.slipZero,.slipValues) {
+ display:flex; align-items:center; justify-content:space-between; gap:6px;
+}
+#navPanel .plotReceipt .slipTitle {font-size:18px;letter-spacing:.08em}
+#navPanel .plotReceipt .slipTitle button {
+ width:auto; min-height:29px; height:29px; padding:0 9px; gap:6px; font-size:15px;
+ background:#233f40; border:1px solid #37504b; color:#f5e6c4;
+}
+#navPanel .plotReceipt .slipZero {font-size:15px; margin:5px 0;flex-wrap:wrap}
+#navPanel .plotReceipt .slipValues {
+ margin:5px 0; border-block:1px solid #8154286b; padding:5px 0;
+}
+#navPanel .plotReceipt strong {
+ flex:1 0 auto; text-align:center; font-size:22px; letter-spacing:.04em; color:#793515;
+}
+#navPanel .plotReceipt strong+strong {border-left:1px dashed #67441a7d;color:#0c5054}
+#navPanel .plotReceipt .slipFoot {text-align:right; font-size:14px; color:#674023}
+#navPanel .mapPanel .handOrigin {
+ margin:0; color:#ffdf97; text-align:left; font-size:16px; line-height:1.35;
+ padding:4px 6px; font-variant-numeric:tabular-nums;
+}
+#navPanel .navPorts .handOrigin {margin:5px 0 12px}
+#navPanel .mapPanel .ruledLog .voyageLog {gap:9px}
+#navPanel .mapPanel .ruledLog .ruler {padding:9px 13px}
+#navPanel .mapPanel .ruledLog .ruleRow {min-height:42px}
+#navPanel .mapPanel .ruledLog .paperBearing {padding-block:9px}
+#navPanel .mapPanel .ruledLog .runHint {font-size:15px;margin:6px 0 0}
+#navPanel .mapPanel .ruledLog .navLegend {align-items:center}
+#navPanel .mapPanel [data-place-origin] {
+ border-radius:4px; cursor:pointer; color:#ffdc8f; border:1px solid #dbb16c;
+ padding:3px 11px; font-size:15px; background:#56472a52;
+}
+#navPanel .mapPanel [data-place-origin]:is(:hover,[aria-pressed=true]) {background:#ffd58c;color:#102f36}
+#navPanel .mapPanel .ruledLog canvas[data-pen=origin] {cursor:crosshair;outline:2px solid #ffdb91}
+
+#navPanel .plotReceipt.emberSlip .slipTitle b{letter-spacing:.015em;margin-right:auto}
+#navPanel .plotReceipt.emberSlip .slipTitle button{padding:0 8px}
+#navPanel .plotReceipt.emberSlip .slipTitle .primary{background:#854225;border-color:#6a371d}
+#navPanel .emberSlip .slipValues strong{font-size:16px;letter-spacing:0;display:grid;gap:2px;min-width:0}
+#navPanel .emberSlip .slipValues strong span{font:600 20px Georgia,serif}
+#navPanel .emberSlip .shoreBearing{font-size:15px;color:#154745;font-weight:600}
+#navPanel .emberSlip .shoreBearing span{font-weight:400;float:right}

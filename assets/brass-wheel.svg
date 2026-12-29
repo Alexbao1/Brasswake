@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="196" height="196" viewBox="-98 -98 196 196">
+ <defs><linearGradient id="br" x1="0" y1="0" x2=".6" y2="1">
+  <stop stop-color="#ffebae"/><stop offset=".25" stop-color="#c08a46"/><stop offset=".44" stop-color="#82522d"/><stop offset=".64" stop-color="#f4c679"/><stop offset="1" stop-color="#87572d"/>
+ </linearGradient>
+ <linearGradient id="gold" x2=".47" y2="1"><stop stop-color="#fff1bc"/><stop offset=".43" stop-color="#e8bc72"/><stop offset="1" stop-color="#976634"/></linearGradient>
+ <radialGradient id="rivet" cx=".34" cy=".25" r=".75"><stop stop-color="#fff3c5"/><stop offset=".45" stop-color="#ecbd75"/><stop offset=".75" stop-color="#ae7238"/><stop offset="1" stop-color="#59371c"/></radialGradient>
+ <radialGradient id="enamel" cx=".36" cy=".2" r=".93"><stop stop-color="#285765"/><stop offset=".55" stop-color="#0e3442"/><stop offset=".9" stop-color="#071925"/><stop offset="1" stop-color="#020b13"/></radialGradient>
+ <linearGradient id="wood"><stop stop-color="#492315"/><stop offset=".26" stop-color="#ad693d"/><stop offset=".42" stop-color="#e1a761"/><stop offset=".61" stop-color="#a06130"/><stop offset=".9" stop-color="#4c2619"/></linearGradient>
+ <g id="spoke">
+  <path fill="url(#wood)" stroke="#25170d" stroke-width="1.6" d="M-3-70L-4-78Q-8-95 0-95Q8-95 4-78L3-70L6-30H-6Z"/>
+  <path fill="url(#gold)" stroke="#5c3c24" stroke-width="1" d="M-5-79H5L6-75H-6ZM-6-73H6L6-70H-6Z"/>
+  <path fill="none" stroke="#e5b36f" stroke-width="1" d="M-2-90Q-4-89-2-82"/>
+ </g>
+ <g id="stud"><circle cx="0" cy="-64" r="4.5" fill="#2f1d11" stroke="#bc894e"/><circle cx="0" cy="-64" r="3.5" fill="url(#rivet)"/></g>
+ </defs>
+ <use xlink:href="#spoke" transform="rotate(18)"/><use xlink:href="#spoke" transform="rotate(54)"/><use xlink:href="#spoke" transform="rotate(90)"/><use xlink:href="#spoke" transform="rotate(126)"/><use xlink:href="#spoke" transform="rotate(162)"/><use xlink:href="#spoke" transform="rotate(198)"/><use xlink:href="#spoke" transform="rotate(234)"/><use xlink:href="#spoke" transform="rotate(270)"/><use xlink:href="#spoke" transform="rotate(306)"/><use xlink:href="#spoke" transform="rotate(342)"/>
+ <circle r="65" fill="none" stroke="#24150d" stroke-width="17"/>
+ <circle r="65" fill="none" stroke="url(#br)" stroke-width="14"/>
+ <circle r="65" fill="none" stroke="#784224" stroke-width="8"/>
+ <circle r="69" fill="none" stroke="#f2c77d" stroke-width="1.6"/>
+ <circle r="61" fill="none" stroke="#421f12" stroke-width="1.5"/>
+ <use xlink:href="#stud" transform="rotate(18)"/><use xlink:href="#stud" transform="rotate(54)"/><use xlink:href="#stud" transform="rotate(90)"/><use xlink:href="#stud" transform="rotate(126)"/><use xlink:href="#stud" transform="rotate(162)"/><use xlink:href="#stud" transform="rotate(198)"/><use xlink:href="#stud" transform="rotate(234)"/><use xlink:href="#stud" transform="rotate(270)"/><use xlink:href="#stud" transform="rotate(306)"/><use xlink:href="#stud" transform="rotate(342)"/>
+</svg>

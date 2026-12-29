@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<title>烬潮 · 舰种战术验收</title>
+<style>
+:root{
+  --night:#071725;--sea:#102938;--edge:#ffffff20;--shade:#86b4c0;
+  --text:#e2efee;--pale:#b1cbd0;--brass:#edc583;--ink:#20343b;--teal:#7ee2d3;--red:#ff9d88;
+  --title:"STZhongsong","Songti SC","SimSun",serif;
+  --body:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% -4%,#18425188,transparent 65%),linear-gradient(126deg,#0a202b,#061420 66%);font:15px/1.58 var(--body);color:var(--text);font-variant-numeric:tabular-nums}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{color:#ffe5b8;font-family:var(--title);letter-spacing:.05em;line-height:1.26}
+h1{font-size:25px}h2{font-size:23px}h3{font-size:19px}
+b,strong{font-weight:600}small,.small{font-size:13px;color:var(--pale)}
+em{font-style:normal;color:var(--brass)}
+button,select,input{font:inherit}button,select{color:var(--text);border:1px solid #48717b;background:#123344;cursor:pointer;border-radius:4px;padding:7px 13px;min-height:37px}
+button:hover,select:hover,.clickable:hover{background-color:#205160}
+select{color:#f0f4ee;background-color:#0f303f;max-width:100%}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+button[aria-pressed=true],button.selected{background:#e8c487;color:#1f302f;border-color:#ffe2a1;font-weight:600}
+button:disabled{cursor:default;opacity:.5}
+kbd{font:600 14px/1 var(--body);border-radius:3px;border:1px solid currentColor;padding:1px 5px 2px;display:inline-block;text-align:center}
+.teal{color:var(--teal)}.red{color:var(--red)}.gold{color:var(--brass)}.muted{color:var(--pale)}
+.wrap{max-width:1480px;padding:0 34px;margin:auto}
+header{background:#071a25c9;border-bottom:1px solid #b997606e}
+header .wrap,.brand,nav,.row,.bar,.pills,.legend,.sectionTitle,.tabs,.playbar{display:flex;align-items:center;gap:12px}
+header .wrap{height:87px;justify-content:space-between;gap:24px}
+.brand>svg{width:53px;height:53px;color:var(--brass);flex:none}
+.brand small{display:block;font-size:11px;letter-spacing:.22em;margin-bottom:4px;color:var(--brass)}
+nav{align-self:stretch;gap:4px}
+nav button{border:none;border-radius:0;background:none;position:relative;min-height:100%;padding:0 19px;font-weight:500;color:var(--pale)}
+nav button[aria-pressed=true]{background:linear-gradient(#e7c17600,#e7c17616);color:var(--brass)}
+nav button[aria-pressed=true]:after{position:absolute;content:"";bottom:0;left:10px;right:10px;height:3px;background:var(--brass)}
+.stamp{font-size:13px;text-align:right;color:var(--pale)}
+.stamp div{color:#8ae4d1;letter-spacing:.04em}
+main{padding:20px 0 12px}
+.sectionTitle{justify-content:space-between;margin:1px 0 15px;flex-wrap:wrap}
+.bar{justify-content:space-between;gap:18px;flex-wrap:wrap}
+.row{gap:9px}.pills{gap:6px;flex-wrap:wrap}.pills button{font-size:14px;min-height:30px;padding:4px 11px}
+.row label{color:var(--pale);white-space:nowrap}
+.heading{margin:18px 0 16px;display:flex;gap:15px;align-items:baseline;flex-wrap:wrap}
+.heading h2{font-size:24px}
+.heading p{font-size:14px;flex:1;color:var(--pale)}
+.island{padding:17px 21px;border:1px solid #57849661;background:linear-gradient(110deg,#163a49a6,#092432a6);border-radius:6px}
+.bearings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 15px}
+.bearings button{display:flex;gap:13px;text-align:left;align-items:center;padding:9px 13px;min-height:83px;background:#1330407a;border-color:#3a606c}
+.bearings button:hover,.bearings button[aria-pressed=true]{color:var(--text);background:linear-gradient(120deg,#294852,#1b3741);border-color:#d6b674}
+.bearings button[aria-pressed=true]{box-shadow:inset 3px 0 #e0b86c}
+.bearings svg{width:67px;height:61px;flex:none}
+.bearings strong{display:block;font:600 18px/1.4 var(--title);color:#d7ecea;letter-spacing:.04em}
+.bearings button[aria-pressed=true] strong{color:#ffe1ab}
+.bearings small{font-size:13px;font-weight:400;display:flex;gap:14px;padding-top:4px;white-space:nowrap}
+.viewer{display:grid;grid-template-columns:1.26fr 1fr;gap:16px;align-items:start}
+.chart,.details,.paper{overflow:hidden;position:relative;border:1px solid #5579869c;border-radius:6px;background:#0f2937b3}
+.chart{background:#0b2736}
+.chartTop{padding:13px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;background:#123342d9}
+.chartTop strong{color:#e4cfad;font:600 18px var(--title)}
+.legend{gap:14px;flex-wrap:wrap;font-size:13px}
+.dot:before{display:inline-block;width:8px;height:8px;background:currentColor;margin-right:6px;content:"";border-radius:50%}
+#map{background:#102f3c;display:block;width:100%;border-block:1px solid #49677288}
+#map text{font-family:var(--body);paint-order:stroke;stroke:#081e2c;stroke-width:3.6px;stroke-linejoin:round}
+.playbar{padding:11px 16px;gap:11px;background:#0d2735}
+.playbar button{font-size:13px;padding:5px 11px;min-height:31px;white-space:nowrap}
+.playbar input{flex:1;accent-color:#ecc179;cursor:pointer;min-width:40px}
+.playbar output{font-family:Consolas,monospace;font-size:17px;color:var(--brass);width:64px;text-align:right}
+.caption{font-size:13px;color:var(--pale);padding:0 18px 11px}
+.details{background:linear-gradient(130deg,#183948,#0c2230);align-self:stretch;display:flex;flex-direction:column}
+.tabs{padding:11px 16px;gap:8px;border-bottom:1px solid var(--edge)}
+.tabs button{flex:1;padding:7px 10px;white-space:normal}
+.tabs button span{display:inline-flex;align-items:center;gap:9px}
+.details h3{font-size:19px}
+.details section{padding:15px 19px;border-bottom:1px solid var(--edge)}
+.details section:last-child{border-bottom:none}
+.callout{display:flex;gap:15px;align-items:center;justify-content:space-between}
+.prompt{color:#d1e6e6;font-size:14px;margin-top:7px}
+.prompt b,.badge{color:var(--brass);font-weight:500;margin-right:8px}
+.badge{font-size:13px;border:1px solid #c8a5666e;padding:2px 9px;white-space:nowrap;margin:0;border-radius:3px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 19px;border-bottom:1px solid var(--edge);background:#071d293d}
+.metric{padding-left:14px;border-left:1px solid var(--edge)}
+.metric:first-child{padding-left:0;border:0}
+.metric span{font-size:13px;display:block;color:var(--pale)}
+.metric b{display:inline-block;font:600 25px/1.5 "Segoe UI",var(--body)}
+.metric b i{font-size:14px;font-style:normal;font-weight:400;color:var(--pale)}
+.facts{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 23px}
+.facts div{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.facts dt{font-size:13px;color:var(--pale)}.facts dd{margin:0;text-align:right;font-weight:500}
+.note{background:#1739438f;line-height:1.7;color:#cee1e0;font-size:14px}
+.events{list-style:none;margin:0;padding:0}
+.events li{display:flex;align-items:baseline;gap:13px;position:relative}
+.events li+li{margin-top:6px}.events span{font:15px/1.2 Consolas,monospace;color:var(--brass);flex:none;min-width:59px;text-align:right}
+.events div{line-height:1.45;color:var(--text);font-size:14px}
+.events button{display:inline-block;border:0;background:none;font:15px/1.2 Consolas,monospace;color:var(--brass);flex:none;min-width:59px;text-align:right;padding:0 0 1px;min-height:0;text-decoration:underline dotted #bd9048;text-underline-offset:4px}
+.events button:hover,.events button[aria-current=true]{color:var(--teal);text-decoration:underline}
+.events li.friend div{color:#ffb39c}
+.note .stampHint{margin-top:12px;color:var(--pale);font-size:12px}
+.footnote{color:var(--pale);font-size:13px;margin:15px 0 3px}
+.footnote strong{color:var(--brass)}
+.paper{margin:14px 0}
+.paper h3{padding:16px 19px 12px}
+.paper p{margin:0 19px 16px;color:var(--pale)}
+.scroller{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:14px}
+tr{border-top:1px solid var(--edge)}
+th,td{padding:10px 15px;white-space:nowrap}
+th{text-align:inherit;color:#bacecf;font-size:13px;background:#0b212c;font-weight:500}
+td:first-child,th:first-child{text-align:left}
+tr.active{background:#4666635c;box-shadow:inset 3px 0 #cfab6a}
+td button{border:0;background:transparent;padding:0;min-height:22px;color:#ffe0a7;text-align:left}
+table button:hover{text-decoration:underline;text-underline-offset:3px;background:transparent;color:#fff}
+tr.clickable{cursor:pointer}
+.taL{text-align:left}.break{white-space:normal;min-width:180px}
+.gridbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:17px 0}
+.gridbar .metric{border:1px solid #47748088;border-radius:5px;background:#11313f;padding:14px 20px}
+.gridbar .metric b{color:var(--brass);font-size:29px}
+.caseDesc{font-size:14px;margin-top:7px;color:var(--pale)}
+.seriesMenu select{min-width:250px}
+#report select{min-width:230px}
+.smallTitle{font-size:14px;letter-spacing:.02em;color:var(--brass)}
+.keyDot{font-size:13px;border:1px solid #6a939180;padding:2px 6px;border-radius:3px}
+.matrixGrid tr:hover{background:#174052}.matrixGrid button{padding:3px 6px}
+.supp{color:var(--pale);font-size:13px;margin-top:7px}
+details summary{cursor:pointer;color:var(--brass);padding:12px 18px}
+details[open] summary{border-bottom:1px solid var(--edge)}
+pre{max-height:220px;overflow:auto;margin:12px 18px;font-size:13px;line-height:1.6;white-space:pre-wrap;color:#c3dfda}
+footer{color:#9fbbc4;font-size:12px;padding:7px 0 23px;border-top:1px solid var(--edge);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:1200px){
+ .wrap{padding-inline:23px}.viewer{grid-template-columns:1.12fr 1fr}
+ .bearings button{gap:10px;padding:8px}.bearings svg{width:54px}
+ .details section,.metrics{padding:12px 14px}.facts{gap:7px 12px}.pills button{font-size:13px}
+ nav button{padding-inline:13px}
+}
+@media(max-width:990px){
+ header .wrap{height:auto;flex-wrap:wrap;gap:0;padding-top:12px}
+ nav{order:3;width:100%;height:49px;margin-top:7px;justify-content:space-between}
+ nav button{padding-inline:6px;flex:1;white-space:nowrap}
+ .viewer{grid-template-columns:1fr}.chart{width:100%}#map{max-height:455px}
+ .bearings{grid-template-columns:1fr 1fr}.heading{gap:8px}.heading p{flex-basis:100%}
+ .gridbar{grid-template-columns:1fr 1fr}.details section{padding:13px 17px}.details .metrics{padding:14px 17px}
+}
+@media(max-width:620px){
+ .wrap{padding-inline:13px}h1{font-size:22px}.brand>svg{width:43px;height:43px}.brand small{font-size:10px}
+ .stamp{font-size:12px}.stamp span{display:none}.stamp div{max-width:90px}
+ nav{gap:0;font-size:14px}.bar{gap:10px}.pills{gap:5px}.pills button{padding:3px 7px}
+ .heading{margin-top:14px}.heading h2{font-size:22px}.bearings{gap:7px}
+ .bearings button{gap:5px;min-height:69px;padding:6px 8px}.bearings svg{width:39px;height:50px}
+ .bearings strong{font-size:16px}.bearings small{font-size:12px;gap:5px}.tabs{padding:10px}
+ .tabs button{font-size:14px;padding:7px 4px}.tabs button span{gap:5px}
+ .chartTop{padding:10px 11px}.chartTop strong{font-size:16px}.legend{font-size:12px;gap:7px}
+ .playbar{padding:10px;gap:6px}.playbar button{padding-inline:7px;font-size:12px}.playbar output{width:52px;font-size:14px}
+ .caption{padding:0 11px 11px;font-size:12px}.facts{grid-template-columns:1fr}.metric b{font-size:20px}.metric span{font-size:12px}
+ .metric{padding-left:7px}.metrics{gap:6px}.metric b i{font-size:11px}
+ .gridbar{gap:9px}.gridbar .metric{padding:10px 13px}.gridbar .metric b{font-size:23px}
+ .sectionTitle h2{font-size:21px}.sectionTitle{gap:9px}.island{padding:14px}
+ .sectionTitle .row{flex-wrap:wrap}.seriesMenu{width:100%}.seriesMenu select{flex:1}
+ #report select{min-width:0}.paper h3{padding:13px;font-size:17px}.paper p{margin:0 13px 14px}
+ th,td{padding:9px 12px;font-size:13px}
+}
+@media(max-width:375px){
+ .stamp{display:none}.bearings svg{width:31px}.bearings small{font-size:11px}
+ nav button{padding-inline:3px}.playbar button{padding-inline:5px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand">
+  <svg viewBox="0 0 64 64" aria-hidden="true" stroke="currentColor" fill="none">
+   <circle cx="32" cy="32" r="25.5" stroke-width="1.4"/><circle cx="32" cy="32" r="22" stroke-dasharray="1 3"/>
+   <path d="M32 1V13M32 51V63M1 32H13M51 32H63M12 12L18 18M46 46L52 52M52 12L46 18M12 52L18 46" stroke-width="2"/>
+   <path d="M42 14L36 36 22 50 28 28Z" fill="#c89d61"/><path d="M42 14L28 28 36 36Z" fill="#ffe1a5"/><circle cx="32" cy="32" r="3" fill="#102c37"/>
+  </svg>
+  <div><small>烬潮　／　海战演练</small><h1>舰种战术验收</h1></div>
+ </div>
+ <nav aria-label="报告章节"></nav>
+ <div class="stamp" id="stamp"></div>
+</div></header>
+<div class="wrap">
+<main id="report"></main>
+<footer><span>烬潮　·　独立演练记录　 /　 本页离线可用</span><span>固定模拟步长 0.05 秒　·　时间采用战斗内秒数</span></footer>
+</div>
+<script id="samples" type="application/json">__TRIAL_DATA__</script>
+<script>
+
+'use strict';
+const db=JSON.parse(document.getElementById('samples').textContent);
+const $=s=>document.querySelector(s);
+const stage=$('#report');
+const hulls=Object.fromEntries(db.hulls.map(h=>[h.key,h]));
+const directions=Object.fromEntries(db.bearings);
+const hname=k=>hulls[k]?.name||k;
+const unitName=(start,id)=>start.ids.find(o=>o.id===id)?.name||'';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(v,d=1)=>v==null?'—':String(+v.toFixed(d));
+const sign=x=>x==null?'—':(x>0?'+':'')+num(x);
+const sec=v=>v==null?'—':(v/1000).toFixed(2)+' 秒';
+const ok=v=>v?'可用':'受限';
+const command=p=>p.key==='none'?'保持航向':(p.shift?'Shift + ':'')+p.key;
+const opt=(v,label,on)=>`<option value="${esc(v)}"${on?' selected':''}>${esc(label)}</option>`;
+const flag=(on,text)=>`<span class="${on?'teal':'muted'}">${text}</span>`;
+const metric=(title,value,unit='',cls='')=>`<div class="metric"><span>${esc(title)}</span><b class="${cls}">${value}${unit?` <i>${esc(unit)}</i>`:''}</b></div>`;
+const metricRow=(...items)=>`<div class="metrics">${items.join('')}</div>`;
+const table=(head,body,cls='')=>`<div class="scroller" tabindex="0"><table class="${cls}"><thead><tr>${head.map(i=>`<th scope="col">${i}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+const tr=(cells,attr='')=>`<tr ${attr}>${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`;
+const tabs=['舰型检视','同场对照','全舰总表','规则复核'];
+let page=0,type=hulls.lance?'lance':db.hulls[0].key,bearing='bow',key='G',series=0,option=0,filter='all';
+let chart=null,frame=0,anim=0;
+const ink=['#81eddb','#57b9bc','#ffad92','#e58d7f'];
+const mounts={side:'侧舷炮',bow:'舰艏直射炮',mortar:'高角臼炮',rocket:'舰载火箭',air:'航空投弹'};
+const QG=['Q','G'];
+function mini(row){
+ const a=row.Q.track[0][1],b=row.Q.track[0][3];
+ const icon=(x,y,h,c)=>`<path d="M11 0L4-4H-8L-10 0L-8 4H4Z" transform="translate(${x} ${y})rotate(${h})" stroke="${c}" stroke-width="1.5" fill="${c}" fill-opacity=".35"/>`;
+ const dx=(b[0]-a[0])/320*37,dy=(b[1]-a[1])/320*37;
+ return `<svg viewBox="0 0 68 62" aria-hidden="true"><circle cx="34" cy="31" r="28" stroke="#688b99" stroke-width=".8" fill="#091c2599" stroke-dasharray="2 3"/>
+ <path d="M${34-dx/2} ${31-dy/2}l${dx} ${dy}" stroke="#65888e" stroke-dasharray="3 3"/>
+ ${icon(34-dx/2,31-dy/2,a[2],ink[0])+icon(34+dx/2,31+dy/2,b[2],ink[2])}</svg>`;
+}
+function actor(x,z,h,model,color,scale,i,alive){
+ const length=Math.max(22,model.length*scale),breadth=Math.max(7,model.beam*scale);
+
+ return `<g opacity="${alive?1:.63}"><g transform="translate(${x} ${z}) rotate(${h})">
+  <path d="M0 0H${length*.77+15}" fill="none" stroke="${color}" opacity=".85" stroke-dasharray="3 4"/>
+  <g transform="scale(${length/100} ${breadth/20})" stroke="${color}" stroke-linejoin="round">
+   <path d="M50 0Q43 -8 27 -10L-37 -10Q-51 -8 -50 0Q-51 8 -37 10L27 10Q43 8 50 0Z" fill="${i<2?'#127173':'#963f3b'}" vector-effect="non-scaling-stroke" stroke-width="1.4"/>
+   <path d="M-36 -6H19L36 0L19 6H-36Z" fill="#0d2431" opacity=".76" vector-effect="non-scaling-stroke" stroke-width=".8"/>
+   <path d="M-18 -5V5M6 -5V5M23 0H42" vector-effect="non-scaling-stroke" stroke-width="1.2"/>
+  </g></g>
+ </g>`;
+}
+// Labels are laid out after the hulls. Keep the range readout in a fixed
+// place so a screening or ramming ship can never hide the number.
+function plotNames(models,now,point,scale){
+ const taken=[[3,2,465,37],[575,1,659,95],[13,345,158,387]];
+ const subjects=models.map((m,i)=>{
+  const p=now[i+1],[x,y]=point(p),a=p[2]*Math.PI/180;
+  const len=Math.max(22,m.length*scale),beam=Math.max(7,m.beam*scale);
+  const hx=.5*(Math.abs(len*Math.cos(a))+Math.abs(beam*Math.sin(a)))+3;
+  const hy=.5*(Math.abs(len*Math.sin(a))+Math.abs(beam*Math.cos(a)))+3;
+  taken.push([x-hx,y-hy,x+hx,y+hy]);
+  return {x,y,hx,hy,text:(i===0?'我方 · ':i===2?'敌方 · ':'')+hname(m.type)+(p[3]>0?'':' ×')};
+ });
+ return [0,2,1,3].map(i=>{
+  const {x,y,hx,hy,text}=subjects[i],d=i<2?1:-1;
+  const font=i%2?14:16;
+  const r=5+.5*Array.from(text,c=>c===' '?font*.32:c==='·'?font*.52:font).reduce((s,v)=>s+v,0);
+  const overlaps=box=>taken.some(o=>box[0]<o[2]&&box[2]>o[0]&&box[1]<o[3]&&box[3]>o[1]);
+  const spots=hy>hx?[[1,0],[-1,0],[0,d],[0,-d]]:[[0,d],[0,-d],[1,0],[-1,0]];
+  spots.push([1,d],[-1,d],[1,-d],[-1,-d]);
+  let label='';
+  for(let pad=0;pad<=120&&!label;pad+=12)for(const [dx,dy] of spots){
+   const ax=Math.max(r+6,Math.min(666-r,x+dx*(hx+5+r+pad)));
+   const ay=y+dy*(hy+14+pad),box=[ax-r,ay-11,ax+r,ay+11];
+   if(box[1]<5||box[3]>393||overlaps(box))continue;
+   taken.push(box);
+   // A small tick keeps displaced labels associated with the right ship.
+   const lead=pad>=12?'<path stroke="'+ink[i]+'" stroke-opacity=".6" d="M'+x+' '+y+'L'+ax+' '+ay+'"/>':'';
+   label=lead+'<text data-unit="'+i+'" x="'+ax+'" y="'+(ay+font*.35)+'" text-anchor="middle" fill="'+ink[i]+'" font-weight="600" font-size="'+font+'">'+esc(text)+'</text>';
+   break;
+  }
+  return label;
+ }).join('');
+}
+function plot(){
+ if(!chart)return;
+ const {start,run,plan}=chart;
+ const track=run.track,now=track[frame],q=now[1],t=now[3];
+ const W=672,H=398,R=Math.PI/180;
+ const all=track.flatMap(a=>a.slice(1)),xs=all.map(p=>p[0]),zs=all.map(p=>p[1]);
+ const xmin=Math.min(...xs),xmax=Math.max(...xs),zmin=Math.min(...zs),zmax=Math.max(...zs);
+ const scale=Math.min((W-161)/(xmax-xmin||1),(H-132)/(zmax-zmin||1),1.28);
+ const tx=x=>W*.5+scale*(x-(xmax+xmin)*.5),tz=z=>H*.5+scale*(z-(zmax+zmin)*.5);
+ const point=o=>[tx(o[0]),tz(o[1])];
+ const [x,y]=point(q),[ex,ey]=point(t);
+ const step=100*scale;
+ const grid=`<defs><pattern id="square" width="${step}" height="${step}" x="${tx(0)}" y="${tz(0)}" patternUnits="userSpaceOnUse">
+ <path d="M0 0H${step}V${step}H0Z" stroke="#7296a4" stroke-opacity=".24" stroke-width="1" fill="none"/>
+ <path d="M0 ${step/2}H${step}M${step/2} 0V${step}" stroke="#789fab" stroke-opacity=".09" fill="none" stroke-dasharray="3 3"/></pattern>
+ <linearGradient id="ocean" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#123c4b"/><stop offset="1" stop-color="#0a202e"/></linearGradient>
+ <marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerWidth="5" markerHeight="5"><path d="M0 0L8 4L0 8Z" fill="#ffda86"/></marker></defs>
+ <rect width="100%" height="100%" fill="url(#ocean)"/><rect width="100%" height="100%" fill="url(#square)"/>`;
+ const rose=`<g transform="translate(616 55)" stroke="#a6c5c2" fill="none" opacity=".87">
+ <circle r="32" stroke-opacity=".52"/><circle r="28" stroke-dasharray="1 3"/>
+ <path d="M-31 0H31M0 -29V31" stroke-opacity=".54"/><path d="M0 -23L5 0L0 18L-5 0Z" fill="#183d4a"/><path d="M0 -23L5 0H-5Z" fill="#eed1a3"/>
+ <text x="0" y="-34" text-anchor="middle" font-size="13" fill="#d6dccc">北</text></g>`;
+ const sector=(h,spread,reach)=>{
+  const r=reach*scale;
+  const polar=a=>[x+r*Math.cos(R*a),y+r*Math.sin(R*a)].join(' ');
+  return `<path d="M${x} ${y}L${polar(h-spread)}A${r} ${r} 0 ${spread>90?1:0} 1 ${polar(h+spread)}Z" fill="#70e7d4" stroke="#6fd4ce" fill-opacity=".113" stroke-opacity=".65" stroke-width="1.2" stroke-dasharray="7 4"/>`;
+ };
+ let arcs='';
+ if(q[3]>0){
+  if(plan.key==='Q')arcs=sector(q[2]-90,start.left.arc,start.left.range)+sector(q[2]+90,start.right.arc,start.right.range);
+  if(plan.key==='G'&&run.ui?.arc&&run.ui.range)arcs=sector(q[2],run.ui.arc,run.ui.range);
+ }
+ const metres=Math.round(Math.hypot(ex-x,ey-y)/scale);
+ const measure=`<g stroke="#b2cbcf" stroke-opacity=".62" stroke-dasharray="2 5"><path d="M${x} ${y}L${ex} ${ey}"/></g>
+ <text data-range="" x="336" y="27" text-anchor="middle" font-weight="600" font-size="16" fill="#f1d398">现距 ${metres} 米</text>`;
+ const streaks=start.ids.map((s,i)=>{
+  const path=rows=>rows.map(a=>point(a[1+i]).join(',')).join(' ');
+  return `<polyline points="${path(track)}" fill="none" stroke="${ink[i]}" stroke-opacity=".4" stroke-width="2" stroke-dasharray="2 4"/>
+  <polyline points="${path(track.slice(0,frame+1))}" fill="none" stroke="${ink[i]}" stroke-width="2.5"/>`;
+ }).join('');
+ const vessels=start.ids.map((s,i)=>{const p=now[1+i];return actor(...point(p),p[2],s,ink[i],scale,i,p[3]>0)}).reverse().join('');
+ const flashes=run.impacts.targets.filter(r=>now[0]>=r.first&&now[0]<r.first+400).map(r=>{
+  const i=start.ids.findIndex(a=>a.id===r.target);
+  if(i<0)return '';
+  const [hx,hy]=point(now[i+1]);
+  return '<circle data-hit="'+r.target+'" cx="'+hx+'" cy="'+hy+'" r="19" fill="#ffb859" fill-opacity=".2" stroke="'+(r.team?'#ffdf98':'#ff9283')+'" stroke-width="2"/>';
+ }).join('');
+ const labelsAtSea=plotNames(start.ids,now,point,scale);
+ const shot=['side','mortar','bow'].includes(run.first?.mount)?run.first:null;
+ const release=firstDischarge(run);
+ // Vertical launches and air drops have no ship-centred direction arrow.
+ let arrow='';
+ if(release&&(release===shot||release===run.firstCast)&&now[0]>=release.at){
+  const pose=track.find(a=>a[0]===release.at)?.[1];
+  if(pose){
+   const [sx,sy]=point(pose),a=(release===shot?shot.heading:pose[2]+release.yaw)*R;
+   arrow=`<path d="M${sx} ${sy}l${Math.cos(a)*93} ${Math.sin(a)*93}" stroke="#ffda86" stroke-width="2.5" marker-end="url(#tip)" stroke-linecap="round"/>`;
+  }
+ }
+ const scaleBar=`<path d="M23 367v7h${step}v-7" stroke="#c3d6d5" fill="none" stroke-width="1.4"/>
+ <text x="${23+step/2}" y="363" font-size="13" text-anchor="middle" fill="#c3d6d5">100 米</text>`;
+ const labels=`<text x="17" y="27" fill="#d6e4dd" font-size="15">${esc(directions[plan.bearing])}　·　${plan.mirror?'镜像　·　':''}${num(start.distance,0)} 米起步</text>`;
+ $('#map').innerHTML=grid+arcs+streaks+measure+vessels+flashes+arrow+labelsAtSea+rose+scaleBar+labels;
+ $('#scrub').value=frame;
+ for(const bt of document.querySelectorAll('[data-at]'))bt.setAttribute('aria-current',String(+bt.dataset.at===now[0]));
+ $('#instant').textContent=(now[0]/1000).toFixed(2)+'s';
+ $('#scrub').setAttribute('aria-valuetext',sec(now[0]));
+ $('#position').textContent=`我方 ${Math.max(0,Math.round(q[3]))}　 /　敌方 ${Math.max(0,Math.round(t[3]))} 舰体`;
+}
+
+function stop(){
+ cancelAnimationFrame(anim);anim=0;
+ if($('#go'))$('#go').textContent='播放';
+}
+function play(){
+ if(anim){stop();return}
+ const {track}=chart.run;
+ if(frame===track.length-1)frame=0;
+ const from=performance.now()-track[frame][0]/1.6;
+ $('#go').textContent='暂停';
+ function advance(t){
+  const elapsed=(t-from)*1.6;
+  while(frame<track.length-1&&track[frame+1][0]<=elapsed)frame++;
+  plot();
+  if(frame===track.length-1)stop();else anim=requestAnimationFrame(advance);
+ }
+ anim=requestAnimationFrame(advance);
+}
+function facts(items){
+ return '<dl class="facts">'+items.map(([key,value])=>`<div><dt>${esc(key)}</dt><dd>${esc(value)}</dd></div>`).join('')+'</dl>';
+}
+function firstDischarge(run){
+ return [run.first,run.firstCast].filter(Boolean).sort((a,b)=>a.at-b.at)[0];
+}
+function firstMark(run){
+ return firstDischarge(run)?.at??run.firstBind?.at??run.crashes[0]?.at??run.firstBoard??run.firstRepair??run.firstCrew??run.firstHarm??run.firstZone??run.input?.at??0;
+}
+function events(start,x,p){
+ const rows=[];
+ const add=(at,text,cls="")=>{if(at!=null)rows.push([at,text,cls])};
+ const a=x.input,g=x.guns;
+ if(p.turn)add((p.turnAt||0)*50,`先下令${p.turn>0?'右':'左'}转 ${Math.abs(p.turn)}°。`);
+ if(a)add(a.at,command(p)+(a.ok?` 已接令${a.queued?`，安排 ${a.queued} 门`:'。'}`:` 未接令，${a.reason}。`));
+ else add(0,'不主动发出攻击指令。');
+ if(x.firstAir)add(x.firstAir.at,`${x.flights} 个飞行器或小艇受命前往「${unitName(start,x.firstAir.target)}」。`);
+ if(x.firstCast)add(x.firstCast.at,'鲸叉离架，水平偏角 '+num(x.firstCast.yaw)+'°。');
+ if(x.firstBind)add(x.firstBind.at,x.firstBind.tow?'接通友舰拖缆。':`鲸叉钩住「${unitName(start,x.firstBind.target)}」${x.firstBind.part||''}。`);
+ if(x.first){
+  const f=x.first;
+  const dir=f.mount==='side'?`${f.side===1?'右':'左'}舷，偏离正横 ${num(f.yaw)}°`:
+   ['bow','mortar'].includes(f.mount)?`相对舰艏 ${num(f.angle)}°`:'';
+  add(f.at,`${mounts[f.mount]||f.kind}首发${dir?'，'+dir:''}。`);
+ }
+ for(const hit of x.impacts.targets){
+  const who=unitName(start,hit.target);
+  const how=(hit.team?'首次击中敌舰':'首次误伤友舰')+'「'+who+'」';
+  add(hit.first,how+'，全段共 '+num(hit.direct+hit.blast)+' 点。',hit.team?'':'friend');
+ }
+ if(x.firstRepair!=null)add(x.firstRepair,'首次为友舰修复舰体。');
+ if(x.crashes.length)add(x.crashes[0].at,'碰撞时舰技剩余 '+num(x.crashes[0].effect)+' 秒。');
+ if(x.firstReceived!=null)add(x.firstReceived,'我方旗舰首次承受伤害。');
+ if(x.firstCrew!=null)add(x.firstCrew,'僚舰船员比例首次高于开局。');
+ if(x.firstBoard!=null)add(x.firstBoard,'登舰队取得目标控制权。');
+ if(x.targetState==='disabled')add(x.last.at,'观察结束时敌方领舰已失去战力。');
+ if(x.ownState==='disabled')add(x.last.at,'观察结束时我方旗舰已失去战力。');
+ if(x.firstZone!=null&&!x.first)add(x.firstZone,'首次观测到本舰的海面作用区域。');
+ if(g?.through)add(x.last.at,`累计 ${g.through} 次纵贯，单次最深 ${g.depth} 舱。`);
+ return '<ol class="events">'+rows.sort((a,b)=>a[0]-b[0]).map(([at,s,cls])=>
+  `<li class="${cls}"><button data-at="${at}" aria-label="定位到 ${sec(at)}">${(at/1000).toFixed(2)} s</button><div>${esc(s)}</div></li>`).join('')+'</ol><p class="stampHint">点击时间可回到该帧，圆环标出首次受击舰船。</p>';
+}
+function inspect(start,x,p,changeKey=false){
+ chart={start,run:x,plan:p};
+ frame=0;
+ const g=x.guns,a=x.input,ui=x.ui;
+ const side=p.key==='Q',skill=p.key==='G',name=skill?ui?.gName:side?'舷炮齐射':p.key==='B'?'接舷夺船':'保持航向';
+ const locked=ui?.locked?`锁定「${unitName(start,ui.locked)}」`:'未锁定';
+ const bankDesc=`左舷 ±${start.left.arc}° / ${start.left.range} m　右舷 ±${start.right.arc}° / ${start.right.range} m`;
+ const actual=side?`预瞄 ${ui.gunsReady} 门 · 排队 ${a.queued} 门`:
+   skill?`${ui.gStatus}${ui.arc?' · 艏 ±'+ui.arc+'°':''}${ui.range?' · '+ui.range+' m':''}`:p.key==='B'?'接令后仍需实际靠近并接管':'记录本舰自然运动';
+ const summary=changeKey?`<div class="tabs">${QG.map(k=>`<button data-key="${k}" aria-pressed="${k===p.key}"><span><kbd>${k}</kbd>${k==='Q'?'舷炮齐射':esc(hulls[p.type].action)}</span></button>`).join('')}</div>`:'';
+ const details=[
+  ['对敌直击 / 爆炸',num(x.impacts.direct)+' / '+num(x.impacts.blast)],
+  ['直击与爆炸误伤',num(x.impacts.friendly)],
+  ['敌方领舰变化',sign(x.targetDelta)],['友方僚舰变化',sign(x.allyDelta)],
+  ['我方装置冷却',a?num(a.cool)+' → '+num(x.last.cool)+' 秒':'—'],
+  ['僚舰船员变化',sign(x.crewDelta*100)+' 个百分点']
+ ];
+ if(side&&a)details.push(['左舷装填',num(a.port)+' → '+num(x.last.port)+' 秒'],['右舷装填',num(a.star)+' → '+num(x.last.star)+' 秒']);
+ else details.push(['提供舰体修复',num(x.score.repairs)],['接管敌舰',x.score.boarded+' 艘']);
+ return `<div class="viewer"><figure class="chart">
+   <div class="chartTop"><strong>航迹记录</strong><div class="legend"><span class="teal dot">我方</span><span class="red dot">敌方</span><span class="gold dot">初发方向</span></div></div>
+   <svg id="map" viewBox="0 0 672 398" role="img" aria-label="${esc(hname(p.type))}与${esc(hname(p.other))}的实测航迹"></svg>
+   <div class="playbar">
+    <button id="go">播放</button><button id="jump" ${firstMark(x)>0?'':'disabled'}>${x.first||x.firstCast?'定位首发':'定位动作'}</button>
+    <input type="range" aria-label="查看模拟时刻" id="scrub" min="0" max="${x.track.length-1}" value="0">
+    <output id="instant"></output>
+   </div>
+   <figcaption class="caption"><div class="row"><span class="teal" id="position"></span></div>
+    虚线为后续航迹，青色扇面为标称射界。金线标出舰炮或鲸叉的首发方向，长度固定。</figcaption>
+  </figure>
+  <div class="details">
+   ${summary}
+   <section>
+    <div class="callout"><h3>${esc(hname(p.type))} · ${esc(name||'舰技')}</h3>
+     <span class="badge">${!a?'自然航行':a.ok?'已接令':'未接令'}</span></div>
+    <div class="prompt"><b>桥楼</b>${esc(actual)}${side?'<br>'+esc(bankDesc):''}</div>
+    ${ui?`<div class="supp">${esc(locked)}　${esc(ui.response)}<br>${esc(ui.hint)}</div>`:''}
+   </section>
+   ${metricRow(metric('舰炮有效 / 实发',g?.fired?g.hits+' / '+g.fired:'—','','teal'),metric('旗舰记账伤害',num(x.score.damage)),metric('旗舰承伤',num(x.score.taken),'','red'))}
+   <section>${facts(details)}</section>
+   <section class="note">${events(start,x,p)}</section>
+  </div>
+ </div>
+ <p class="footnote"><strong>统计范围</strong>　${num(x.last.at/1000,2)} 秒内的结果。${a&&!a.ok?'未接令后仍推进观察，其他舰船照常行动。':''}记账伤害可能包含碰撞、燃烧和友伤。直击与爆炸按我方对各舰实际造成的舰体损失分列，爆炸也包括投弹和水雷。有效命中按实际损伤敌舰的舷炮、舰艏炮、臼炮和舰载火箭计，每发至多一次。接管、救援与鲸叉单独记录。</p>
+ <details class="paper"><summary>查看实际命令和原始计数</summary><pre>${esc(JSON.stringify({commands:x.commands,score:x.score,impacts:x.impacts,rounds:x.rounds,firstBind:x.firstBind},null,2))}</pre></details>`;
+}
+function shipOptions(){
+ return db.hulls.map(h=>opt(h.key,h.name+'　·　'+h.role,h.key===type)).join('');
+}
+function mainPanel(){
+ const h=hulls[type],rows=db.rows.filter(r=>r.type===type);
+ const selected=rows.find(r=>r.bearing===bearing);
+ const plan={type,bearing,key,other:db.other};
+ const quick=['kite','lance','manta','bastion','mortar','winch','ark','roost','regent'].filter(k=>hulls[k]);
+ return `<div class="bar"><div class="row">
+  <label for="hull">试航旗舰</label><select id="hull">${shipOptions()}</select>
+ </div><div class="pills" aria-label="代表舰型">${quick.map(k=>`<button data-hull="${k}" aria-pressed="${k===type}">${esc(hname(k))}</button>`).join('')}</div></div>
+ <div class="heading"><h2>${esc(h.name)}　<small>${esc(h.role)}</small></h2><p>${esc(h.tip)}</p></div>
+ <div class="bearings" aria-label="初始接敌方向">${rows.map(r=>`
+  <button data-bearing="${r.bearing}" aria-pressed="${r===selected}">${mini(r)}<span><strong>${esc(directions[r.bearing])}</strong>
+  <small>${QG.map(k=>flag(r[k].input.ok,k+' '+ok(r[k].input.ok))).join('')}</small></span></button>`).join('')}</div>
+ ${inspect(selected.start,selected[key],plan,true)}`;
+}
+
+function groupTable(g){
+ const columns=['试验条件','旗舰','操作','接令次数','有效 / 统计实发','平均记账伤害','平均承伤'];
+ const total=db.seeds.length;
+ const extras={
+  ram:['碰撞次数','加速中撞上'],rescue:['平均修复','船员百分点'],prize:['接管次数','首样本接管时刻'],
+  tow:['首次咬合','咬合时刻'],screen:['平均弹击友伤','平均弹击敌伤'],auto:['首样本炮型','首次咬合'],
+  refit:['本舷射距','本舷半角']
+ };
+ columns.push(...(extras[g.id]||['首样本出膛','平均纵贯']));
+ const body=g.cases.map(({plan:p,stats:s,run:x,start},i)=>{
+  const band=v=>`<span title="最低 ${v[0]} · 最高 ${v[2]}">${num(v[1])}</span>`;
+  const cells=[`<button data-case="${i}">${esc(p.label)}</button>`,esc(hname(p.type)),esc(command(p)),
+    p.key==='none'?'—':s.success+' / '+total,s.fired?num(s.hits,2)+' / '+num(s.fired,2):'—',
+    band(s.damage),band(s.taken)];
+  const side=p.mirror?start.right:start.left;
+  const pairs={
+   ram:[s.contacts+' / '+total,s.powered+' / '+total],
+   rescue:[num(s.repairs),sign(s.crew)],
+   prize:[s.captures+' / '+total,sec(x.firstBoard)],
+   tow:[esc(x.firstBind?.part||'未咬合'),sec(x.firstBind?.at)],
+   screen:[num(s.friendly[1]),num(s.enemy[1])],
+   auto:[esc(mounts[x.first?.mount]||'—'),esc(x.firstBind?.part||'未咬合')],
+   refit:[side.range+' 米','±'+side.arc+'°']
+  };
+  cells.push(...(pairs[g.id]||[sec(x.first?.at),num(s.through,2)]));
+  return tr(cells,`class="clickable ${option===i?'active':''}" data-case="${i}"`);
+ }).join('');
+ return table(columns,body);
+}
+function panels(){
+ const group=db.controls[series],row=group.cases[option];
+ return `<div class="sectionTitle"><div class="row seriesMenu">
+  <label for="groups">对照组</label><select id="groups">${db.controls.map((g,i)=>opt(i,String(i+1).padStart(2,'0')+'　'+g.title,i===series)).join('')}</select></div>
+  <small>每项 ${db.seeds.length} 个配对种子　·　选择表格行查看首个种子的航迹</small></div>
+  <div class="island"><h2>${esc(group.ask)}</h2><p class="caseDesc">${esc(group.note)}</p></div>
+  <div class="paper">${groupTable(group)}</div>
+  <p class="small" style="margin-bottom:12px">弹数为每次试验的平均数。悬停查看伤害区间。接令后是否命中、是否接管另计。</p>
+  ${inspect(row.start,row.run,row.plan)}`;
+}
+function matrix(){
+ const display=db.rows.filter(row=>filter==='all'||filter==='issues'&&row.flags.length||filter===row.bearing);
+ const head=['旗舰','接敌方向','桥楼建议','Q 接令 / 炮位','Q 命中 / 实发','G 舰技','G 接令','G 首枚弹','G 命中 / 实发','G 冷却'];
+ const ratio=x=>x.guns?.fired?x.guns.hits+' / '+x.guns.fired:'—';
+ const open=(r,k,content)=>`<button data-row="${esc(r.type)}" data-sel="${r.bearing}" data-input="${k}">${content}</button>`;
+ const body=display.map(r=>{
+  const q=r.Q,g=r.G;
+  return tr([open(r,'G',esc(hname(r.type))),esc(directions[r.bearing]),
+   `<span title="${esc(r.ui.hint)}">${esc(r.ui.hintKey||'—')}</span>`,
+   open(r,'Q',q.input.ok?'已接令 · '+q.input.queued+' 门':esc(q.input.reason)),
+   ratio(q),esc(r.ui.gName),open(r,'G',g.input.ok?'已接令':esc(g.input.reason)),
+   sec(g.first?.at),ratio(g),g.input.cool?num(g.input.cool)+' 秒':'—']);
+ }).join('');
+ return `<div class="sectionTitle"><h2>全舰试射记录</h2><div class="row"><label for="filter">筛选</label>
+ <select id="filter">${[['all','全部接敌方向'],...db.bearings,['issues','需复核']].map(([k,title])=>opt(k,title,k===filter)).join('')}</select></div></div>
+ <div class="small">共 ${display.length} 条　·　点击舰名、Q 或 G 的接令结果查看该次演练。Q、G 分别从同一初始状态单独开始。</div>
+ <div class="paper">${display.length?table(head,body,'matrixGrid'):'<p style="margin-top:16px">当前筛选没有需要复核的项目。</p>'}</div>`;
+}
+function rules(){
+ const d=db.diagnostics,issues=db.issues,s=db.summary,m=d.layered;
+ const records=db.bearings.map(([key,label])=>{
+  const r=s.byBearing[key];
+  return tr([esc(label),r.rows,r.Q,r.G,r.launchesQ,r.launchesG,r.issues]);
+ }).join('');
+ const flight=d.fog.map(f=>tr(['规则 '+f.rules,sec(f.at*50),`${f.visible.length} / ${f.enemies}`,esc(f.ui.gStatus),
+  f.event.ok?'接受':'拒绝',f.launched.length,num(f.cool)+' 秒',num(f.damage)])).join('');
+ const movement=d.moving.map(a=>tr([esc(hname(a.type)),sec(a.event.at),num(a.start.distance)+' 米',num(a.offset,2)+'° / ±'+a.portArc+'°',a.ui.gunsReady,a.queued,a.event.ok?'已接令':esc(a.event.reason)])).join('');
+ const obstacles=d.terrain.map(x=>tr([esc(hname(x.type)),x.obstacle==='reef'?'岛礁':'烟幕',x.mark?'已标定':'未标定',x.visible.length,esc(x.status),x.accepted?'已接令':'拒绝',x.shots,num(x.damage)])).join('');
+ const distanceList=ns=>ns.length?ns.join('、')+' 米':'—';
+ const screens=db.screens.map(s=>tr([esc(hname(s.type)),s.tested,s.hurt,s.warned,distanceList(s.missed),distanceList(s.safe),s.conflicts.length])).join('');
+ const summary=issues.length?`<span class="red">${issues.map(esc).join('　·　')}</span>`:'主矩阵、炮位与隐蔽目标检查均通过';
+ return `<div class="sectionTitle"><h2>规则复核</h2><small>规则 ${db.rules}　·　步长 ${db.setup.step} 秒</small></div>
+  <div class="island">${summary}</div>
+  <div class="gridbar">${metric('舰型 / 方位组合',s.types+' / '+s.rows)}${metric('实采飞行弹体',s.shells,'枚')}${metric('普通炮位试样',db.edges.tested,'组')}${metric('分层试样',db.layers.tested,'组')}</div>
+  <section class="paper"><h3>320 米起步 · 指令与出膛分别检查</h3>
+   <p>列中的数字均为有相应行为的舰型数。G 也可以启动装置、布雷、救援或接舷。投弹以首次实际出现弹体计。</p>
+   ${table(['方向','舰型','Q 接令','G 接令','Q 出膛','G 出弹','提示或判定异常'],records)}
+  </section>
+  <section class="paper"><h3>逐门预瞄 · 普通齐射与分层齐射</h3>
+   <p>普通舷炮检查 ${db.edges.tested} 组，${db.edges.partial} 组仅部分炮位可用，${db.edges.issues} 组 UI 与实际不一致。分层齐射用相同战局的副本实射校验 ${db.layers.tested} 组，${db.layers.empty} 组整层无法瞄准，${db.layers.whileReloading} 组在装填期间顺利排队，${db.layers.issues} 组不一致。</p>
+   ${table(['移动目标','按 Q 时刻','距离','偏离正横 / 炮位半角','预瞄','排队','结果'],movement)}
+   <p style="margin-top:14px">执政官 G 的独立复现　·　${sec(m.event.at)}　·　${m.event.ok?'已接令':esc(m.event.reason)}　·　排队 ${m.queued.length} 门　·　冷却变化 ${num(m.cool)} 秒　·　次数变化 ${m.casts}　·　随机进度${m.sameSeed?'不变':'有变化'}。</p>
+  </section>
+  <section class="paper"><h3>祈风群礁 · 无目击时的滑翔轰炸</h3>
+   <p>原演练中不指定敌舰，战斗第 29 步按 G。旧规则沿用当时的接令结果便于存档重放，表中的桥楼文案由本版界面提供。</p>
+   ${table(['版本','发令时刻','可见敌舰','桥楼状态','结果','放飞','冷却','再过 18 秒记账伤害'],flight)}
+  </section>
+  <section class="paper"><h3>遮挡和标定 · 可见性与弹道</h3>
+   <p>在两舰之间额外放置半径 75 米的岛礁或半径 66 米的烟幕。标定组将 3 号目标标定 8 秒。无锁定按 G。</p>
+   ${table(['舰型','遮挡','目标标记','可见敌舰','界面','操作','出弹','记账伤害'],obstacles)}
+  </section>
+  <section class="paper"><h3>舰艏直射炮 · 友伤预警</h3>
+   <p>横放静止鲸钩，前方 104 至 232 米每 2 米试射一次，观察 5 秒。只计我方实弹击伤鲸钩的命中事件。预警保留开火权，提示冲突指一边提示危险一边推荐按 G，或显示状态与实际接令不一致。</p>
+   ${table(['舰型','试射','友伤','预警','有伤未提示','提示但未受伤','提示冲突'],screens)}
+   <p style="margin-top:14px">预警按当前航向、速度推算。目标转舵、机关启动或射弹时间变化都可能影响实际命中。此处记录观察结果，不据此提高或降低武器伤害。</p>
+  </section>
+  <section class="paper"><h3>方法和边界</h3>
+   <p>主矩阵友舰为待测旗舰与鲸钩，对面是${esc(hname(db.other))}与驮鲸。风向 ${num(db.setup.wind,3)} 弧度，晴朗。先关闭两艘友舰的自动炮击和自动舰技，锁定敌方领舰。Q 和 G 分别从相同快照单独操作，红方按原规则自行行动。每场最多观察 10 秒，若提前结战即停止。另在无锁定和二次按键时比对是否接令。</p>
+   <p>对照组另列观察期和改动条件。各组使用 ${db.seeds.length} 个相同种子，表格统计短时间内的发射、伤害和支援，不推算胜率。受创和遮挡条件为人工设定，不能直接用于估计正常对局的出现频率。改变动作也可能改变后续随机数消耗。航迹图按记录的世界坐标绘制，船体为示意，省略纵摇、浪高和三维炮身姿态。</p>
+   <p>配对种子　${db.seeds.join(' · ')}</p>
+  </section>`;
+}
+function paint(){
+ stop();chart=null;
+ $('nav').innerHTML=tabs.map((label,i)=>`<button data-tab="${i}" aria-pressed="${i===page}">${label}</button>`).join('');
+ $('#stamp').innerHTML=`<div>${db.summary.types} 种舰型　·　规则 ${db.rules}</div><span>样本种子 ${db.seed}</span>`;
+ stage.innerHTML=[mainPanel,panels,matrix,rules][page]();
+ if(chart)plot();
+}
+function choose(k){type=k;key=['kite','crown','heron','swift'].includes(type)?'Q':'G';paint()}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button,[data-case]');
+ if(!el)return;
+ const d=el.dataset;
+ if('tab' in d){page=+d.tab;paint()}
+ else if(d.hull)choose(d.hull);
+ else if(d.bearing){bearing=d.bearing;paint()}
+ else if(d.key){key=d.key;paint()}
+ else if('case' in d){option=+d.case;paint()}
+ else if(d.row){type=d.row;key=d.input;bearing=d.sel;page=0;paint();window.scrollTo(0,0)}
+ else if('at' in d){
+  stop();frame=chart.run.track.findIndex(r=>r[0]>=+d.at);if(frame<0)frame=0;plot();
+  const map=$('#map'),bounds=map.getBoundingClientRect();
+  if(bounds.top<0||bounds.bottom>innerHeight)map.scrollIntoView({block:'center'});
+ }
+ else if(el.id==='go')play();
+ else if(el.id==='jump'){
+  stop();const x=chart.run;frame=x.track.findIndex(t=>t[0]>=firstMark(x));if(frame<0)frame=0;plot();
+ }
+});
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.id==='hull')choose(el.value);
+ if(el.id==='groups'){series=+el.value;option=0;paint()}
+ if(el.id==='filter'){filter=el.value;paint()}
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='scrub'){stop();frame=+e.target.value;plot()}
+});
+paint();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+/* One cut-out operating console for the whole passage. Socket coordinates
+   are shared with the perspective-correct Three.js worktop, in design px. */
+#voyage .coursePlate.helmAlmanac{
+ top:27px;height:51px;border-radius:24px 6px;padding:0 4px;
+ background:linear-gradient(180deg,#20404aee,#0a2129f3 60%,#061720f2);
+}
+#voyage .helmAlmanac .plateWing{width:119px;font-size:17px}
+#voyage .helmAlmanac .chartLog{position:static;transform:none;min-width:174px;
+ border-width:0 1px;background:#00101c63;height:35px;border-radius:8px;
+ padding:0 13px;box-shadow:inset 0 2px 4px #05141980;color:#eee1bb;font-variant-numeric:tabular-nums}
+#frame :is(#voyage,.bridgeView) .helmBox.pedestal{
+ --plate:#342823;--glass:#153b44;--rim:#b18d5c;--nickel:#f2d39b;--knurled:#705435;
+ width:770px;min-width:770px;bottom:0;z-index:2;height:196px;pointer-events:none;
+}
+#frame :is(#voyage,.bridgeView) .pedestal[data-yard=swift]{--glass:#173c51;--rim:#a68f64;--knurled:#725443}
+#frame :is(#voyage,.bridgeView) .pedestal[data-yard=freight]{--glass:#35372c;--nickel:#fbd98e;--rim:#957448;--knurled:#5b4234}
+#frame :is(#voyage,.bridgeView) .pedestal[data-yard=winch]{--glass:#223033;--nickel:#e4daba;--rim:#84877d;--knurled:#363d39}
+#frame :is(#voyage,.bridgeView) .pedestal:is([data-yard=paddle],[data-yard=twin]){--glass:#1d3640;--rim:#ab724b;--knurled:#794e37}
+#frame :is(#voyage,.bridgeView) .pedestal[data-yard=living]{--glass:#194238;--nickel:#e4e5ae;--rim:#4eb190;--knurled:#286450}
+#frame :is(#voyage,.bridgeView) .pedestal[data-yard=vector]{--glass:#132646;--nickel:#e0f5ff;--rim:#6ebddc;--knurled:#3b5174}
+#frame :is(#voyage,.bridgeView) .pedestal .mounted{
+ position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;margin:0;
+}
+#frame :is(#voyage,.bridgeView) .mounted .gripArm{display:contents;filter:none}
+#frame :is(#voyage,.bridgeView) .mounted .gripArm:before{display:none}
+:is(#voyage,.bridgeView) .socket{
+ position:absolute;left:calc(50% + var(--sx) - var(--sr));bottom:calc(var(--sy) - var(--sr));
+ width:calc(var(--sr)*2);height:calc(var(--sr)*2);display:grid;place-items:center;
+}
+#frame :is(#voyage,.bridgeView) .mounted .logSpeed{width:100%;height:100%;inset:auto;padding:0;display:grid;place-items:center}
+#frame :is(#voyage,.bridgeView) .mounted .woodwheel{inset:0;width:100%;height:100%;margin:0;filter:drop-shadow(0 4px 2px #1b0c08b8)}
+#frame :is(#voyage,.bridgeView) .mounted .logFace{width:101px;height:101px;border:1px solid #d2b779;
+ box-shadow:0 0 0 2px var(--plate),0 0 0 4px var(--rim),0 0 0 6px #120e09,0 4px 5px #080d14,inset 0 0 15px #0009}
+#frame :is(#voyage,.bridgeView) .mounted .logNumber strong{font-size:25px}
+#frame :is(#voyage,.bridgeView) .mounted .logFace small{font-size:13px}
+#frame :is(#voyage,.bridgeView) .mounted .handleDial,#frame :is(#voyage,.bridgeView) .mounted .logFace{
+ background:radial-gradient(ellipse at 35% 30%,#fff2ce1c,transparent 56%),
+ radial-gradient(ellipse at 47% 25%,var(--glass) 0 26%,#081820 88%);color:var(--nickel)
+}
+#frame :is(#voyage,.bridgeView) .mounted .handleDial{
+ box-shadow:inset 0 1px 8px #001018cc,0 0 0 1px #130e04,0 0 0 3px var(--rim),0 2px 2px 4px #1d120cb0
+}
+#frame :is(#voyage,.bridgeView) .mounted .bay-rose button{
+ position:absolute;inset:0;width:100%;height:100%;padding:0;background:none;box-shadow:none;border:0;border-radius:50%;
+}
+:is(#voyage,.bridgeView) .mounted .windRose{margin:0;height:100%;width:100%}
+#frame :is(#voyage,.bridgeView) .mounted .bay-rose button:is(:hover,:focus-visible) .windRose{filter:brightness(1.22)}
+#frame :is(#voyage,.bridgeView) .mounted .gripArm .handGrip{
+ width:64px;height:68px;padding:2px 0 6px;gap:4px;font:600 15px/1.05 var(--sans);
+ border-radius:48% 48% 41% 41%;color:#ffedc6;
+ background:linear-gradient(#ba9e7036,transparent 43%),linear-gradient(150deg,#312013,var(--knurled) 8%,#291b15 91%);
+ box-shadow:0 0 0 1px #1d1513,0 3px 3px 1px #130c095f,inset 0 0 0 2px #efda9947
+}
+#frame :is(#voyage,.bridgeView) .mounted .handGrip kbd{width:32px;height:32px;line-height:27px;border-color:var(--rim);border-width:1px}
+#frame :is(#voyage,.bridgeView) .mounted .giveWay kbd:after,#frame :is(#voyage,.bridgeView) .mounted .giveWay kbd:before,
+#frame :is(#voyage,.bridgeView) .mounted .easeOff kbd:after,#frame :is(#voyage,.bridgeView) .mounted .easeOff kbd:before{display:none}
+#frame :is(#voyage,.bridgeView) .mounted .handGrip kbd:after{right:calc(100% + 4px)}
+#frame :is(#voyage,.bridgeView) .mounted .handGrip.pushRight kbd:after{left:calc(100% + 4px);right:auto}
+#frame :is(#voyage,.bridgeView) .pedestal .wheelInfo{
+ bottom:2px;width:574px;padding:0;z-index:4;justify-content:space-between;
+}
+#frame #voyage .pedestal :is(#wheelLabel,#engineLabel){
+ min-width:136px;max-width:240px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;
+ background:linear-gradient(#291e1a,#201511);padding:3px 14px;border:1px solid var(--rim);border-radius:11px 3px;
+ box-shadow:0 2px 4px #000a,inset 0 0 0 2px #21130e,inset 0 0 0 3px #d4ad6052;font-size:14px
+}
+#frame #voyage .pedestal #actionAtSea{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin:0;width:max-content;max-width:930px}
+#frame #voyage .pedestal:has(.splitLevers) #actionAtSea{bottom:220px}
+#frame #voyage:has(.splitLevers) #seaSignal{bottom:272px}
+#voyage .splitLevers{position:absolute;bottom:174px;left:50%;width:459px;display:flex;justify-content:space-between;transform:translateX(-50%)}
+#voyage .shaftLever{display:flex;align-items:center;justify-content:center;gap:5px;width:205px;height:36px;
+ background:linear-gradient(#3c3029,#130d0b);border:2px solid var(--rim);border-radius:20px;
+ box-shadow:0 4px 4px #05161a80,inset 0 2px 0 #271709;color:#ffe4a6;font:600 14px var(--sans)}
+#voyage .shaftLever span{font-size:14px;white-space:nowrap;width:68px;text-align:center}
+#voyage .shaftLever.engaged span{color:#9de6d6}
+#frame #voyage .shaftLever .btn{width:54px;height:28px;min-height:28px;border-radius:20px;font-size:15px;padding:0 2px;gap:3px;border-color:#9c744a}
+#frame #voyage .shaftLever kbd{min-width:20px;height:20px;font-size:14px;line-height:19px}
+#voyage .watchStation{z-index:3}
+#frame #voyage .helmBox:has(.mounted) #actionAtSea .btn{font-size:15px}
+
+#frame #voyage .mounted :is(.bay-helm,.bay-power,.bay-wheel,.bay-rose){
+ border-radius:50%;touch-action:none;pointer-events:auto;cursor:grab;user-select:none;
+}
+#frame #voyage .mounted :is(.bay-helm,.bay-power,.bay-wheel,.bay-rose):hover{filter:brightness(1.15)}
+#frame #voyage .mounted .socket.held{filter:brightness(1.2);cursor:grabbing}
+#frame #voyage .mounted .bay-rose button{cursor:crosshair}
+#frame #voyage #leverReadout{
+ position:absolute;left:50%;bottom:254px;transform:translateX(-50%);z-index:10;
+ font-size:16px;color:#ffe7a9;pointer-events:none;padding:6px 19px;
+ border:1px solid #c8a268;background:#041e2bec;border-radius:19px;white-space:nowrap
+}
+#frame #voyage:has(.splitLevers) #leverReadout{bottom:279px}
+#frame #voyage:not([data-mode=chart]) .watchStation{bottom:9px;gap:4px}
+#frame #voyage:not([data-mode=chart]) .watchMap{padding:6px 12px}
+#frame #voyage:not([data-mode=chart]) .watchMap span{height:33px}
+#frame #voyage:not([data-mode=chart]) .sightAt{min-height:31px}
+#frame #voyage .pedestal #wheelLabel{pointer-events:auto;cursor:pointer}
+#frame #voyage .pedestal #wheelLabel:hover{filter:brightness(1.23)}
+#frame #voyage .pedestal .wheelInfo button{height:auto;min-height:0}
+#frame #voyage.atGlass .mounted .bay-rose button{cursor:pointer}
+#frame #voyage.atGlass .mounted :is(.bay-helm,.bay-power,.bay-wheel){pointer-events:none}
+/* Fold-out wind instrument. It never covers the helm or opens a modal. */
+#voyage .helmAlmanac #navWind{width:139px;padding:0;border:none;background:none;box-shadow:none;display:flex;align-items:center;justify-content:center;color:#94dace;white-space:nowrap;pointer-events:auto;cursor:pointer;text-shadow:0 2px #05131a}
+#voyage #navWind kbd{font-size:13px;margin-left:7px;opacity:.86}
+#voyage #navWind:hover,#voyage:has(#waterWatch:not([hidden])) #navWind{color:#ffe4a0}
+#waterWatch{position:absolute;z-index:5;right:34px;top:104px;pointer-events:auto;width:307px;
+ padding:11px 16px 15px;background:radial-gradient(ellipse at 30% 25%,#18454aee,#061822f7 81%);border-radius:26px 7px 14px 8px;
+ border:1px solid #d0ac69;color:#ffe7ae;box-shadow:0 12px 29px #0006,inset 0 0 0 3px #0c2630,inset 0 0 0 4px #bd975d90;
+ font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #001}
+#waterWatch header{display:flex;gap:8px;align-items:center;padding:0 0 6px 6px;border-bottom:1px solid #c59f625c;font:600 20px var(--serif)}
+#frame #waterWatch header button{margin-left:auto;font-size:24px;line-height:24px;min-height:30px;width:30px;padding:0;border-radius:50%}
+#waterWatch .wakeScale{display:grid;grid-template-columns:155px auto;align-items:center;font-size:18px;padding-bottom:4px}
+#waterWatch .wakeScale svg{width:142px;height:128px;font-size:13px}
+#waterWatch .wakeScale small{display:block;color:#9bd1c4;font-size:15px;line-height:22px}
+#waterWatch .wakeScale b{display:block;line-height:25px}
+#waterWatch .wakeScale b+small{margin-top:9px}
+#wakeTrace{opacity:var(--wake);transform:rotate(var(--trail));transform-origin:71px 24px;transition:transform .35s,opacity .3s}
+#waterWatch #driveReading{font:600 16px var(--serif);margin-left:5px;cursor:help}
+#waterWatch :is(#driveReading,#driveRig){color:#9eecd5}
+#waterWatch:is([data-cloth=tight],[data-cloth=loose],[data-cloth=irons]) :is(#driveReading,#driveRig){color:#ffb08c}
+#waterWatch[data-cloth=idle] :is(#driveReading,#driveRig){color:#b3beb8}
+#waterWatch #propJet{transform-origin:71px 61px;transform:scaleY(var(--wash));opacity:var(--wash)}
+#waterWatch .sideFin{transform:rotate(var(--fin))}
+#waterWatch #sideJet{transform-origin:71px 31px;transform:scaleX(var(--jet))}
+#waterWatch .portBar{transform:scaleY(var(--port))}
+#waterWatch .starboardBar{transform:scaleY(var(--starboard))}
+#afterSail{transform:rotate(var(--sweep));transform-origin:71px 21px}
+#waterWatch .sheetStop{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+#frame #waterWatch .sheetStop button{font-size:15px;min-height:33px;padding:3px}
+#frame #waterWatch .sheetStop [aria-pressed=true]{background:linear-gradient(#f7dc9f,#c49453);color:#10232a;border-color:#fee3a5;text-shadow:none}
+#waterWatch .sheetRule{position:relative;height:10px;margin:0 1px;display:block}
+#waterWatch .sheetRule:before{content:"";height:2px;top:7px;position:absolute;left:12.5%;right:12.5%;background:#a47c42}
+#waterWatch .sheetRule:after{content:"";height:8px;width:8px;background:#ffdd8e;border:1px solid #564021;position:absolute;top:3px;left:var(--sheet);transform:translateX(-50%) rotate(45deg)}
+#paceDial{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:6px;height:43px;background:linear-gradient(90deg,#06171f94,#041a229c);border-radius:5px}
+#paceDial .paceFace{text-align:center;line-height:19px;cursor:help}
+#paceDial small{display:block;color:#accfc9;font-size:14px}
+#paceDial b{color:#ffdb92;font-size:17px}
+#paceDial .paceScale{position:relative;display:grid;grid-template-columns:repeat(17,minmax(0,1fr));height:43px;margin-right:6px}
+#paceDial .paceScale:before{content:"";position:absolute;inset:21px 2.94% auto;height:1px;background:#c6a569}
+#frame #paceDial button{position:relative;min-width:0;padding:0;border:0;height:43px;color:#b0cbca;touch-action:manipulation}
+#paceDial button:before{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:22px;height:7px;width:3px;background:currentColor;border-radius:1px}
+#waterWatch:is([data-drive=twin],[data-drive=paddle]) #paceDial button:before{width:2px;box-shadow:4px 0;transform:translateX(-3px)}
+#waterWatch[data-drive=living] #paceDial button:before{width:6px;border-radius:0 100% 0 100%}
+#waterWatch[data-drive=living] #paceDial button:nth-child(even):before{border-radius:100% 0 100% 0}
+#waterWatch[data-drive=vector] #paceDial button:before{width:7px;clip-path:polygon(50% 0,100% 45%,100% 100%,50% 58%,0 100%,0 45%)}
+#paceDial button:nth-child(odd):before{height:10px}
+#paceDial button:nth-child(4n+1):before{height:13px}
+#paceDial button span{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font:13px/14px var(--sans,sans-serif);pointer-events:none}
+#frame #paceDial button[aria-pressed=true]{color:#ffd17f}
+#frame #paceDial button:is(:hover,:focus-visible):enabled{color:#fff1c4;background:#f7e2ad24;outline:1px solid #ffdf9e99;outline-offset:-1px}
+#paceDial i{position:absolute;pointer-events:none;transform:translateX(-50%)}
+#paceHand{left:var(--pace-order);top:0;width:12px;height:10px;background:#ffd181;clip-path:polygon(0 0,100% 0,50% 100%)}
+#paceDial #paceLimit{left:var(--pace-limit);top:20px;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);border:2px solid #bce9ff;background:#092330;box-shadow:0 0 0 1px #092330}
+#paceDial #paceLimit[data-below=true]{border-top:0;border-right:0;box-shadow:none;background:none}
+#currentSet{padding:9px 0;color:#a9e3d4;display:flex;align-items:center;justify-content:space-between;font-size:15px}
+#currentSet b{color:#f1cd87;font-size:16px}
+.waterRuler{display:grid;grid-template-columns:35px 1fr 38px 38px;align-items:center;gap:6px;border-top:1px solid #dfc59557;padding-top:9px}
+#frame .waterRuler button{min-height:33px;min-width:33px;padding:2px;justify-content:center}
+#trialCourse{text-align:center;color:#fff0bf;font-size:17px}
+#voyage:has(#waterWatch:not([hidden])) #nearLens{display:none}
+
+#voyage svg.berthDial,#navPanel svg.berthDial{width:264px;max-width:100%;height:auto;aspect-ratio:264/112;display:block;font:normal 15px var(--sans,sans-serif);letter-spacing:0;text-shadow:none;font-variant-numeric:tabular-nums}
+#navPanel .pilotExercise .tryBoats{margin-right:9px;font-size:16px}
+#navPanel .trialList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#navPanel .trialList .btn{display:grid;grid-template-columns:46px minmax(0,1fr) 19px;gap:10px;min-height:86px;padding:10px 13px;white-space:normal;text-align:left;letter-spacing:0}
+#navPanel .trialList .btn:first-child{grid-column:1/-1;min-height:64px}
+#navPanel .trialList .btn:first-child small{display:inline;margin-left:16px}
+#navPanel .trialList .btn[aria-current=true]{border-color:#ecca87;background:linear-gradient(105deg,#79573761,#21484d);color:#ffe0a2}
+#navPanel .trialList .btn[aria-current=true]:hover{border-color:#ffeeae;background-color:#456465}
+#navPanel .trialList .ico,#navPanel .trialMark{justify-self:center;color:#dec086}
+#navPanel .trialList b{font:600 19px/1.25 var(--serif)}
+#navPanel .trialList small{display:block;color:#b9dcd7;margin-top:3px;font:15px/1.4 var(--sans,sans-serif)}
+#navPanel .berthLesson{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);align-items:center;text-align:center;padding:4px 0 16px;margin-bottom:14px;border-bottom:1px solid #dfc59545}
+#navPanel .berthLesson b{display:block;font:600 20px var(--serif);color:#edcf90;letter-spacing:.1em}
+#navPanel .berthLesson svg{margin:12px auto}
+#navPanel .berthLesson i{font:40px var(--serif);color:#d9b874}
+#navPanel .berthLesson span{font-size:16px;color:#dfebdf}
+#nearLens:has(.berthDial) b{margin-bottom:5px}
+#nearLens:has(.berthDial) button{margin-left:9px}
+#voyage #nearLens:has(.berthDial){background:linear-gradient(145deg,#0b3036ee,#0b1822e6)}
+#nearLens b svg text{font-family:inherit;font-variant-numeric:tabular-nums}

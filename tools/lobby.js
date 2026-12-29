@@ -1,0 +1,11 @@
+import '../src/ui/base.css';
+import '../src/ui/landing.css';
+import {home,newVoyage,scenario} from '../src/ui/landing.js';
+import {SCENARIOS} from '../src/sim/battle.js';
+const root=document.querySelector('#frame'),app=document.querySelector('#screen');
+const scale=Math.min(innerWidth/1536,innerHeight/876);
+root.style.cssText='width:'+innerWidth/scale+'px;height:'+innerHeight/scale+'px;transform:scale('+scale+')';
+document.querySelector('#load').hidden=true;
+const ui={startType:'garden',company:'潮汐商会',exercise:SCENARIOS[1],options:{}};
+window.show=i=>{app.innerHTML=[home,newVoyage,scenario][i](ui)};
+window.show(0);
