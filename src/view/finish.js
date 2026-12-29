@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {filterContact,contactSupport} from './bayAtmosphere/contacts.js';
 const sv=`varying vec2 vUv;void main(){ vUv=uv;gl_Position=vec4(position.xy,0.,1.); }`;
 const blur=`
 varying vec2 vUv;
@@ -25,6 +26,13 @@ const composite=`
  uniform vec2 px;
  uniform float nearZ,farZ,focus,beauty,power,halo;
  uniform vec3 highAir,star;
+ #ifdef WHITE_BAY
+  uniform float bayWeight,pixelSpan;
+  uniform sampler2D contactMap;
+  ${contactSupport}
+ #else
+  const float bayWeight=0.;
+ #endif
  float linearZ(vec2 uv){
   float d=texture2D(zMap,uv).r;
   return nearZ*farZ/(farZ-d*(farZ-nearZ));
@@ -36,13 +44,13 @@ const composite=`
   vec2 uv=vUv;
   float z=linearZ(uv);
   vec3 c=texture2D(mainMap,uv).rgb;
-  float bokeh=beauty*smoothstep(focus+39.,focus+198.,z);
+  float bokeh=beauty*smoothstep(focus+39.,focus+198.,z)*(1.-bayWeight);
   float angle=dither(gl_FragCoord.xy)*6.28;
   // One D24 step in view metres, from the derivative of linearZ.
   // Fade around the 8 cm contact bias before quantized slopes draw bands.
   float depthStep=z*z*((1./nearZ-1./farZ)/16777215.);
   // At range even adjacent samples on a smooth slope can be metres apart.
-  float contactWeight=(1.-smoothstep(.04,.16,depthStep))*(1.-smoothstep(105.,295.,z));
+  float contactWeight=(1.-smoothstep(.04,.16,depthStep))*(1.-smoothstep(105.,295.,z))*(1.-bayWeight);
   vec2 gradient=vec2(dFdx(z),dFdy(z));
   float contact=0.;
   float r=clamp(362./z,.92,5.);
@@ -68,21 +76,24 @@ const composite=`
   }
   c/=count;
   c*=1.-(contact/12.)*.73*contactWeight;
+  #ifdef WHITE_BAY
+  ${filterContact}
+  #endif
   float haze=beauty*smoothstep(focus+32.,focus+411.,z);
   vec2 starDelta=(uv-star.xy)*vec2(px.y/px.x,1.);
   float hot=star.z*halo;
   float glow=exp(-dot(starDelta,starDelta)*6.)*hot;
-  c=mix(c,vec3(.29,.301,.315)*highAir,haze*.46*(1.-smoothstep(1500.,7000.,z)));
+  c=mix(c,vec3(.29,.301,.315)*highAir,haze*mix(.46,.131,bayWeight)*(1.-smoothstep(1500.,7000.,z)));
   c+=vec3(1.,.58,.21)*glow*(.037+.27*haze);
   vec3 bloom=texture2D(bloomMap,uv).rgb;
-  c+=bloom*.235;
+  c+=bloom*mix(.235,.171,bayWeight);
   vec2 vign=(uv-.5)*vec2(.92,1.);
   float vd=dot(vign,vign);
-  c*=1.045-.74*vd;
+  c*=mix(1.045-.74*vd,1.056-.34*vd,bayWeight);
   c*=power;
   float light=dot(c,vec3(.299,.587,.114));
-  c=mix(vec3(light),c,1.075);
-  c=max(c-vec3(.009,.004,.0025),vec3(.0001));
+  c=mix(vec3(light),c,mix(1.075,1.018,bayWeight));
+  c=max(c-mix(vec3(.009,.004,.0025),vec3(.0025,.0018,.0012),bayWeight),vec3(.0001));
   c*=vec3(1.025,1.,.979);
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
@@ -135,6 +146,7 @@ export class Finish{
   u.star.value.set(p.x*.5+.5,p.y*.5+.5,p.z>1?0:1);
   u.halo.value=(1-view.ocean.u.cloud.value)*(view.ocean.u.directGain?.value??1);
   u.power.value=view.weather==='squall'?1.09:1;
+  if(this.bayContacts)return this.bayContacts.draw(r,cam);
   r.setRenderTarget(null);r.render(composite.quad,this.cam);
  }
 }

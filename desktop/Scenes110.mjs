@@ -50,12 +50,21 @@ function sky(){
  v.lead.h=first.bearing-.33;
  return v.c;
 }
-export const inkScenes={
- 'ink-shop':()=>{
+function atHome(){
   const c=newCampaign({seed:52,bonus:true});
   new Convoy(c);moor(c,0);
   if(c.cruise.underway||c.at!==0)throw Error('fixture must start at the home market');
   return c;
+}
+export const inkScenes={
+ 'ink-shop':atHome,
+ 'ink-pier':atHome,
+ 'ink-bay':()=>{
+  const v=beginning(32);
+  v.step(26);
+  v.n.viewMode='chart';
+  if(v.n.anchor!=='down'||Math.abs(v.lead.h-.03)>1e-8||v.n.home!==0)throw Error('unexpected first anchorage');
+  return v.c;
  },
  'ink-bell':()=>beginning().c,
  'ink-aim':()=>vessel().c,

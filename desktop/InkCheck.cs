@@ -135,8 +135,49 @@ namespace Brasswake {
                 "document.querySelector('[data-paper-source]')?.innerText!==window.oldMark&&document.getElementById('navSky').innerText.includes('2 / 3')");
             await Snapshot(web,key+"-replot",410);
         }
+        // Wait in presentation frames. The static masonry and tree batches
+        // are deliberately streamed across frames even while sailing is paused.
+        private static async Task BayFrames(CoreWebView2 web,int frames) {
+            int minMs = frames >= 200 ? 4200 : 0;
+            await web.ExecuteScriptAsync("window.bayCount=0;window.bayTicks=[performance.now()];window.bayDone=false;"+
+                "requestAnimationFrame(function tick(t){bayTicks.push(t);if(++bayCount<"+frames+"||t-bayTicks[0]<"+minMs+")"+
+                "requestAnimationFrame(tick);else window.bayDone=true})");
+            await WaitForCondition(web,"stream home port","window.bayDone");
+            Program.Log("Bay timing "+await web.ExecuteScriptAsync("JSON.stringify({frames:bayCount,ms:bayTicks.at(-1)-bayTicks[0],"+
+                "longest:Math.max(...bayTicks.slice(1).map((x,i)=>x-bayTicks[i])),width:document.getElementById('water').width,height:document.getElementById('water').height})"));
+        }
+        private static async Task BayQuality(CoreWebView2 web,int quality) {
+            await Click(web,"menu");await Click(web,"options");
+            await WaitFor(web,"select[data-change=quality]");
+            await Check(web,"select display quality "+quality,
+                "(()=>{const el=document.querySelector('select[data-change=quality]');el.value='"+quality+"';"+
+                "el.dispatchEvent(new Event('change',{bubbles:true}));return document.querySelector('select[data-change=quality]').value==='"+quality+"'})()");
+            await Click(web,"back");await Click(web,"back");
+            await WaitFor(web,"#voyage .woodwheel");
+        }
+        private static async Task FirstAnchorage(CoreWebView2 web,string key) {
+            await Check(web,"pause at the first berth","(()=>{if(!document.querySelector('#navPaused button'))document.querySelector('#navPause').click();return true})()");
+            await WaitFor(web,"#navPaused button");
+            await Check(web,"bring the broadside closer","(()=>{const el=document.getElementById('water');"+
+                "el.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,deltaY:-339}));return true})()");
+            await DragWater(web,-638,-81);
+            await BayFrames(web,215);
+            await Snapshot(web,key);
+            await BayQuality(web,0);
+            await BayFrames(web,35);await Snapshot(web,key+"-low");
+            await BayQuality(web,1);
+            await BayFrames(web,35);await Snapshot(web,key+"-balanced");
+            await BayQuality(web,3);
+            await BayFrames(web,215);await Snapshot(web,key+"-ultra");
+            await BayQuality(web,2);
+            await BayFrames(web,215);await Snapshot(web,key+"-back");
+            await Check(web,"quality change retains pause","!!document.querySelector('#navPaused button')");
+            await DragWater(web,-665,-19);
+            await BayFrames(web,65);await Snapshot(web,key+"-stays");
+        }
         private static async Task InkScene(CoreWebView2 web,SaveSlots files,Action<int,int> resize,string key) {
             bool small=key=="m19-ink-shop"||key=="m19-ink-lens"||key=="m19-ink-south";
+            if(key=="m19-ink-bay")resize(2504,1360);
             if(small)resize(1280,720);
             await web.ExecuteScriptAsync("window.inkErrors=[];window.addEventListener('error',e=>inkErrors.push(e.message));"+
                 "window.addEventListener('unhandledrejection',e=>inkErrors.push(String(e.reason)));"+
@@ -145,10 +186,15 @@ namespace Brasswake {
             try{
                 if(key!="m19-ink-bell")await Click(web,"load:0");
                 if(key=="m19-ink-shop")await InkShop(web,files,key);
+                else if(key=="m19-ink-pier"){
+                    await WaitFor(web,".portIdentity");
+                    await BayFrames(web,220);await Snapshot(web,key);
+                }
                 else if(key=="m19-ink-bell")await InkBattle(web,key);
                 else {
                     await WaitFor(web,"#voyage .woodwheel");await Task.Delay(1250);
-                    if(key=="m19-ink-room"){
+                    if(key=="m19-ink-bay")await FirstAnchorage(web,key);
+                    else if(key=="m19-ink-room"){
                         await Click(web,"nav:walk");await WaitFor(web,"#voyage[data-walk=yes]");
                         await Snapshot(web,key,680);
                         await DragWater(web,0,84);await Snapshot(web,key+"-rise",520);
@@ -216,7 +262,7 @@ namespace Brasswake {
             await Check(web,"reload isolated menu","(window.qaLeaving=true)");
             web.Reload();
             await WaitForCondition(web,"next diagnostic menu","!window.qaLeaving&&!!document.querySelector('[data-act=\"load:0\"]')");
-            if(small)resize(1440,900);
+            if(small||key=="m19-ink-bay")resize(1440,900);
         }
     }
 }

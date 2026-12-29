@@ -19,6 +19,7 @@ import {recordWake} from './wake.js';
 import { makeShip, makeFlag } from './ships.js';
 import { noiseTexture, craftMaterial } from './forge.js';
 import { ShoreLighting, fitShoreSun } from './shoreLighting.js';
+import {BayVisit} from './bayVisit.js';
 import { TAU, clamp, lerp, D, angle, direction, xy, smooth } from '../math.js';
 import { HULLS } from '../game/hulls.js';
 
@@ -56,6 +57,7 @@ export class SeaView{
   this.noise=noiseTexture();
   this.material=craftMaterial(this.noise,pigments());this.ocean=new Ocean(this.scene,this.noise);
   this.shoreLighting=new ShoreLighting(this.noise);
+  this.bayVisit=new BayVisit(this);
   this.ocean.u.mirrorOn.value=quality>0?1:0;
   this.wind=-2.74;this.sunDir=V();
   this.reefs=[];this.ships=new Map();this.harbor=true;
@@ -64,6 +66,7 @@ export class SeaView{
   this.setWeather('sunset');this.resize();
  }
  landscape(harbor,id=0,reefs=[],cruise=false,contact=null){
+  this.bayVisit?.dispose();
   this.picture.clear();this.harbor=harbor;this.reefs=reefs;
   this.ocean.surface.reset();
   this.ocean.bank.clear();
@@ -86,6 +89,7 @@ export class SeaView{
   }
  }
  sailingSky(watch,front,bank=null){
+  this.bayVisit?.restore();
   const {bearing:a,altitude:e,night}=watch;
   const mode=front==='fog'?'mist':front==='wind'?'squall':'fair';
   // The same front can be visible on both sides of its chart boundary.
@@ -105,6 +109,7 @@ export class SeaView{
   this.ocean.setSky(watch);
  }
  setWeather(id){
+  this.bayVisit?.restore();
   this.weather=id;
   const p=WEATHER[id];
   this.ocean.setWeather(id);this.hemi.color.set(p.sky);this.hemi.intensity=p.hemi;
@@ -114,6 +119,7 @@ export class SeaView{
  }
  qualityMode(quality){
   if(this.quality===quality)return;
+  this.bayVisit?.dispose();
   this.quality=quality;this.finish?.dispose();
   this.finish=quality>0&&this.renderer.extensions.has('EXT_color_buffer_float')?new Finish(quality):null;
   this.renderer.shadowMap.enabled=quality>0;
@@ -126,6 +132,7 @@ export class SeaView{
   this.width=w;this.height=h;
   const factor=this.quality===0?.75:this.quality===1?1:this.quality===3?1.65:1.27;
   const pr=Math.min(factor,Math.max(1,devicePixelRatio),Math.sqrt((this.quality===3?8300000:4500000)/(w*h)));
+  if(this.bayVisit&&(this.canvas.width!==Math.floor(w*pr)||this.canvas.height!==Math.floor(h*pr)))this.bayVisit.resize();
   this.renderer.setPixelRatio(pr);
   this.renderer.setSize(w,h,false);
   this.finish?.resize(w*pr,h*pr);
@@ -233,6 +240,7 @@ export class SeaView{
   }
  }
  render(t,dt,frameClock){
+  this.bayVisit?.restore();
   if(!frameClock||frameClock!==this.ocean.travel)this.ocean.syncVoyage(this.hoistVoyage,t,dt);
   const battle=this.picture?.w;
   if(battle?.skyOrigin&&battle.atSea&&this.ocean.bank?.anchor){
@@ -250,6 +258,7 @@ export class SeaView{
    yaw:frame.yaw,pitch:frame.pitch,quality:this.quality,port:this.dockedPort,ship:this.quayShip,observer:this.hoistVoyage?.fleet?.[0],weather:this.weather,surface:this.ocean.surface
   });
   if(!helm){this.updateModels(t,dt);this.setCamera()}
+  this.bayVisit?.update();
   this.battleFrame?.bridgeImpact?.apply(this.battleFrame);
   updateDeckWash(this,dt);
   updateSignalHoists(this,t,dt);

@@ -223,7 +223,9 @@ const waterVertex=surfaceGLSL+`
    gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);
  }
 `;
-const waterFragment=commonGLSL+surfaceGLSL+`
+// A visit may supply an additional near-water lobe. The ordinary program
+// keeps its existing texture budget, including on hardware without HDR.
+const surfaceProgram=(header='',coastalLight='')=>commonGLSL+surfaceGLSL+`
  varying vec3 vPosition;
  varying vec4 reflectionCoord;
  varying vec4 basin,shoal,strand;
@@ -232,6 +234,7 @@ const waterFragment=commonGLSL+surfaceGLSL+`
  uniform vec2 patchOrigin;
  uniform vec3 deep;
  ${bankWater}
+ ${header}
  float pow5(float f){float f2=f*f;return f2*f2*f;}
  void main(){
     vec3 eye=cameraPosition-vPosition;
@@ -486,6 +489,7 @@ ${seaLighting}
     vec3 froth=mix(vec3(.46,.715,.755),vec3(.784,.915,.883),mottle)*(.58+.55*light);
     froth*=(1.-rough*night*.35)*(1.-.48*shade);
     waterColor=mix(waterColor,froth*mix(vec3(1.),tint,.56),clamp(foam,0.,1.));
+    ${coastalLight}
     float fog=1.-exp(-pow(max(0.,d-62.)*fogK,1.41));
     vec3 water=mix(max(waterColor,vec3(.001)),fogColor,fog);
     gl_FragColor=vec4(weatherWater(water,p,local,d),1.);
@@ -493,6 +497,7 @@ ${seaLighting}
     #include <colorspace_fragment>
  }
 `;
+const waterFragment=surfaceProgram();
 
 // Keep the geometry entry used by the water material probes.
 function grid(fine=true){return waterGrid(!!fine)}
@@ -560,6 +565,10 @@ export class Ocean{
   this.mesh.frustumCulled=false;this.mesh.renderOrder=20;
   scene.add(this.dome,this.mesh);
   this.setWeather('sunset');
+ }
+ coastalMaterial(uniforms,header,layer){
+  return new T.ShaderMaterial({uniforms:{...this.u,...uniforms},vertexShader:waterVertex,
+   fragmentShader:surfaceProgram(header,layer),side:T.DoubleSide});
  }
  setSky(watch){
   this.watch=watch;
@@ -675,6 +684,7 @@ export class Ocean{
   if(this.surface.t!==t)this.prepare(t,center,this.surface.direction??0,reefs,harbor);
   const motion=this.waterTime(t);
   u.fastSea.value=this.travel?.blur??0;
+  this.bayWater?.advance(motion,this.surface);
   waterOffsets(u.currents.value,this.surface.origin[0]-(this.surface.offsetX||0),this.surface.origin[1]-(this.surface.offsetZ||0),motion);
   this.life.update(this.surface,ships,harbor||battle?null:this.watch);
   // Land streaming continues on a paused helm. Finish its contact sheet
@@ -751,6 +761,15 @@ export class Ocean{
   const q=new T.Vector4((Math.sign(clip.x)+m[8])/m[0],(Math.sign(clip.y)+m[9])/m[5],-1,(1+m[10])/m[14]);
   clip.multiplyScalar(2/clip.dot(q));m[2]=clip.x;m[6]=clip.y;m[10]=clip.z+1;m[14]=clip.w;
   mc.projectionMatrixInverse.copy(mc.projectionMatrix).invert();
-  drawReflectedObjects(this,renderer,mc);
+  const bay=this.bayWater;
+  if(!bay)return drawReflectedObjects(this,renderer,mc);
+  // The larger reflection with readable depth belongs to the visit. Do
+  // not change the resolution used by the shared wake or geometry LOD.
+  const target=this.target;
+  try{
+   this.target=bay.target;
+   drawReflectedObjects(this,renderer,mc);
+   bay.reflected(mc);
+  }finally{this.target=target}
  }
 }
