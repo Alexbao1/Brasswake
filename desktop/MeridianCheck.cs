@@ -168,8 +168,9 @@ namespace Brasswake {
             await WaitFor(web,".bridgeView #bridgeTime");
             // The original zero-tick autosave already contains a withdrawal
             // order. Its previous backup was saved before that order.
-            string goal=key=="m19-early-save"?"脱离接战":"击退快艇";
-            await WaitForCondition(web,"unladen skiff objective","document.querySelector('#bridgeGoal')?.innerText.includes('"+goal+"')");
+            const string withdrawal="撤离 · ";
+            string goal=key=="m19-early-save"?withdrawal:"击退快艇";
+            await WaitForCondition(web,"unladen skiff objective","document.querySelector('#bridgeGoal')?.innerText.startsWith('"+goal+"')");
             Program.Log("Objective: "+goal);
             await Check(web,"start at zero","document.querySelector('#bridgeTime').innerText.trim()==='00:00'&&contactErrors.length===0");
             await Key(web,"Space");
@@ -195,7 +196,9 @@ namespace Brasswake {
                 await Snapshot(web,key+"-hits",50);
             } else if(retreat){
                 await Click(web,"b:wing:retreat");
-                await WaitForCondition(web,"order to withdraw","document.querySelector('#bridgeGoal')?.innerText.includes('脱离接战')");
+                await WaitForCondition(web,"order to withdraw",
+                    "document.querySelector('#bridgeGoal')?.innerText.startsWith('"+withdrawal+"')&&"+
+                    "!!document.querySelector('.wingPanel[data-leaving=\"true\"] [data-act=\"b:wing:cancel\"]')");
             }
             await Click(web,"b:rate:4");
             await WaitForCondition(web,"back to sea available","!!document.querySelector('[data-act=\"returnPort:sea\"]')",false,true);
