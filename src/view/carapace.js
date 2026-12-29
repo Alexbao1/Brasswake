@@ -19,7 +19,7 @@ const family={
  hive:[0x0e1739,0x1c3d54,0x0d3547,0x27a8ae,0x067f88,0x99eedc,0xfff4de,0x142742,0xf5b652,0xff9e32]
 };
 export function keel(v,mat,lod,opts={}){
- const k=mantle(v,mat,lod,family[v.frame]);
+ const k=mantle(v,mat,lod,family[v.frame],opts.shellKind);
  const {L,M,b,outfit,near,mid,n,skin,deep,fin,pale,dorsal,harness,light,ivory,gold,C}=k;
  Object.assign(k,{A:M,paint:harness,trim:fin,dark:deep,glow:0xffb339,pennant:fin});
  body(k,(x,a)=>{

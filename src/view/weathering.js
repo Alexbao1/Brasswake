@@ -15,7 +15,7 @@ export function launchMaterial(base,v,s){
  mat.onBeforeCompile=shader=>{
   base.onBeforeCompile(shader);
   if(working){
-   shader.fragmentShader=wearFunctions+shader.fragmentShader.replace('vec3 laid=',wearShader+'\n   vec3 laid=');
+   shader.fragmentShader=wearFunctions+shader.fragmentShader.replace('// ship surface',wearShader+'\n   // ship surface');
   }
   shader.uniforms.certificate.value=grain;
  };

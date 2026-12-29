@@ -1,3 +1,4 @@
+import {OPTIC} from './shipSurface.js';
 import {PI,TAU,lerp,clamp,smooth} from '../math.js';
 import {Forge,add,sub,unit,mix,cross,shade,blend,GOLD,WOOD,LAMP,GLASS,IRON,CORD,CLOTH,IVORY,LACQUER,BIOLUM,VELLUM,PLANK,SMOKED,CABIN} from './forge.js';
 import {path,bezier,surface,vec,bone,night,tea,sun} from './sculpt.js';
@@ -240,7 +241,7 @@ function mirror(k,{r,focal,throat,petals}){
  b.tube(p(x*.836),p(x*1.017),r*.123,trim,LACQUER,n,r*.211);
  b.tube(p(x*1.01),p(throat),r*.189,gold,GOLD,n,r*.107);
  b.oval(...p(x),.139*r,.194*r,.194*r,0xffaf3d,LAMP,n,mid?17:8);
- b.oval(...p(throat-.092*A),.033*r,.102*r,.102*r,0xff7736,PEARL,n,mid?16:8);
+ b.oval(...p(throat-.092*A),.033*r,.102*r,.102*r,0xff7736,OPTIC,n,mid?16:8);
  for(const [h,s] of [[x,.237],[x*.791,.201],[x*1.16,.17],[throat,.113]]){
   const ring=t=>pt(h,s,TAU*t);
   welt(b,n,ring,.194*A,gold,GOLD,7);

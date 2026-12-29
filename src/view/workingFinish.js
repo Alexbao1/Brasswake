@@ -1,3 +1,4 @@
+import {STRAKE} from './shipSurface.js';
 import {add,mix,blend,shade,rgb,GOLD,IVORY,WOOD,CORD,CLOTH,PLANK,LACQUER,VELLUM,IRON,LAMP,BIOLUM,BRUSHED,GLASS} from './forge.js';
 import {OAK} from './canvasWear.js';
 
@@ -13,7 +14,7 @@ export function fitWorkingTimber(forge,role){
   const t=types[i];
   let tint=null,x=0;
   if(t===GOLD){types[i]=rope?CORD:iron?IRON:WOOD;tint=replacement;x=.93}
-  else if(t===LACQUER){types[i]=iron?IRON:OAK;tint=iron?black:oak;x=.12}
+  else if(t===LACQUER||t===STRAKE){types[i]=iron?IRON:OAK;tint=iron?black:oak;x=.12}
   else if(t===IVORY||t===BRUSHED){types[i]=WOOD;tint=oak;x=.9}
   else if(t===VELLUM){types[i]=CLOTH;tint=hemp;x=.42}
   else if(t===BIOLUM){types[i]=IRON;tint=black;x=.93}
@@ -58,7 +59,23 @@ export function doghouse(k,x,dx,dz,h,low=false){
     const u=low?-.445+.89*j:-.738+.49*j;
     b.box(...p(u,.57,f*1.018),len*(low?.48:.342),height*.364,.177*A,shadeWood,WOOD);
     b.box(...p(u,.57,f*1.043),len*(low?.396:.269),height*.265,.112*A,j===1&&!low?0x89502b:0x253a3b,j===1&&!low?LAMP:GLASS);
-    if(near)b.box(...p(u,.57,f*1.078),.065*A,height*.347,.098*A,shadeWood,WOOD);
+    if(near){
+     const w=len*(low?.198:.1345),h=height*.1325;
+     const [cx,cy,cz]=p(u,.57,f*1.043);
+     // Dark inner rebate, sloped break and sill outside the glazing.
+     const rim=(a,d)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([X,Y])=>
+      [cx+X*(w+a*A),cy+Y*(h+a*A),cz+f*d*A]);
+     let prev=rim(-.009,.042);
+     for(const [r,d,c] of [[.008,.139,shadeWood],[.056,.174,0xb88350],[.104,.153,board],[.116,-.09,shadeWood]]){
+      const next=rim(r,d);
+      for(let i=0;i<4;i++){
+       const j=(i+1)%4;
+       b.quad(prev[i],prev[j],next[j],next[i],c,WOOD);
+      }
+      prev=next;
+     }
+     b.box(cx,cy,cz+f*.081*A,.065*A,height*.304,.081*A,shadeWood,WOOD);
+    }
    }
    for(const e of [-1,1])b.box(...p(f*1.012,.579,.542*e),.114*A,height*.282,width*.508,0x263332,GLASS);
    b.box(...p(f*1.021,.34,0),.151*A,height*.764,width*.441,shadeWood,WOOD);

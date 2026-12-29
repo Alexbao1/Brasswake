@@ -1,5 +1,6 @@
+import {FLIGHT_DECK,GUIDE} from './shipSurface.js';
 import { TAU, PI, clamp, lerp, smooth } from '../math.js';
-import { Forge, blend, shade, add, mix, sub, unit, cross, GOLD, WOOD, SAIL, LAMP, GLASS, IRON, CLOTH, FLESH, FIN, IVORY, IRIS, LACQUER, BIOLUM, VELLUM } from './forge.js';
+import { Forge, blend, shade, add, mix, sub, unit, cross, GOLD, WOOD, SAIL, LAMP, GLASS, IRON, CLOTH, FLESH, FIN, IVORY, IRIS, LACQUER, VELLUM } from './forge.js';
 import { kit, bezier, path, surface, horn, facets, vec, G, bone, tea, night, ink, jade, fire, teal, aqua, sun } from './sculpt.js';
 import { liveryOf } from './regalia.js';
 import { FOLIO } from './inlay.js';
@@ -16,7 +17,7 @@ import {park} from './aircraft.js';
 
 const lamp=0xff9428,coal=0x110f21;
 export function apiaryShip(v,mat,lod){
- const k=keel(v,mat,lod,{gate:.307,r:.494,rake:-.062});
+ const k=keel(v,mat,lod,{shellKind:LACQUER,gate:.307,r:.494,rake:-.062});
  const {b,L,B,M,n,m,near,mid,skin,gold,harness,ivory,fin,light,deep,tip,outfit,s}=k;
  k.dockY=hiveDeck(s);
  k.pinY=apiary.pivot*L;
@@ -43,7 +44,7 @@ function longhouse(k,f){
   return add(mix(q,lower,t),[-M*1.233*arch(t),.584*M*arch(t),f*M*1.183*arch(t)]);
  };
  surface(b,n,m,top,(s,t)=>blend(harness,deep,.043+.498*t),LACQUER);
- for(const v of [0,.127,.923,1])welt(b,n,u=>top(u,v),M*(v===.127?.083:.177),v===.127?light:gold,v===.127?BIOLUM:GOLD,6);
+ for(const v of [0,.127,.923,1])welt(b,n,u=>top(u,v),M*(v===.127?.083:.177),v===.127?light:gold,v===.127?GUIDE:GOLD,6);
  // A luminous bank of hexagonal cells follows the slope between the flight
  // floor and the battery. Each little door has its own rim and enamel recess.
  for(let i=0;i<(mid?17:11);i++)for(let j=0;j<2;j++){
@@ -54,7 +55,7 @@ function longhouse(k,f){
    return add(p,[0,.013,f*M*(.079+.067*(1-t))]);
   };
   const glaze=blend(0x4f1117,0xf67c16,.227+.639*b.R());
-  surface(b,6,4,tile,(s,t)=>blend(0xffaf0e,glaze,.411+.534*t),BIOLUM,{wrapU:true});
+  surface(b,6,4,tile,(s,t)=>blend(0xffaf0e,glaze,.411+.534*t),GUIDE,{wrapU:true});
   if(mid)welt(b,6,t=>tile(t,1),M*.081,gold,GOLD,5);
  }
  for(let i=0;i<3;i++){
@@ -86,17 +87,17 @@ function longhouse(k,f){
 function runway(k){
  const {b,L,B,M,n,m,near,mid,fin,dorsal,tip,gold,light,deep,harness,ivory,C,dockY,span,s}=k;
  const flat=(u,t,o=0)=>[L*(-.359+.678*u),dockY+M*o,(2*t-1)*span*(.758+.242*arch(u)**.443)];
- surface(b,n,m,flat,(u,t)=>blend(harness,deep,.437-.144*Math.cos(57*t)),LACQUER,{stamp:FOLIO.scales});
+ surface(b,n,m,flat,(u,t)=>blend(harness,deep,.437-.144*Math.cos(57*t)),FLIGHT_DECK,{stamp:FOLIO.scales});
  for(const t of [.151,.479,.521,.849])welt(b,n,u=>flat(u,t,.039),M*.074,gold,GOLD,6);
  for(const v of [.076,.11,.47,.524,.876,.922]){
-  welt(b,13,t=>flat(v,t,.041),M*.071,light,BIOLUM,5);
+  welt(b,13,t=>flat(v,t,.041),M*.071,light,GUIDE,5);
  }
  for(let i=0;i<4;i++){
   const {p,l}=cradle(s,i);
   const wheel=(u,t,h=0)=>[p[0]+Math.cos(TAU*u)*l*t,dockY+h*M,p[2]+Math.sin(TAU*u)*l*t];
-  surface(b,mid?23:11,5,(u,t)=>wheel(u,t*.507,.014),harness,LACQUER,{wrapU:true});
+  surface(b,mid?23:11,5,(u,t)=>wheel(u,t*.507,.014),harness,FLIGHT_DECK,{wrapU:true});
   for(const r of [.418,.526]){
-   welt(b,mid?27:13,u=>wheel(u,r,.067),M*.106,r===.526?gold:light,r===.526?GOLD:BIOLUM,6);
+   welt(b,mid?27:13,u=>wheel(u,r,.067),M*.106,r===.526?gold:light,r===.526?GOLD:GUIDE,6);
   }
   for(let j=0;j<6;j++){
    const t=j/6;
@@ -157,7 +158,7 @@ function elytron(k,f){
    const ridge=(u,t)=>skin(u,v,-.697*t);
    surface(plate,n,4,ridge,(s,t)=>blend(gold,harness,t),GOLD);
    welt(plate,n,u=>skin(u,v,.064),M*(v===0?.361:.177),gold,GOLD,7);
-   welt(plate,n,u=>skin(u,v,-.694),M*.099,light,BIOLUM,5);
+   welt(plate,n,u=>skin(u,v,-.694),M*.099,light,GUIDE,5);
   }
   const count=5;
   for(let i=0;i<count;i++){
@@ -173,7 +174,7 @@ function elytron(k,f){
    },LACQUER,{stamp:i%2===0?C.motif||FOLIO.branch:FOLIO.ginkgo,remap:(s,t)=>[s,1-t]});
    for(const v of [0,1]){
     welt(plate,n,t=>zone(v,t,.011),t=>M*(.053+.228*arch(t)),gold,GOLD,6);
-    if(near)welt(plate,n,t=>zone(lerp(.04,.951,v),t,.048),t=>M*.061*arch(t),light,BIOLUM,5);
+    if(near)welt(plate,n,t=>zone(lerp(.04,.951,v),t,.048),t=>M*.061*arch(t),light,GUIDE,5);
    }
    if(i!==0&&mid){
     const rib=t=>skin(i/count,t,-.801);
@@ -216,7 +217,7 @@ function lip(k,f){
  for(const t of [0,.109,.811,1])welt(b,n,u=>face(u,t),u=>M*(.073+.147*arch(u)),gold,GOLD,7);
  const rail=u=>cut(u,.921,.09);
  deckRail(b,rail,L*.323,gold,k.pale,near,.731*M,near?19:11);
- for(const t of [.03,.437,.673])welt(b,n,u=>cut(u,t,.073),M*.066,t===.437?light:gold,t===.437?BIOLUM:GOLD,5);
+ for(const t of [.03,.437,.673])welt(b,n,u=>cut(u,t,.073),M*.066,t===.437?light:gold,t===.437?GUIDE:GOLD,5);
  const mark=(t,s)=>{
   const p=face(t,s);
   return add(p,[M*2.871*arch(t)*s,M*.413*arch(s),M*1.167*f*arch(t)]);

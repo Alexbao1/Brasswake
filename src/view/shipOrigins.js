@@ -1,3 +1,4 @@
+import {STRAKE,CERAMIC,FLIGHT_DECK} from './shipSurface.js';
 import {frameOf} from '../game/structure.js';
 import {originOf as originRecord} from '../game/shipOrigins.js';
 import {rgb,GOLD,WOOD,IRON,LACQUER,SKIN,FLESH,BRUSHED,IVORY,FIN,ROOF,SAIL,CLOTH,VELLUM} from './forge.js';
@@ -84,7 +85,7 @@ function shoulders(b,v,s,yard,living,outer){
    if(inks)dye(b,j,inks.metal,.85);
    continue;
   }
-  if(k!==WOOD&&k!==IRON&&k!==LACQUER&&k!==SKIN&&k!==FLESH&&
+  if(k!==STRAKE&&k!==CERAMIC&&k!==FLIGHT_DECK&&k!==WOOD&&k!==IRON&&k!==LACQUER&&k!==SKIN&&k!==FLESH&&
      k!==IVORY&&k!==BRUSHED&&k!==FIN&&k!==ROOF)continue;
   const u=x/L,h=y/H,side=z>0?1:0;
   if((!outer||Math.sign(z)===outer)&&Math.abs(u-front)<.1&&h<.79&&
@@ -93,7 +94,7 @@ function shoulders(b,v,s,yard,living,outer){
    if(score<scores[side]){scores[side]=score;seats[side]=[x,y,z]}
   }
   if(!inks)continue;
-  if(h>1.35&&k!==LACQUER&&k!==ROOF&&k!==FIN&&k!==BRUSHED)continue;
+  if(h>1.35&&k!==STRAKE&&k!==CERAMIC&&k!==FLIGHT_DECK&&k!==LACQUER&&k!==ROOF&&k!==FIN&&k!==BRUSHED)continue;
   const belt=k===IVORY||k===ROOF||k===BRUSHED;
   const accent=belt||k===IRON&&h<1.3;
   dye(b,j,accent?inks.edge:inks.field,k===FLESH?.43:k===WOOD?.72:.967);

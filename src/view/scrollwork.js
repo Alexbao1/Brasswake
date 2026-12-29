@@ -1,3 +1,4 @@
+import {GUN_STEEL,GUN_BRONZE,BORE} from './shipSurface.js';
 import {clamp,TAU,PI,lerp} from '../math.js';
 import {blend,shade,add,mix,sub,unit,cross,GOLD,GLASS,LAMP,IRON,IVORY,LACQUER} from './forge.js';
 import {path,bezier,surface,vec} from './sculpt.js';
@@ -55,19 +56,19 @@ export function thread(b,pts,r,c,k=GOLD,near=true){
 export function culverin(b,point,dir,r,length,col,near,mid,design=0){
  const m=near?19:mid?11:7,R=design===2?r*1.148:r;
  const black=0x110d1c,base=0x563829,C=design===2?0xad764b:design===1?0x383741:0xaf7136;
- const bore=design===2?.78:.68;
+ const bore=design===2?.78:.68,casting=design===1?GUN_STEEL:GUN_BRONZE;
  const p=t=>add(point,dir,length*t);
  if(!mid){
-  b.tube(p(-.44),p(1),R*1.21,C,GOLD,7,R);b.tube(p(.973),p(1.016),R*1.129,col,GOLD,7);
-  b.tube(p(1.016),p(1.033),R*bore,black,IRON,7);return;
+  b.tube(p(-.44),p(1),R*1.21,C,casting,7,R);b.tube(p(.973),p(1.016),R*1.129,col,GOLD,7);
+  b.tube(p(1.016),p(1.033),R*bore,black,BORE,7);return;
  }
  b.tube(p(-.69),p(.054),R*1.46,base,GOLD,m,R*1.33,false);
- b.tube(p(.04),p(.918),R*1.216,C,design===1?IRON:GOLD,m,R*.993,false);
+ b.tube(p(.04),p(.918),R*1.216,C,casting,m,R*.993,false);
  for(const [a,d,x,y] of [[-.151,.023,1.407,1.41],[.014,.071,1.32,1.297],[.225,.259,1.227,1.239],[.789,.836,1.053,1.088],[.864,.966,1.059,1.148],[.967,1,1.148,1.123]]){
   b.tube(p(a),p(d),R*x,col,GOLD,m,R*y,false);
  }
  b.tube(p(.91),p(.97),R*1.102,col,GOLD,m,R*1.106);
- b.tube(p(.971),p(.998),R*bore,black,IRON,m);
+ b.tube(p(.971),p(.998),R*bore,black,BORE,m);
  b.tube(p(.997),p(1),R*bore,col,GOLD,m,R*1.123,false);
  b.tube(p(.10),p(.119),R*1.247,base,IRON,m);
  if(near){

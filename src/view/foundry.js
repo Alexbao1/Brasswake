@@ -1,3 +1,4 @@
+import {CERAMIC,FIRECLAY} from './shipSurface.js';
 import {PI,TAU,lerp,clamp,smooth} from '../math.js';
 import {Forge,add,sub,unit,mix,cross,shade,blend,GOLD,WOOD,LAMP,GLASS,IRON,CORD,CLOTH,IVORY,LACQUER,BIOLUM,VELLUM,PLANK,SMOKED,CABIN} from './forge.js';
 import {path,bezier,surface,vec,bone,night,tea,sun} from './sculpt.js';
@@ -139,7 +140,7 @@ function crucible(k){
   const a=TAU*t,r=R*(.138+.851*Math.sin(u*1.545)**.681+q);
   return [Math.cos(a)*r,R*(-.779+1.322*u**1.346),Math.sin(a)*r];
  };
- surface(b,n,17,rim,(u,t)=>shade(blend(0xc53d0e,0x52142c,.064+.859*wave(t)),.863+.168*Math.cos(u*TAU*17)),LACQUER,{wrapU:true,stamp:FOLIO.wreath});
+ surface(b,n,17,rim,(u,t)=>shade(blend(0xc53d0e,0x52142c,.064+.859*wave(t)),.863+.168*Math.cos(u*TAU*17)),CERAMIC,{wrapU:true,stamp:FOLIO.wreath});
  for(const t of [.188,.393,.731,.932,1])welt(b,n,u=>rim(u,t),A*(t===1?.391:.164),gold,GOLD,8);
  for(let j=0;j<(mid?17:11);j++){
   const d=j/(mid?17:11);
@@ -148,7 +149,7 @@ function crucible(k){
   b.oval(...rib(.97),.222*A,.211*A,.224*A,gold,GOLD,8);
  }
  
- surface(b,n,13,(u,t)=>rim(u,lerp(.426,1,t),-.064),(u,t)=>blend(0x8d260f,0xe28e2d,.79*wave(t)),IRON,{wrapU:true});
+ surface(b,n,13,(u,t)=>rim(u,lerp(.426,1,t),-.064),(u,t)=>blend(0x8d260f,0xe28e2d,.79*wave(t)),FIRECLAY,{wrapU:true});
  welt(b,n,t=>rim(t,1,-.052),A*.293,gold,GOLD,6);
  for(const f of sides){
   const leg=add([0,0,0],[0,0,.914*R*f]),hinge=add([0,0,0],[0,0,R*1.104*f]);

@@ -159,7 +159,7 @@ export function fitHarness(k){
   const rows=15,cols=6;
   for(let i=0;i<rows;i++)for(let n=0;n<cols;n++){
    const u=i/rows,q=(i+1)/rows,v=2*n/cols-1,h=v+2/cols;
-   vane.quad(point(u,v),point(u,h),point(q,h),point(q,v),blend(k.fin,k.tip,u*.76),FIN);
+   vane.quad(point(u,v),point(u,h),point(q,h),point(q,v),blend(k.fin,k.tip,u*.76),k.shellKind??FIN);
   }
   vane.patch(0,rows,cols);
   for(const v of [-1,0,1]){

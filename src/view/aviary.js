@@ -1,3 +1,4 @@
+import {FLIGHT_DECK,ENVELOPE} from './shipSurface.js';
 import {LIFT,aerostat} from '../game/observer.js';
 import {crystalWell,slit} from './lantern.js';
 import {PI,TAU,lerp,smooth,clamp} from '../math.js';
@@ -38,7 +39,7 @@ function osprey(k){
   return [x*L,runway(s,x)+h,half*f];
  };
  const n=near?73:mid?46:23;
- surface(b,n,9,(u,v)=>flight(u,v*2-1),(u,t)=>shade(0x193569,.633+.218*wave(t)+.313*wave(u)),IRON);
+ surface(b,n,9,(u,v)=>flight(u,v*2-1),(u,t)=>shade(0x193569,.633+.218*wave(t)+.313*wave(u)),FLIGHT_DECK);
  for(const f of sides){
   plating(k,f,{walk:[.241,.986],main:paint,edge:pale,white:true,under:dark,wood:0x92613e,gunmetal:gold});
   scallop(k,f,{start:.494,end:.213,sink:.028,ht:.948,rake:1.747,base:pale,accent:trim,stamp:FOLIO.storm});
@@ -366,7 +367,7 @@ function skyLantern(k,anchor){
  };
  for(let j=0;j<8;j++){
   const mantle=(u,t)=>envelope(.125*(u+j),t);
-  surface(b,n/8,m,mantle,(u,t)=>varnish(.125*(u+j),t),LANTERN,
+  surface(b,n/8,m,mantle,(u,t)=>varnish(.125*(u+j),t),ENVELOPE,
     {stamp:k.motif||FOLIO.wave,remap:(u,t)=>[u,.247+.745*(1-t)]});
  }
  // Embroider a shoal in counterpoint with the solid structure of each rib.

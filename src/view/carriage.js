@@ -1,3 +1,4 @@
+import {GUIDE,GUN_STEEL,GUN_BRONZE,BORE,STRAKE} from './shipSurface.js';
 import { D,PI,TAU,clamp,lerp,smooth } from '../math.js';
 import {cycleOf,batteryPose} from '../game/battery.js';
 import { Forge,blend,shade,add,mix,sub,unit,GOLD,IVORY,IRON,WOOD,BRUSHED,PLANK,LACQUER,BIOLUM,LAMP,GLASS,CORD } from './forge.js';
@@ -30,7 +31,7 @@ export function gallerySkin(k,f,detail,layers){
    return shade(paint,.334+.548*y+.083*Math.cos(11*y)+.118*wave(u(t)+.5));
   };
   const nx=Math.max(2,Math.ceil((z-a)*detail*1.34)),ny=Math.max(2,Math.ceil((v(u(.5),1)-v(u(.5),0))*layers));
-  surface(b,nx,ny,sample,tone,LACQUER);
+  surface(b,nx,ny,sample,tone,STRAKE);
  }
  let left=-.5;
  for(let i=0;i<cols;i++){
@@ -47,6 +48,32 @@ export function gallerySkin(k,f,detail,layers){
  pane(left,.5,floor,sheer);
 }
 
+// Mitred reveal built on the actual curved opening. Positive margins
+// extend onto the hull, never into the barrel's swept aperture.
+function rebate(b,face,M,f,trim){
+ const corners=[[0,0],[1,0],[1,1],[0,1]];
+ const point=(i,t,margin,depth)=>{
+  const a=corners[i],d=corners[(i+1)%4],u=lerp(a[0],d[0],t),v=lerp(a[1],d[1],t);
+  return add(face(u,v,depth),[(2*u-1)*margin*M,(2*v-1)*margin*M,0]);
+ };
+ const profile=[[.044,.024],[.044,.161],[.081,.204],[.177,.204],[.221,.153],[.221,-.043]];
+ for(let i=0;i<4;i++){
+  const n=i%2?3:6;
+  for(let j=1;j<profile.length;j++){
+   const prev=profile[j-1],next=profile[j];
+   const color=j===1?0x271d1b:j===4?0x865132:j===2?0xb68654:j===3?trim:0x503127;
+   for(let a=0;a<n;a++){
+    const at=(t,p)=>point(i,t/n,...p);
+    b.quad(at(a,prev),at(a+1,prev),at(a+1,next),at(a,next),color,j===3?IRON:WOOD);
+   }
+  }
+  for(const t of [.16,.84]){
+   const p=point(i,t,.129,.2);
+   b.tube(p,add(p,[0,0,f*.039*M]),.043*M,0xc59358,GOLD,6,.029*M);
+  }
+ }
+}
+
 // Local fittings in units of one half-port. +z points outboard on either side.
 function surround(k,f,g,index){
  const {b,gold,near,mid,skin,pale,trim,dark,s,paint}=k;
@@ -58,12 +85,15 @@ function surround(k,f,g,index){
  };
  const bulk=(t,r)=>p((t-.5)*w*2/M,lerp(-.844,1,r),-1.811);
  const N=near?8:3;
- surface(b,2,2,bulk,0x130e13,IRON);
+ // Keep all curved skin samples. Each reveal runs straight back to the
+ // planar bulkhead, with linear colour falloff and straight inner trim.
+ surface(b,1,1,bulk,0x130e13,IRON);
+ if(near)rebate(b,face,M,f,blend(iron,trim,.16));
  for(const d of [0,1]){
   const stock=(t,v)=>mix(face(d,t,.027),bulk(d,t),v);
   const ledge=(t,v)=>mix(face(t,d,.027),bulk(t,d),v);
-  surface(b,N,3,stock,(u,v)=>blend(patina,black,.383+.617*v),WOOD);
-  surface(b,N,3,ledge,(u,v)=>blend(iron,black,.621+.379*v),IRON);
+  surface(b,N,1,stock,(u,v)=>blend(patina,black,.383+.617*v),WOOD);
+  surface(b,N,1,ledge,(u,v)=>blend(iron,black,.621+.379*v),IRON);
   if(mid){
    band(b,N,t=>face(d,t,.054),M*.1,patina,IRON);
    band(b,N,t=>face(t,d,.063),M*.113,patina,IRON);
@@ -80,16 +110,16 @@ function surround(k,f,g,index){
  for(const j of sides){
   const d=j>0?1:0;
   const liner=(u,v)=>mix(face(d,u,.043),p(j*1.742,lerp(-.811,.96,u),.042),v);
-  surface(b,7,2,liner,(u,v)=>blend(0x452a27,trim,.61*v),WOOD);
-  band(b,6,u=>liner(u,1),.057*M,gold);
+  surface(b,7,1,liner,(u,v)=>blend(0x452a27,trim,.61*v),WOOD);
+  band(b,1,u=>liner(u,1),.057*M,gold);
   if(near){
    const web=(u,t)=>mix(face(d,t,.127),p(j*1.763,lerp(-.733,.965,t),.079),u);
-   surface(b,4,6,web,trim,LACQUER);
+   surface(b,1,6,web,trim,LACQUER);
   }
  }
  const cap=(u,v)=>mix(face(u,1,.066),p((u-.5)*3.604,.97,.112),v);
- surface(b,N,3,cap,patina,PLANK);
- band(b,N,u=>cap(u,1),.09*M,gold);
+ surface(b,N,1,cap,patina,PLANK);
+ band(b,1,u=>cap(u,1),.09*M,gold);
  const block=s.barrel===2;
  const at=q=>p(q*1.204,.539,-.578);
  for(const j of sides){
@@ -168,7 +198,7 @@ function canopy(k,f,g,M,p){
    const a=y=>p(j*1.296,y,.066);
    b.cyl(...a(-.627),M*.209,M*.253,iron,IRON,10);
    b.tube(p(j*1.286,.611,.066),p(j*1.286,.611,-.598),.068*M,bronze,GOLD,7);
-   b.tube(a(-.421),a(.59),M*.172,0x1f9adc,BIOLUM,10);
+   b.tube(a(-.421),a(.59),M*.172,0x1f9adc,GUIDE,10);
    for(const y of [-.481,-.361,.481,.621])b.cyl(...a(y),M*.214,M*.117,bronze,GOLD,10);
    if(near){
     for(const e of sides)b.line(p(j*1.296+e*.165,-.351,.14),p(j*1.296+e*.165,.483,.14),M*.021,gold,GOLD);
@@ -214,25 +244,29 @@ export function casting(k,forge,f,g,m,index,local=true,contour=0){
  const pos=(x,y,z)=>add(origin,[m*x,m*y,f*z]);
  const p=u=>pos(0,0,u*g.throw);
  const tube=(a,z,x,y,c,t=GOLD,cap=false)=>forge.tube(p(a),p(z),r*x,c,t,n,r*y,cap);
- const metal=code===0?0xaf642c:code===1?0x132944:code===2?0x3d2930:iron;
+ const bronze=code===0&&!k.C.working;
+ const metal=bronze?0xaf642c:code===1?0x132944:code===2?0x3d2930:iron;
  const trim=code===2?0xe57237:gold;
  const flare=code===2?1.184:1.152;
- const mm=code===0?GOLD:code===1?LACQUER:IRON;
+ const mm=bronze?GUN_BRONZE:GUN_STEEL;
  if(!mid){
   tube(-.45,1,1.644,1,metal,mm,true);
-  tube(.891,.995,1.111,1.212,trim,GOLD,true);tube(.996,1.01,.729,.729,black,IRON,true);return;
+  tube(.891,.995,1.111,1.212,trim,GOLD,true);tube(.996,1.01,.729,.729,black,BORE,true);return;
  }
  tube(-.581,-.214,1.032,1.518,shade(metal,.61),mm,true);
  if(near)tube(-.58,-.547,1.084,1.097,shade(trim,.731));
  tube(-.219,.157,1.52,1.398,metal,mm);
  tube(.156,.847,1.391,.979,metal,mm);
  tube(.843,.963,.977,flare,trim);
- tube(.961,1,flare,1.12,trim);
+ if(near){
+  tube(.961,.989,flare,1.148,trim);
+  tube(.989,1,1.148,1.12,shade(trim,1.15));
+ }else tube(.961,1,flare,1.12,trim);
  const bore=code===2?.851:.731;
- tube(1,1,bore,1.12,trim);
- tube(.927,1,bore,bore,code===2?0x90311a:0x5a2716,WOOD);
- tube(.568,.927,.64,bore,0x120809,WOOD);
- tube(.562,.577,.68,.7,0x080510,WOOD,true);
+ tube(1,1,bore,1.12,trim,GOLD);
+ tube(.927,1,bore,bore,code===2?0x90311a:0x5a2716,BORE);
+ tube(.568,.927,.64,bore,0x120809,BORE);
+ tube(.562,.577,.68,.7,0x080510,BORE,true);
  for(const [t,size] of [[-.299,1.569],[-.122,1.651],[.124,1.467],[.249,1.442],[.821,1.108],[.931,flare+.061]]){
   tube(t-.021,t+.012,size,size,trim);
   if(near)tube(t-.03,t-.016,size-.044,size-.063,patina);
@@ -247,14 +281,14 @@ export function casting(k,forge,f,g,m,index,local=true,contour=0){
  if(code===3)for(let i=0;i<9;i++){
   const theta=TAU*i/9;
   const point=(t,d)=>add(p(t),[Math.cos(theta),Math.sin(theta),0],r*d);
-  forge.tube(point(.24,1.303),point(.838,1.029),.114*r,i%3===0?0x46edff:trim,i%3===0?BIOLUM:GOLD,5);
+  forge.tube(point(.24,1.303),point(.838,1.029),.114*r,i%3===0?0x46edff:trim,i%3===0?GUIDE:GOLD,5);
  }
  if(contour)return;
  // Both cheeks take the thrust at the same height as the centreline of the bore.
  for(const j of sides){
   const foot=code===2?.629:.514;
   const panel=(t,v)=>pos(j*(foot+.034),lerp(-.503,-.278+.421*wave(t),v),lerp(-.638,.359,t)*m);
-  surface(forge,near?9:5,2,panel,0x7e3c24,PLANK);
+  surface(forge,near?9:5,2,panel,0x7e3c24,WOOD);
   band(forge,6,t=>panel(t,1),m*.057,trim);
   const timber=[j*foot*m+origin[0],origin[1]-.472*m,origin[2]-.256*f*m];
   forge.box(...timber,.239*m,.194*m,1.49*m,0x78381e,WOOD);

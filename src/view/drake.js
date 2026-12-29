@@ -1,3 +1,4 @@
+import {HOT_STEEL,FIRECLAY} from './shipSurface.js';
 import {PI,TAU,lerp,clamp,smooth} from '../math.js';
 import {Forge,add,sub,unit,mix,cross,shade,blend,GOLD,WOOD,LAMP,GLASS,IRON,CORD,CLOTH,IVORY,LACQUER,BIOLUM,VELLUM,PLANK,SMOKED,CABIN} from './forge.js';
 import {path,bezier,surface,vec,bone,night,tea,sun} from './sculpt.js';
@@ -209,9 +210,9 @@ function breather(k){
   const radius=i===1?L*.016:L*.013;
   k.joint(k,[0,0,(i-1)*L*.026],{type:'oilTap',i},j=>{
    const q=t=>[t*length,0,0];
-   j.b.tube(q(-.137),q(.987),radius*1.118,dark,IRON,16,radius*.926);
+   j.b.tube(q(-.137),q(.987),radius*1.118,dark,HOT_STEEL,16,radius*.926);
    for(const d of [.236,.522,.717,.943])j.b.tube(q(d-.041),q(d+.043),radius*1.163,gold,GOLD,16);
-   j.b.tube(q(.983),q(1),radius*1.041,paint,IRON,14);
+   j.b.tube(q(.983),q(1),radius*1.041,paint,FIRECLAY,14);
    j.b.tube(q(1),q(1.006),radius*.78,light,MOLTEN,16);
    j.b.tube(q(1.006),q(1.008),radius*.591,dark,IRON,15);
   });

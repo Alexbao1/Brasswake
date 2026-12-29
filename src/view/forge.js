@@ -37,6 +37,24 @@ export class Forge {
   const A=[x-a*c+f*s,y-b,z-a*s-f*c],B=[x+a*c+f*s,y-b,z+a*s-f*c],C=[x+a*c-f*s,y-b,z+a*s+f*c],D=[x-a*c-f*s,y-b,z-a*s+f*c];
   const H=[0,h,0],E=add(A,H),F=add(B,H),G=add(C,H),I=add(D,H);
   const low=shade(col,.77);
+  // Dress only substantial raised fittings. Leave adjoining deck slabs,
+  // wafer-thin inlays and the moving apparatus at their authored bounds.
+  if(this.dressEdges&&y>1&&h>.14&&h<1.18&&Math.min(w,d)>.16&&Math.max(w,d)<4.2&&
+    (m===WOOD||m===IRON||m===LACQUER||m===GOLD)){
+   const cut=Math.min(.033,h*.105,w*.096,d*.096);
+   const base=[A,B,C,D],edge=base.map(p=>add(p,[0,h-cut,0]));
+   const top=[E,F,G,I].map((p,i)=>add(p,[
+    cut*((i===0||i===3?1:-1)*c-(i<2?1:-1)*s),0,
+    cut*((i===0||i===3?1:-1)*s+(i<2?1:-1)*c)]));
+   const rubbed=blend(col,m===IRON?0xada999:0xe4b579,m===WOOD?.105:.055);
+   for(let i=0;i<4;i++){
+    const j=(i+1)%4;
+    this.quad(base[i],edge[i],edge[j],base[j],low,m,col,col,low);
+    this.quad(edge[i],top[i],top[j],edge[j],rubbed,m);
+   }
+   this.quad(top[0],top[3],top[2],top[1],col,m);
+   this.quad(A,B,C,D,low,m);return;
+  }
   this.quad(A,E,F,B,low,m,col,col,low);this.quad(B,F,G,C,low,m,col,col,low);
   this.quad(C,G,I,D,low,m,col,col,low);this.quad(D,I,E,A,low,m,col,col,low);
   this.quad(E,I,G,F,col,m);this.quad(A,B,C,D,low,m);
@@ -356,6 +374,7 @@ export function craftMaterial(noise,pigments){
     diffuseColor.rgb*=mix(1.,.512+1.104*silk,(k==15.?.92:.588)*farFade);
     spark+=albedo*silk*.13*farFade;
    }
+   // ship surface
    ${saltAndWear}
    vec3 laid=mix(vec3(.435,.144,.041),vec3(1.19,.762,.256),goldInk.g)*(.63+.68*tex);
    diffuseColor.rgb*=1.-goldInk.b*.48;

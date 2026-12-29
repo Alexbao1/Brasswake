@@ -1,3 +1,4 @@
+import {wetMaterial} from './wetDeck.js';
 import {attackWing,fitStrike} from './attackWing.js';
 import {shotTrace,repairWork} from './battleTraces.js';
 import {lineTrial} from './whaling.js';
@@ -150,7 +151,8 @@ export class FleetPicture{
     old.removeFromParent();old.traverse(part=>part.geometry?.dispose());small.delete(k);
    }
    if(!small.has(k)){
-    const fresh=construct(view.scene,s,view.material,unit(w,s.owner));
+    const hullMaterial=s.air?wetMaterial(view.material,view.material):view.material;
+    const fresh=construct(view.scene,s,hullMaterial,unit(w,s.owner));
     Object.assign(fresh.userData,{kind:s.kind,type:s.type,owner:s.owner,strike:s.strike===true});small.set(k,fresh);
    }
    const mesh=small.get(k);

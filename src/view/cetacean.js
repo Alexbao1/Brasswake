@@ -1,3 +1,4 @@
+import {CERAMIC} from './shipSurface.js';
 import {fitHarness} from './helmGear.js';
 import {dawnSeat} from './dawnSeat.js';
 import {casemate} from './casemate.js';
@@ -171,7 +172,7 @@ function saddle(k,f){
   const a=.733+(t*1.487-.444)*margin;
   return vamp(x,a,.081+.947*margin+.161*wave(t));
  };
- surface(b,near?67:35,near?21:11,bed,(u,v)=>blend(harness,deep,.19+.56*v),LACQUER);
+ surface(b,near?67:35,near?21:11,bed,(u,v)=>blend(harness,deep,.19+.56*v),CERAMIC);
  for(const t of [.962,1])band(b,44,i=>bed(i,t),A*.093,t===1?gold:light,t===1?GOLD:BIOLUM,5);
  const superstructure=(x,a,e=0)=>vamp(x,a,1.22+e);
  // Each skin plate fans out from a spine pin to two recoil posts.
@@ -213,7 +214,7 @@ function saddle(k,f){
     const o=theta+(v-.5)*(.526-.193*scallop);
     return vamp(x,o,1.267+.198*wave(v)*wave(u)+r);
    };
-   surface(b,N,near?10:5,brace,(u,v)=>shade(blend(harness,0x130f26,.57*wave(u)),.59+.273*wave(v)),LACQUER);
+   surface(b,N,near?10:5,brace,(u,v)=>shade(blend(harness,0x130f26,.57*wave(u)),.59+.273*wave(v)),CERAMIC);
    if(row===1){
     const lip=(u,t)=>brace(u,.047+t*.113,.134+.126*wave(t));
     surface(b,N,4,lip,(u,t)=>blend(ivory,0x8e503a,.27*t),IVORY);

@@ -193,6 +193,7 @@ export function armillary(b,p,r,col=G,detail=1,tilt=.5){
 export function kit(v,material,lod){
  const s=stats(v),type=s.frame,C=regalia(v),L=s.length,B=s.beam,H=s.deck;
  const b=new Forge(type,lod,true),group=new T.Group(),mechanics=[],batteries=[];
+ b.dressEdges=lod===0;
  const lines=new Forge('running lines',lod,true);
  // The drive is part of the fitted vessel, not the class portrait. Restoring
  // the working engine must bring the original fittings back on the same hull.

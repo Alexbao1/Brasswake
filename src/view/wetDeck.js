@@ -1,3 +1,4 @@
+import {finishShipShader} from './shipSurface.js';
 import {Vector3,Vector4} from 'three';
 import {clamp,smooth} from '../math.js';
 
@@ -106,12 +107,13 @@ export const rainFilm=`
 `;
 const deck=`
  float filmCover=0.,filmPool=0.,filmWave=0.,deckFoam=0.;
- if((wetDeck.x>.0||washFront.w>0.) && (k==0.||k==2.||k==6.||k==12.||k==13.||(k==14.&&washFront.w>0.)||k==18.||k==28.)){
+ if((wetDeck.x>.0||washFront.w>0.) && (k==32.||k==0.||k==2.||k==6.||k==12.||k==13.||(k==14.&&washFront.w>0.)||k==18.||k==28.)){
   float upward=inverseTransformDirection(normal,viewMatrix).y;
   float level=smoothstep(.82,.994,upward);
   // WOOD and PLANK run along local X. Reuse the grain already sampled by
   // the hull material to break up the edges of longer, low-lying patches.
   bool timber=k==2.||k==13.;
+  timber=timber||boards;
   float pores=texture2D(patina,vLocal.xz*vec2(.064,.145)+vLocal.y*.019).b;
   float basin=pores+.18*(tex-.5);
   float coat=(k==14.?0.:wetDeck.x)*(.35+.65*smoothstep(.21,.76,basin));
@@ -170,7 +172,7 @@ export function wetMaterial(base,source){
  if(base===source&&shared.has(base))return shared.get(base);
  const mat=base===source?base.clone():source;
  const compile=source.onBeforeCompile,key=source.customProgramCacheKey();
- mat.customProgramCacheKey=()=>key+'-rain5';
+ mat.customProgramCacheKey=()=>key+'-rain5-finish1';
  mat.onBeforeCompile=(shader,renderer)=>{
   compile.call(source,shader,renderer);
   if(!shader.uniforms.certificate)return;
@@ -185,6 +187,7 @@ export function wetMaterial(base,source){
     outgoingLight+=vec3(.46,.72,.91)*(.19*filmWave+(.105+.27*facing*facing)*filmPool+.042*filmCover*facing);
     outgoingLight=mix(outgoingLight,vec3(.63,.83,.88)*(.29+min(.7,length(outgoingLight))),deckFoam*.77);
     #include <opaque_fragment>`);
+  finishShipShader(shader);
  };
  if(base===source){
   mat.userData.sharedSkin=true;

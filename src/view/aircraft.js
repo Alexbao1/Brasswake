@@ -1,3 +1,4 @@
+import {ENVELOPE} from './shipSurface.js';
 import { PI,TAU,clamp,lerp,smooth } from '../math.js';
 import { AIR_SLOTS,cradle,apiary } from '../game/flightDeck.js';
 import {Forge,add,sub,mix,unit,shade,blend,GOLD,IRON,WOOD,LAMP,GLASS,IVORY,LACQUER,CORD,SAIL,CABIN,VELLUM,SMOKED,BIOLUM} from './forge.js';
@@ -118,7 +119,7 @@ function airship(b,l,team,C,near,mid){
   const light=.5+.5*Math.cos(t*TAU);
   const fraction=clamp(.112+.823*light+.223*wave(u)-.721*(u<.212?1:0));
   return shade(blend(indigo,ruby,fraction),.73+.286*wave(u)+.134*Math.cos(11*TAU*t));
- },VELLUM,{wrapV:true,stamp:C.motif||FOLIO.branch,remap:(u,t)=>[u,1-Math.abs(2*t-1)]});
+ },ENVELOPE,{wrapV:true,stamp:C.motif||FOLIO.branch,remap:(u,t)=>[u,1-Math.abs(2*t-1)]});
  for(let i=0;i<11;i++){
   const rib=t=>balloon(t,i/11+.036*wave(t),.0036);
   welt(b,n,rib,t=>l*(.0017+.0023*wave(t)),gold,GOLD,5);

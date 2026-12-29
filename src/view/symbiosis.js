@@ -1,3 +1,4 @@
+import {CERAMIC} from './shipSurface.js';
 import {casemate} from './casemate.js';
 import {fitHarness} from './helmGear.js';
 import {sideKit} from '../game/structure.js';
@@ -14,7 +15,7 @@ const sides=[-1,1];
 
 // Each kind has its own anatomy. A station, not a socket floating above it,
 // defines the link between gun, bearing, rib and dorsal structure.
-export function mantle(v,mat,lod,colors){
+export function mantle(v,mat,lod,colors,shellKind){
  const k=kit(v,mat,lod),{b,L,B,s,C,near,mid,type}=k;
  const frame=marineFrame(s),outfit=sockets(v,s),M=L/65;
  const native=v.paint===s.trait.paint,patron=liveryOf(v);
@@ -28,7 +29,7 @@ export function mantle(v,mat,lod,colors){
  const tip=blend(edgeLight,patron?.edge||C.flag,patron?.512:native?0:.517);
  const harness=blend(enamel,patron?.dark||C.hull,patron?.713:native?.027:.369);
  const bead=blend(edge,light,.233);
- const shell={...k,...frame,outfit,M,native,patron,deep,pale,dorsal,gold,light,ivory,fin,tip,harness,bead,n:near?47:mid?26:14,m:near?26:mid?15:9};
+ const shell={...k,...frame,shellKind,outfit,M,native,patron,deep,pale,dorsal,gold,light,ivory,fin,tip,harness,bead,n:near?47:mid?26:14,m:near?26:mid?15:9};
  fitHarness(shell);
  return shell;
 }
@@ -37,7 +38,7 @@ export function body(k,pattern,ridges=()=>0){
  const xOf=u=>.5-Math.pow(1-u,1.724);
  const theta=t=>(.5-Math.abs(t-.5))*TAU;
  const p=(u,t)=>skin(xOf(u),t*TAU,M*ridges(xOf(u),theta(t)));
- surface(b,near?108:mid?56:29,near?88:mid?44:22,p,(u,t)=>pattern(xOf(u),theta(t)),FLESH,{wrapV:true,fixed:true});
+ surface(b,near?108:mid?56:29,near?88:mid?44:22,p,(u,t)=>pattern(xOf(u),theta(t)),k.shellKind??FLESH,{wrapV:true,fixed:true});
 }
 
 
@@ -63,7 +64,7 @@ export function battery(k,f,{r=.547,size=1,plate=true,rake=-.021,peak=.081,sag=.
    const angle=alpha+nv+(nv<0?q:-q)*.77;
    return p(x+h*(u-.5)+rake*arch(t)*.163,angle,1.121+.211*arch(t)+e);
   };
-  surface(b,n,m,saddle,(u,v)=>shade(blend(harness,0x0d0b28,.357+.43*arch(v)),.62+.69*arch(u)),LACQUER);
+  surface(b,n,m,saddle,(u,v)=>shade(blend(harness,0x0d0b28,.357+.43*arch(v)),.62+.69*arch(u)),CERAMIC);
   if(plate){
    const cap=(u,t,e=0)=>{
     const phi=.196+(alpha-.207-gate*.48-.219*arch(u)**.691)*t;
