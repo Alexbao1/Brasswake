@@ -1357,7 +1357,7 @@ namespace Brasswake {
                 await Click(web,"slot:1");
                 await Click(web,"fitOption:1");
                 await Check(web,"do not bypass the first voyage with an engine",
-                   "document.querySelector('.fitConfirm [data-act=equip]')?.disabled&&document.querySelector('.fitDiff').innerText.includes('外港')");
+                   "document.querySelector('.fitConfirm [data-act=equip]')?.disabled&&document.querySelector('.fitDiff .bad')?.textContent.includes('双胀蒸汽机 · 大船台 · 3 趟 / 3 港')");
                 await Snapshot(web,"yard-engine");
                 await Click(web,"resetPlan");
                 await Click(web,"go:market");
