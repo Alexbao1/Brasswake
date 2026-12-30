@@ -10,6 +10,9 @@ import {SeaState,BED_SIZE,BED_SPAN} from './seaState.js';
 import {waterAtlas} from './regionWater.js';
 import {groupShader} from './waveGroups.js';
 import {reliefGLSL} from './seaRelief.js';
+import {stormFieldGLSL,stormHeightGLSL} from './stormSwell.js';
+import {stormVarying,stormVertex,stormCaps,stormLight} from './stormCrests.js';
+import {squallHeader,squallRoot,squallTip,updateSpindrift} from './squallSea.js';
 import {waterGrid,visibleIndices} from './oceanGrid.js';
 import {ShorePrint,PRINT_SIZE} from './shoreWater.js';
 import {WeatherBank} from './weatherBank.js';
@@ -133,6 +136,8 @@ const surfaceGLSL=`
  uniform vec4 coastFrame,coastZone;
  uniform float energy,rough,onChart;
  ${reliefGLSL}
+ ${stormFieldGLSL}
+ ${stormVarying}
  ${windSlope}
  vec2 islandSpace(vec2 p){
    vec2 d=p-coastFrame.xy;
@@ -154,6 +159,7 @@ const surfaceGLSL=`
  vec2 crossSea(vec2 p){return seaX*p.x+seaZ*p.y+seaPhase+(packetWave*phaseBendShort).xy;}
 `;
 const waterVertex=surfaceGLSL+`
+ ${squallHeader}
  uniform vec2 center;
  uniform mat4 mirrorMatrix;
  uniform sampler2D regionMap;
@@ -163,7 +169,7 @@ const waterVertex=surfaceGLSL+`
  varying vec4 reflectionCoord;
  void main(){
    vec3 pos=position;
-   pos.xz+=center;
+   ${squallRoot}
    // One world-space lookup per vertex and layer. RGB is linear light,
    // A is the local wave gain or shelf width. Local scenes stay neutral.
    basin=shoal=strand=vec4(0.,0.,0.,1.);
@@ -203,6 +209,7 @@ const waterVertex=surfaceGLSL+`
    seaMask=detailMask.xy;
    vec4 low=swellHeight*swellMask*longPower(openWater)*vec4(vec3(basin.a),chop);
    vec4 high=vec4(seaHeight,windHeight)*detailMask*shortPower(openWater)*chop;
+   ${stormHeightGLSL}
    vec4 swell=low*(sw+sharp*(2.*sw*sw-1.));
    vec4 crossRise=high*(windSea+sharp*(2.*windSea*windSea-1.));
    vec4 swellGain=packetSwellGain(),chopGain=packetSeaGain();
@@ -218,10 +225,12 @@ const waterVertex=surfaceGLSL+`
    float breaking=dot(crossRise*chopGain,vec4(.65,.85,1.,1.));
    waveFace=vec4(slope,h,breaking)*swellLee;
    ${windShoulder}
+   ${stormVertex}
    pos.y=h*swellLee;
    // Carry the pressure wave on the water mesh itself. Leave only its
    // filtered normal beyond the part of the grid that can resolve it.
    pos.y+=passageHeight(passageAt(pos.xz))*(1.-smoothstep(108.,318.,d));
+   ${squallTip}
    vPosition=pos;
    reflectionCoord=mirrorMatrix*vec4(pos.x,0.,pos.z,1.);
    gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);
@@ -372,6 +381,7 @@ const surfaceProgram=(header='',coastalLight='')=>commonGLSL+surfaceGLSL+`
     vec2 sprayPattern=smoothstep(.18,.65,mottle+.38*(g.b-.5)+.25*rip);
     streak*=mix(vec2(1.),(.14+vec2(lobe,1.-lobe))*(.21+.92*sprayPattern),tips);
     float cap=max(streak.x,streak.y*.84);
+    float breakerZone=0.,windward=0.,underLip=0.,leeward=0.;
     cap*=smoothstep(.31,1.06,energy)*mix(lee*lee,.59+.41*lee,rough)*reach*(1.-smoothstep(2.2,7.,px))/(1.+.64*blur);
     if(rough>.001){
      // One breaking front per wave group. The longer swell curls its
@@ -392,6 +402,7 @@ const surfaceProgram=(header='',coastalLight='')=>commonGLSL+surfaceGLSL+`
      cap*=mix(1.,.047+1.13*trail,rough);
      float chopFoam=white*(.83+.17*lee);
      cap=max(cap,chopFoam*rough*(1.-smoothstep(.67,3.8,px))/(1.+1.35*blur));
+     ${stormCaps}
     }
     // Turbulence breaks up a real crest. It cannot create a whitecap
     // in the trough, nor draw a line where the mesh has lost that band.
@@ -488,6 +499,7 @@ ${channelLight}
     waterColor+=vec3(.017,.068,.077)*rough*front*reach*(1.-.84*night);
     vec3 steel=dot(waterColor,vec3(.23,.64,.13))*vec3(.46,.71,.92);
     waterColor=mix(waterColor,steel,rough*(.55-.24*night));
+${stormLight}
     float occlusion=max(.71*shade,max(.79*pile,.54*foot));
     waterColor*=1.-occlusion*vec3(1.04,.94,.85);
     waterColor*=1.-scour;
@@ -575,6 +587,7 @@ export class Ocean{
   this.dome.renderOrder=-999999;this.dome.frustumCulled=false;
   this.mesh=new T.Mesh(grid(),new T.ShaderMaterial({uniforms:u,vertexShader:waterVertex,fragmentShader:waterFragment,side:T.DoubleSide}));
   const chart=new SeaDepth(),shadow=scene.children.find(o=>o.isDirectionalLight&&o.castShadow)?.shadow;
+  this.waterShadow=shadow;
   depthVariant(this.mesh.material,detailedSurface(null,shadow));
   this.mesh.onBeforeRender=(renderer,scene,camera,geometry,material)=>{
    const fine=detailedSurface(renderer,shadow);
@@ -728,6 +741,7 @@ export class Ocean{
   geometry.setDrawRange(0,visibleIndices(geometry,camera,origin));
   const washSize=washSpan(focal,harbor);
   u.patchOrigin.value.set(center.x,center.z);u.washSize.value=washSize;
+  updateSpindrift(this,waterVertex,detailedSurface(null,this.waterShadow),focal);
   if(battle&&!harbor){
    if(this.sameWash(t,center,washSize,ships,reefs))return;
   }else if(this.lastWash)this.lastWash.length=0;

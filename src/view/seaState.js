@@ -4,6 +4,7 @@
 import {TAU,angle,clamp,smooth} from '../math.js';
 import {WaveGroups,packetScale} from './waveGroups.js';
 import {bands as reliefBands,exposure,shape,relief} from './seaRelief.js';
+import {stormExposure,stormPower,stormEdge,stormFilter} from './stormSwell.js';
 import {chartWater,paintCoasts,sampleWater} from './regionWater.js';
 import {shores} from '../game/archipelago.js';
 
@@ -213,12 +214,13 @@ export class SeaState{
  displacement(x,z,filter){
   const dx=x-this.origin[0],dz=z-this.origin[1],d=Math.hypot(dx,dz);
   const shoal=this.bed.at(x,z),lee=shelter(shoal),bands=this.waveBands(x,z);
-  const open=exposure(shoal,this.harbor,this.rough),chop=shape(open);
+  const storm=stormExposure(shoal,this.harbor,this.rough),soft=stormFilter(d,storm);
+  const open=exposure(shoal,this.harbor,this.rough),chop=shape(open)+stormEdge(storm,soft);
   const short=bands[1]*(1+this.rough*(1-lee));
   const packet=this.groups.sample(dx,dz,false);
   let y=0;
   for(let i=0;i<count;i++){
-   const amp=this.amp[i]*relief(i,d,open);
+   const amp=this.amp[i]*relief(i,d,open)*stormPower(i,storm,soft);
    if(!amp)continue;
    const s=Math.sin(dx*this.kx[i]+dz*this.kz[i]+this.phase[i]+packet.shift[i]);
    const crest=filter?chop*filter[i+count]:chop;
@@ -233,20 +235,24 @@ export class SeaState{
  ride(out,x,z,h,length,beam,speed=0){
   const c=Math.cos(h),s=Math.sin(h),dx=x-this.origin[0],dz=z-this.origin[1];
   const dist=Math.hypot(dx,dz),shoal=this.bed.at(x,z),sea=shelter(shoal);
-  const open=exposure(shoal,this.harbor,this.rough),chop=shape(open);
+  const storm=stormExposure(shoal,this.harbor,this.rough),soft=stormFilter(dist,storm);
+  const open=exposure(shoal,this.harbor,this.rough),chop=shape(open)+stormEdge(storm,soft);
   const bands=this.waveBands(x,z),short=bands[1]*(1+this.rough*(1-sea));
   const local=sea*(1-this.bed.inlet(x,z)*(.23+.398*this.rough));
   let y=0,pitch=0,roll=0;
   const inertia=clamp(Math.sqrt(length/62),.26,1.65);
+  // Short impacts run up the ship rather than swinging the whole deck.
+  // Slow heave still follows the same pressure field as the hull stations.
+  const responseTime=.45+.14*storm;
   const stations=smooth((length-10)/25)*exposure(shoal,this.harbor,0);
   const panel=this.panel;
   const packet=this.groups.sample(dx,dz,true);
   for(let i=0;i<count;i++){
    const kx=this.kx[i]+packet.kx[i],kz=this.kz[i]+packet.kz[i],f=c*kx+s*kz,r=c*kz-s*kx;
-   const a=this.amp[i]*relief(i,dist,open)*local*(i<3?bands[0]:short);
+   const a=this.amp[i]*relief(i,dist,open)*local*(i<3?bands[0]:short)*stormPower(i,storm,soft);
    if(!a&&!stations)continue;
    const encounter=(frequency[i]+packet.frequency[i]-speed*f)*inertia;
-   const damping=1/Math.sqrt(1+(encounter*.45)**4);
+   const damping=1/Math.sqrt(1+(encounter*responseTime)**4);
    // The centre can cross a band's outer limit while the bow is still
    // in that band. Apply each panel's own taper in displacement().
    if(stations){
@@ -279,7 +285,8 @@ export class SeaState{
   }
   out.y=y;
   out.pitch=bound(pitch,.101);
-  out.roll=bound(roll*(1.37-.17*inertia),.165);
+  // Keep breaking beams from snapping the deck over at each small crest.
+  out.roll=bound(roll*(1.37-.17*inertia)*(1-.165*storm),.165);
   out.shoal=shoal;
   return out;
  }
