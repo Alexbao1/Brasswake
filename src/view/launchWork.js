@@ -133,7 +133,10 @@ export class DeckWork{
   const source=this.source?.getWorldPosition(this.cratePos)??{...cache,y:5.763};
   const b=relative(source,base);
   const load=this.part('load',freightCase);
-  const onRaft=p<(this.mode==='pull'?.419:.41);
+  // First allocation happens after the per-frame hide pass. Only put()
+  // may show the transferred crate, once it has a real sling position.
+  load.visible=false;
+  const onRaft=p<=(this.mode==='pull'?.419:.41);
   if(this.source)this.source.visible=onRaft;
   if(this.mode==='pull')this.row(job,base,a,b,p,t,load);
   else this.reel(u,s,cache,base,a,b,post,p,t,load);

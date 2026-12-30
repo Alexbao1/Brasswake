@@ -326,56 +326,9 @@ function barge(k){
    band(b,21,t=>vertical(t,.916,f),.138*A,gold,GOLD,6);
   }
   for(let i=0;i<5;i++)band(b,11,t=>freight(i/4,t),A*(i===0||i===4?.101:.067),gold,GOLD,5);
-  jib(k,x,j);
+  // DeckWork owns the live load. Only the sailing outfit needs masts.
+  if(k.sailOnly)cargoMast(k,x,j);
  }
-}
-function jib(k,x,index){
- const {b,L,B,A,mid,near,n,deck,paint,pale,gold,dark,trim,moving}=k;
- const heel=deck(x,0),q=t=>add(heel,[0,A*t,0]);
- const tip=add(heel,[.139*L,.198*L,index?B*.159:-B*.159]);
- if(k.sailOnly)cargoMast(k,x,index,tip);
- else{
-  const arc=[q(3.241),add(q(7.598),[0,0,0]),add(tip,[-L*.09,L*.012,0]),tip];
-  const inner=[q(4.184),add(q(6.123),[.51,0,0]),add(tip,[-L*.137,-.013*L,0]),tip];
-  b.tube(q(-.379),q(1.79),A*1.399,paint,LACQUER,n,A*1.16);
-  b.tube(q(1.49),q(1.829),A*1.227,gold,GOLD,n);
-  b.tube(q(1.83),q(4.331),A*.839,dark,IRON,n);
-  for(const f of [-1,1]){
-   const a=t=>add(bezier(arc,t),[0,0,f*A*(.651-.347*t)]);
-   const d=t=>add(bezier(inner,t),[0,0,f*A*(.651-.347*t)]);
-   for(const fn of [a,d])welt(b,18,fn,t=>A*lerp(.291,.116,t),gold,GOLD,7);
-   for(let i=0;i<8;i++){
-    const p=i/8,t=(i+1)/8;
-    b.line(a(p),d(t),A*.086,gold,GOLD);
-    b.line(a(p),d(p),A*.061,paint,IRON);
-   }
-   const leg=add(q(1.873),[0,0,f*A*.79]),wheel=add(a(.289),[0,0,f*.369]);
-   stay(k,leg,a(.947),.057,.243);
-   b.tube(leg,wheel,A*.182,dark,IRON,7);
-   const w0=add(wheel,[0,0,.284*f*A]);
-   b.tube(wheel,w0,A*.917,trim,LACQUER,n);
-   b.arc(w0,[.993*A,0,0],[0,.993*A,0],0,TAU,.137*A,gold,GOLD,18);
-   if(mid)for(let i=0;i<6;i++)b.line(w0,add(w0,[.962*A*Math.cos(TAU*i/6),.962*A*Math.sin(TAU*i/6),0]),.092*A,gold,GOLD);
-   b.oval(...w0,.418*A,.418*A,.466*A,gold,GOLD,9,6);
-  }
- }
- b.oval(...tip,.461*A,.613*A,.491*A,gold,GOLD,9,6);
- const length=L*.061;
- const rope=new Forge('line',k.lod);
- for(const f of [-1,1])rope.line([0,0,f*.281],[0,-length,f*.098],.061*A,0x302235,CORD);
- moving(rope,tip,{type:'hoist',fixed:true,length,index});
- const box=new Forge('basket',k.lod),w=L*.023;
- box.box(0,-2.11*w,0,w*2.31,w*1.414,w*1.933,0xab6332,WOOD);
- for(const f of [-1,1]){
-  for(const g of [-1,1]){
-   const end=[1.17*f*w,-1.396*w,.979*g*w];
-   box.line([0,0,0],end,A*.071,dark,CORD);
-   box.line(end,add(end,[0,-1.413*w,0]),A*.124,gold,GOLD);
-  }
-  box.box(0,-w*(2.11+f*.584),0,w*2.369,.134*A,w*2.014,paint,IRON);
- }
- box.oval(0,0,0,A*.269,A*.359,A*.271,gold,GOLD,7,5);
- moving(box,add(tip,[0,-length,0]),{type:'hoist',length,index});
 }
 function courier(k){
  const {L,B,A,H,deck,rim,b,near,mid,gold,trim,paint,dark,light,pale,canvas,vane,outfit}=k;

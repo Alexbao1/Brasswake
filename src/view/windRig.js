@@ -5,16 +5,6 @@ import {add,sub,mix,blend,shade,WOOD,GOLD,CORD} from './forge.js';
 import {seasail,stay,stepMast} from './sailmaker.js';
 import {welt} from './scrollwork.js';
 import {FOLIO} from './inlay.js';
-
-function timber(k,p,q,r=.24){
- const {b,A,mid,gold}=k;
- b.tube(p,q,A*r,0x6e3a1f,WOOD,mid?9:6,A*r*.64);
- for(const u of mid?[.048,.15,.84,.957]:[.14,.94]){
-  const size=r*A*(1.16-.36*u);
-  b.tube(mix(p,q,u),mix(p,q,u+.025),size,gold,GOLD,7);
- }
-}
-
 // A rope rack and two coils occupy the footprint of the removed machinery.
 export function belayingPins(k,x){
  const {deck,b,B,A,gold,near,mid}=k;
@@ -98,17 +88,12 @@ export function foreAndAft(k,whaler=false){
  belayingPins(k,whaler?-.232:-.172);
 }
 
-// A merchantman uses its two timber cargo masts as square-rigged sail
-// stations. The moving cargo falls below the lower yard remain usable.
-export function cargoMast(k,x,i,tip){
- const {L,B,A,b,gold,deck,trim,canvas,pale,outfit}=k;
+// The two masts carry square sails and their stays even with empty holds.
+export function cargoMast(k,x,i){
+ const {L,B,deck,trim,canvas,pale,outfit}=k;
  const foot=deck(x),h=L*(i?.491:.557)*(outfit.drive===3?1.128:1);
  const top=add(foot,[-.013*L,h,0]);
  const mast=stepMast(k,foot,top,.467,{stay:x,flag:.137,wide:.0181});
- const yoke=mast(.128);
- timber(k,yoke,tip,.306);
- stay(k,mast(.412),tip,.081,.154);
- stay(k,mast(.458),tip,.057,.132);
  for(const f of [-1,1])stay(k,mast(.388),deck(x-.04,.82*f),.054,.135);
  const peak=i?deck(.429):deck(-.407);
  stay(k,top,peak,.068,.624);
