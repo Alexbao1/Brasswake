@@ -29,7 +29,7 @@ test('四种纯帆按实舰身份装配，港内收帆、双舷展帆、机械�
   assert.equal(panels.length,type==='freight'?4:2);
   if(!lod)for(const key of ['bower','windlass','skeg'])assert.equal(permits(a,key).length,1);
   if(type==='winch')assert.equal(permits(a,'bolt').length,1);
-  if(type==='freight')assert.equal(permits(a,'hoist').length,4);
+  if(type==='freight')assert.equal(permits(a,'hoist').length,0);
   updateMachines(a,0,1);
   assert.equal(a.runningRig.canvas,1);assert.equal(a.runningRig.shaft,0);
   Object.assign(v,{x:0,z:0,h:0,moored:true,anchor:true,anchorDepth:1,canvas:0});

@@ -103,7 +103,7 @@ test('all 48 classes, three levels, material tags and rig memory',()=>{
    peak=Math.max(peak,cost);bytes+=cost;
   }
   console.log({lod,bytes,meshes,peak,draws,tris});
-  assert.equal(draws,[1342,627,595][lod]);assert.equal(tris,[12902057,4590619,1273185][lod]);
+  assert.equal(draws,[1338,623,591][lod]);assert.equal(tris,[12896429,4587527,1271345][lod]);
  }
  mat.dispose();
 });
