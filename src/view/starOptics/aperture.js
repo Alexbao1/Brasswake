@@ -1,6 +1,7 @@
 import {volume} from '../skyVolume.js';
 import {printShader} from './print.js';
 import {guard} from './rays.js';
+import {pupilShader,fringe} from './pupil.js';
 
 export const vertex=/* glsl */`
 void main(){gl_Position=vec4(position.xy,0.,1.);}
@@ -55,6 +56,7 @@ uniform float radius,lightness,film,emulsion,burn;
 uniform bool reading,magnified,reduced,economy;
 ${path}
 ${printShader}
+${pupilShader}
 vec3 blurBack(vec2 uv){
  // Defocus only the world outside the eyepiece, before the 3-D fitting.
  vec2 n=vec2(1.,screen.x/screen.y)*radius*.0062/screen.x;
@@ -143,34 +145,29 @@ vec3 observe(vec2 p,float r,float pixel,float lod){
  vec2 ray=vec2(p.x,p.y*strip);
  float rim=smoothstep(.69,1.,r);
  ray*=1.+rim*rim*.041;
- // Prismatic separation exposes the whole star at the central join.
- // The SAME displacement is applied to every ray, including cloud and depth.
- vec2 index=ray-vec2(.033*(1.-emulsion),0.);
- vec2 offset=index-core.xy;
+ // The sky, the stellar point and its occulting depth share the same
+ // index ray at all film positions. No lateral displacement at the join.
+ vec2 offset=ray-core.xy;
  vec2 image=vec2(offset.x,offset.y/max(.045,jac));
- bool left=p.x<0.&&emulsion<=0.;
- vec3 c=left?direct(ray):rightGlass(index);
- if(r>.69){
-  float spread=.0037*rim;
-  vec3 red=left?direct(ray*(1.-spread)):rightGlass(index-ray*spread);
-  vec3 blue=left?direct(ray*(1.+spread)):rightGlass(index+ray*spread);
-  c.rb=mix(c.rb,vec2(red.r,blue.b),rim*.76);
+ float silver=silverArea(ray.x);
+ vec3 seaRay=vec3(0.),skyRay=vec3(0.);
+ float spread=${fringe}*rim;
+ if(silver<1.){
+  seaRay=direct(ray);
+  if(r>.69)seaRay.rb=mix(seaRay.rb,vec2(direct(ray*(1.-spread)).r,direct(ray*(1.+spread)).b),rim*.76);
  }
+ if(silver>0.||emulsion>0.){
+  skyRay=rightGlass(ray);
+  if(r>.69)skyRay.rb=mix(skyRay.rb,vec2(rightGlass(ray*(1.-spread)).r,rightGlass(ray*(1.+spread)).b),rim*.76);
+ }
+ // Approximate linear irradiance after the two objectives' separate
+ // display curves. Coefficients sum to one even at the centre of the field.
+ vec3 c=sqrt(mix(seaRay*seaRay,skyRay*skyRay,silver));
  if(emulsion>0.){
-  c=mix(c,c*vec3(.28,.31,.37)+vec3(.002,.034,.082),emulsion);
-  if(p.x<0.){
-   // Both optical paths reach the same piece of tissue. A clear band on
-   // the horizon side leaves the sea cut and any obstruction legible
-   // beneath the full cold ring, even with the prism facing astern.
-   vec3 window=direct(ray);
-   vec3 stain=max(vec3(0.),window*vec3(.54,.73,.87)-vec3(.103,.103,.093));
-   float band=(1.-smoothstep(.035,.43,abs(p.y)))*(1.-smoothstep(.55,1.,r));
-   c=mix(window,mix(c,stain,.16+.51*band),emulsion);
-  }
- }
- if(emulsion<1.){
-  c*=1.-(1.-emulsion)*.39*line(pixel*.82,p.x);
-  c+=vec3(.44,.66,.92)*(1.-emulsion)*.29*line(pixel*.60,p.x-1.08*pixel);
+  vec3 cold=skyRay*vec3(.28,.31,.37)+vec3(.002,.034,.082);
+  vec3 stain=max(vec3(0.),seaRay*vec3(.54,.73,.87)-vec3(.103,.103,.093));
+  float band=(1.-smoothstep(.035,.43,abs(p.y)))*(1.-smoothstep(.55,1.,r));
+  c=mix(c,mix(cold,stain,(1.-silver)*(.16+.51*band)),emulsion);
  }
  if(film>0.){
   vec2 f=stock(p,lod).rg;
@@ -179,13 +176,16 @@ vec3 observe(vec2 p,float r,float pixel,float lod){
   c+=fibres(p,r,f,0.,lightness)*film;
  }
  vec3 pointLight=vec3(0.);
- if(core.z>.5&&(emulsion>0.||(!left&&length(image)<.31))){
-  float pass=transmission(index);
+ if(core.z>.5&&(emulsion>0.||(silver>0.&&length(image)<.31))){
+  float pass=transmission(ray);
   if(pass>0.){
    // Sensitivity rolls off into the shadows. Thin cirrus softens a real
    // point, whereas a deck stay or opaque cloud still blocks all light.
    float signal=pow(pass,mix(.69,.43,emulsion))*smoothstep(.006,.046,pass);
-   pointLight=spark(image,pixel)*signal;
+   // In bare glass the core concentrates the light that would scatter
+   // in the tissue. Keep its halo, cloud transmission and wire independent.
+   float bare=sqrt(silver)*(1.+1.22*line(.014,length(image)));
+   pointLight=spark(image,pixel)*(signal*mix(bare,1.,emulsion));
    if(emulsion>0.){
     float r2=length(offset);
     float v=veil(offset);

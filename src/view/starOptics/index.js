@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {vertex,fragment,shutter} from './aperture.js';
 import {tissue} from './retina.js';
+import {pupilSpan} from './pupil.js';
 import {aim,clearRadius,direction,field,horizonDip,levelPlane,power,prism,projectCore,unit} from './rays.js';
 
 const sameSurface=()=>{};
@@ -123,13 +124,13 @@ export function createStarOptics(view){
      const clear=Math.min(k,u.magnifier.value>8.?.000039:.000067);
      sky.fogK.value=clear+(k-clear)*Math.max(u.fogCover.value,unit((sky.cloud?.value-.30)/.28));
     }
-    left.scissorTest=true;left.scissor.set(0,0,Math.ceil(left.width*.53),left.height);
+    left.scissorTest=true;left.scissor.set(0,0,pupilSpan(left.width),left.height);
     r.setRenderTarget(left);r.render(scene,direct);
     if(k>0)sky.fogK.value=k;
    }
-   // The upper ray needs the whole field only when the shutter opens.
+   // A wet membrane sees the ring across the whole field, even during fitting.
    right.scissorTest=!u.emulsion.value;
-   const start=Math.floor(right.width*.45);
+   const start=right.width-pupilSpan(right.width);
    right.scissor.set(start,0,right.width-start,right.height);
    const m=index.matrixWorld.elements;
    if(water&&index.position.y>7&&-m[9]>(Math.abs(m[1])+Math.abs(m[5]))/index.projectionMatrix.elements[5]+.04)

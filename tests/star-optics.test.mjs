@@ -4,6 +4,7 @@ import * as T from 'three';
 import {createStarOptics} from '../src/view/starOptics/index.js';
 import {aim,clearRadius,direction,field,guard,horizonDip,levelPlane,projectCore} from '../src/view/starOptics/rays.js';
 import {tissue} from '../src/view/starOptics/retina.js';
+import {pupilSpan} from '../src/view/starOptics/pupil.js';
 
 const D=Math.PI/180,H=35+8/60,Q=59+52/60+44/3600;
 const base={mode:'sight',mount:1,pitch:0,roll:0,yaw:0,alt:H,starH:H,ring:Q,thread:0,
@@ -40,7 +41,8 @@ function scene(quality=2){
     if(water.visible)water.onBeforeRender();
     sky.heightPixels.value=883;
     const pass=state.target.depthTexture?'mirror':'direct';
-    writes.push({pass,camera:c.clone(),target:state.target,fog:sky.fogK.value,water:water.visible});
+    writes.push({pass,camera:c.clone(),target:state.target,fog:sky.fogK.value,water:water.visible,
+     clip:state.target.scissorTest?state.target.scissor.toArray():null});
     if(pass===state.fail)throw Error('光路失效');
    }else if(state.target?.width===1){
     if(state.fail==='cell')throw Error('光路失效');
@@ -113,6 +115,32 @@ test('棱镜只改变直视路，装膜仍能比海平面，换港不改变指�
   assert.deepEqual(ray[0],ray[i]);assert.deepEqual(path[0],path[i]);
  }
  optics.dispose();
+});
+
+test('叠像 · 两个物镜同时覆盖中带，装膜全幅显环，拆膜缩回，渲染目标不重建',()=>{
+ for(const tier of [0,1,2,3]){
+  const {draw,optics,writes,state,captures}=scene(tier);
+  let a,b;
+  for(const film of [0,.0001,.25,.75,1,.5,0]){
+   const u=draw({film,zoom:16,prism:180,yaw:.04732817638154074,alt:35-2/3600,starH:34.99957258774278});
+   const [left,right]=writes.slice(-2);
+   a??=left.target;b??=right.target;
+   assert.equal(left.target,a);assert.equal(right.target,b);
+   const w=a.width,span=pupilSpan(w);
+   assert.ok(span>w*.65&&span<w*.71);
+   assert.deepEqual(left.clip,[0,0,span,w]);
+   assert.deepEqual(right.clip,film===0?[w-span,0,span,w]:null);
+   near(u.core.value.x,-.05168928673204904);
+   near(u.core.value.y,.0001830928480480347);
+   assert.equal(u.emulsion.value,film);
+   assert.equal(optics.canExpose(),film===1);
+  }
+  assert.equal(state.reads,1);assert.equal(writes.length,14);assert.equal(captures.length,7);
+  draw({film:0,zoom:1});
+  assert.equal(writes.length,15);assert.equal(writes.at(-1).pass,'mirror');
+  draw({mode:'plate',zoom:16});assert.equal(writes.length,15);
+  optics.dispose();
+ }
 });
 
 test('高倍水准丝只响应仪器仰角、滚转及视场，方位、装膜、星高、海床、指标均不能移动零面',()=>{
