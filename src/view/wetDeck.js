@@ -107,7 +107,10 @@ export const rainFilm=`
  float dropRing(vec2 p){
   if(wetDeck.y<=0.)return 0.;
   vec2 cell=floor(p);
-  float cycle=wetDeck.z*1.65+dot(cell,vec2(.381,.723));
+  // Independent impact times avoid diagonal trains of neighbouring drops.
+  vec3 jitter=fract(cell.xyx*vec3(.1031,.1030,.0973));
+  jitter+=dot(jitter,jitter.yzx+33.33);
+  float cycle=wetDeck.z*1.65+fract((jitter.x+jitter.y)*jitter.z);
   float phase=fract(cycle);
   vec3 seed=fract(vec3(cell,floor(cycle))*vec3(.1031,.103,.0973));
   seed+=dot(seed,seed.yzx+33.33);
@@ -124,7 +127,7 @@ export const rainFilm=`
  }
 `;
 const deck=`
- float filmCover=0.,filmPool=0.,filmWave=0.,deckFoam=0.;
+ float filmCover=0.,filmPool=0.,filmWave=0.,deckFoam=0.,filmTint=1.;
  if((wetDeck.x>.0||washFront.w>0.||rainRoom.w>.01) && (k==32.||k==0.||k==2.||k==6.||k==12.||k==13.||(k==14.&&washFront.w>0.)||k==18.||k==28.)){
   float shelter=0.,lee=0.,gutter=0.;
   if(rainRoom.x>.5){
@@ -163,12 +166,6 @@ const deck=`
    filmCover=max(filmCover,runoff);
    filmWave+=.77*runoff;
   }
-  if(timber&&level>.1){
-   // Thin rivulets fan out from the crown to both rails.
-   float drain=abs(vLocal.z)*.52-wetDeck.z*.82+pores*.41;
-   float stream=smoothstep(.68,.99,fract(drain))*(1.-smoothstep(.96,1.,fract(drain)));
-   filmWave+=stream*filmPool*(.24+.62*wetDeck.y);
-  }
   if(washFront.w>0.&&upward>.38){
     vec2 delta=cameraPosition.xz-(vec4(vViewPosition,0.)*viewMatrix).xz-washPose.xy;
     vec2 uv=vec2(dot(delta,washPose.zw),dot(delta,vec2(-washPose.w,washPose.z)))/washFront.xy;
@@ -194,14 +191,10 @@ const deck=`
     filmWave+=sheet*(.44+1.8*lips+1.13*outflow);
   }
   if(gutter>0.&&level>.05){
-   // Shallow residual tongues skirt the covered holds towards the ladder.
+   // Residual water settles in the grain. Only the crest makes foam.
    float gather=level*gutter*(.69+lee*.51)*rainRoom.w;
-   float tongue=pores+.11*sin(vLocal.x*1.7+abs(vLocal.z)*3.2+wetDeck.z*2.7);
-   float pool=gather*smoothstep(.21,.64,tongue);
-   filmPool=max(filmPool,pool);
+   filmPool=max(filmPool,gather*smoothstep(.36,.74,basin));
    filmCover=max(filmCover,gather);
-   deckFoam=max(deckFoam,.38*pool*(1.-smoothstep(.48,.73,tongue)));
-   filmWave+=pool*.58;
   }
   float exposed=1.-shelter;
   filmCover*=exposed;
@@ -215,8 +208,9 @@ const deck=`
   }
   // Leave dry grain between reflective pores. A uniformly polished film
   // would reflect the entire overcast sky across the topsides.
-  filmPool*=.44+.34*smoothstep(.56,.82,basin);
-  float wetRough=(timber?.34:.39)-.09*filmPool;
+  filmPool*=timber?.32+.32*smoothstep(.56,.82,basin):.44+.34*smoothstep(.56,.82,basin);
+  if(timber)filmTint=.35;
+  float wetRough=.39-.09*filmPool;
   roughnessFactor=mix(roughnessFactor,min(roughnessFactor,wetRough),min(.84,.72*filmCover+.33*filmPool));
   diffuseColor.rgb*=1.-(timber?.39:.23)*filmCover-.16*filmPool;
  }
@@ -227,7 +221,7 @@ export function wetMaterial(base,source){
  const mat=base===source?base.clone():source;
  const rigHeight=rigViewport(mat);
  const compile=source.onBeforeCompile,key=source.customProgramCacheKey();
- mat.customProgramCacheKey=()=>key+'-rain7-finish2';
+ mat.customProgramCacheKey=()=>key+'-rain8-finish2';
  mat.onBeforeCompile=(shader,renderer)=>{
   compile.call(source,shader,renderer);
   if(!shader.uniforms.certificate)return;
@@ -240,7 +234,7 @@ export function wetMaterial(base,source){
   shader.fragmentShader='uniform vec4 washPose,washFront;uniform float washSide;\n'+shelterCode+rainFilm+shader.fragmentShader
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+deck)
    .replace('#include <opaque_fragment>',`
-    outgoingLight+=vec3(.46,.72,.91)*(.061*filmWave+(.026+.11*facing*facing)*filmPool+.016*filmCover*facing);
+    outgoingLight+=vec3(.46,.72,.91)*(.061*filmWave+filmTint*((.026+.11*facing*facing)*filmPool+.016*filmCover*facing));
     outgoingLight=mix(outgoingLight,vec3(.63,.83,.88)*(.29+min(.7,length(outgoingLight))),deckFoam*.77);
     #include <opaque_fragment>`);
   finishShipShader(shader);
