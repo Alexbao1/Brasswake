@@ -81,7 +81,8 @@ test('48 hulls, all levels, including non-interchangeable special surfaces',()=>
   if(r.type==='hive')assert.ok(!r.kinds[14]&&!r.kinds[15]);
   for(const id of special[r.type]??[])assert.ok(r.kinds[id],r.type+'/'+r.lod+' '+id);
  }
- for(const [lod,count,tris] of [[0,1342,12876329],[1,627,4611823],[2,595,1279989]]){
+ // The two idle davits and their cargo no longer contribute four draw groups.
+ for(const [lod,count,tris] of [[0,1338,12876329],[1,623,4611823],[2,591,1279989]]){
   const group=rows.filter(r=>r.lod===lod);
   assert.equal(group.length,48);
   assert.equal(group.reduce((n,r)=>n+r.draws,0),count);
