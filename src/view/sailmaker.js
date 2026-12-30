@@ -67,7 +67,7 @@ export function seasail(k,opts){
  const station=opts.pin||loft(.5),piece=stiff?b:new Forge('silk',k.lod);
  const relative=p=>stiff?p:sub(p,station);
  const point=(t,v)=>relative(skin(t,v));
- const main=opts.patched??(opts.style==='gaff');
+ const main=opts.mainSail??(opts.style==='gaff');
  const working=k.C.working;
  const paint=(u,v)=>{
   const fold=.105*Math.cos(u*TAU*ribs+v*1.762);

@@ -103,7 +103,7 @@ export function cargoMast(k,x,i){
   const pin=mast(v),span=B*(j?.822:1.098)*(i?.94:1);
   const P=(y,z,u=0)=>add(mast(y),[u*B,0,z*span]);
   const sail=seasail(k,{
-   pin,slide:sub(mast(v-(j?.067:.016)),pin),style:'square',patched:!j,crossyard:true,sweep:.679,furlTilt:0,
+   pin,slide:sub(mast(v-(j?.067:.016)),pin),style:'square',mainSail:!j,crossyard:true,sweep:.679,furlTilt:0,
    crest:[P(v-.026,-1),P(v+.024,0),P(v-.026,1)],
    after:[P(low,-.869,.077),P(low-.038,-.552,.069),P(low+.004,0,.112)],
    forward:[P(low+.004,0,.112),P(low-.038,.552,.069),P(low,.869,.077)],

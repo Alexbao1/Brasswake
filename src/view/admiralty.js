@@ -15,7 +15,6 @@ import { FOLIO } from './inlay.js';
 import { lineRig } from './lineRig.js';
 import { lantern,grate,deckRail,capstan,porthole,crownGallery } from './deckwork.js';
 
-import { cleats } from './workingFinish.js';
 const bell=t=>Math.max(0,Math.sin(t*PI));
 const soot=0x14172c;
 const timbers={
@@ -98,8 +97,7 @@ export function lineShip(v,material,lod=0){
   }
   // The chisel bow retakes the topside just beyond the last port. A second,
   // inverted scroll grows out of the stern rather than a decorative figure glued to it.
-  if(C.working)cleats(params,f);
-  else for(const end of [-1,1]){
+  if(!C.working)for(const end of [-1,1]){
    const from=end<0?-.493:.496,to=end<0?-.365:.361;
    const style=({swift:FOLIO.branch,freight:FOLIO.ginkgo,clipper:FOLIO.branch,heron:FOLIO.feather,crown:FOLIO.wreath,vigil:FOLIO.storm})[type]||FOLIO.ginkgo;
    const cheek=(u,v,q=0)=>{

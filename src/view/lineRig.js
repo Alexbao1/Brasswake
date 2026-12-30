@@ -79,7 +79,7 @@ function iris(k){
   const lower=[clew,wing(x0+w*.619,y0-.091,.111*f),wing(x1-w*.226,y1+.052,.043*f),nose];
   const mast=j?dStep:aStep,pin=mast(.757);
   const s=seasail(k,{crest,after,forward:lower,knee:.506,bulge:B*(j?.281:.362),side:f,phase:j*.716,
-    pin,style:'iris',patched:!j,slide:sub(mast(.634),pin),sweep:k.sailOnly&&j?.202:undefined,
+    pin,style:'iris',mainSail:!j,slide:sub(mast(.634),pin),sweep:k.sailOnly&&j?.202:undefined,
     spar:(cloth,upper)=>blade(cloth,[[0,0,0],upper(.441),upper(.13),upper(0)],j?.216*A:.276*A,gold,GOLD,mid?16:8,6,.052*A),
     splay:j?-.197:.243,weight:j?.129:.173,stamp:C.motif||FOLIO.bouquet,
     color:(u,t)=>{

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {weathering} from '../game/keel.js';
 import {isWorkboat} from '../game/workboat.js';
-import {wearFunctions,wearShader} from './canvasWear.js';
+import {wearShader} from './canvasWear.js';
 
 // One material for a whole vessel, with the same program as the harbour.
 // UVs live in keel coordinates. Roll, mast movement, repainting and camera
@@ -11,11 +11,11 @@ export function launchMaterial(base,v,s){
  if(!base?.isMeshStandardMaterial||(!v.keel&&!working))return base;
  const mat=base.clone(),stamp=v.keel?.pattern??0;
  const grain=new T.Vector4(v.keel?weathering(v):0,stamp%100/100,Math.floor(stamp/100)*.01,s.length);
- mat.customProgramCacheKey=working?()=>base.customProgramCacheKey()+'-hemp1':base.customProgramCacheKey;
+ mat.customProgramCacheKey=working?()=>base.customProgramCacheKey()+'-hemp2':base.customProgramCacheKey;
  mat.onBeforeCompile=shader=>{
   base.onBeforeCompile(shader);
   if(working){
-   shader.fragmentShader=wearFunctions+shader.fragmentShader.replace('// ship surface',wearShader+'\n   // ship surface');
+   shader.fragmentShader=shader.fragmentShader.replace('// ship surface',wearShader+'\n   // ship surface');
   }
   shader.uniforms.certificate.value=grain;
  };

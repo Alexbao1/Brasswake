@@ -12,7 +12,7 @@ import {lantern,grate,capstan,deckRail,porthole,deckhouse,crownGallery,stack} fr
 import {stay,stepMast,pennon,pennantStaff} from './sailmaker.js';
 import {wheel,drum,goose} from './hoists.js';
 import {foreAndAft} from './windRig.js';
-import { doghouse,spareStores,cleats } from './workingFinish.js';
+import { doghouse,spareStores } from './workingFinish.js';
 const schemes={
  winch:[0x082d62,0x048eaa,0xfff2c5,0x75efe8],
  dock:[0xffedbd,0x2ea987,0xfff4d7,0x55ffe8,0xbce4db,0xe03724,0xd78a31],
@@ -35,7 +35,7 @@ function winch(k){
  ends(k);
  for(const f of sides){
   plating(k,f,{walk:[.238,.632],edge:k.C.working?trim:pale,shaft:-.291,boat:-.377});
-  if(k.C.working){cleats(k,f);continue}
+  if(k.C.working)continue;
   const cheek=scallop(k,f,{end:.187,sink:.011,rake:1.791,stamp:FOLIO.branch});
   scallop(k,f,{start:-.492,end:-.262,sink:.03,stamp:FOLIO.storm,flare:.713});
   // A continuous chine leads the eye from the cable fairing to the foot of the bow.

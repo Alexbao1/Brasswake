@@ -105,18 +105,3 @@ export function spareStores(k,x,t,size=1){
  for(const y of [.16,1.344])b.tube(at(2.14,y,0),at(2.14,y+.143,0),.761*a,0x353431,IRON,near?12:7);
  if(near)for(let i=0;i<3;i++)b.arc(at(-.06,1.546+i*.073,0),[.71*a,0,0],[0,0,.546*a],0,2*Math.PI,.061*a,0xbe985b,CORD,14);
 }
-
-// An overlapping repair strake at the stem and one aft. Follow the actual
-// hull instead of a flat decal so both sides still read correctly close up.
-export function cleats(k,f){
- const {b,A,section,mid,near}=k;
- if(!mid)return;
- for(const [x,y,span] of [[-.413,.539,.041],[.414,.476,.034]]){
-  const r=(t,u)=>section(x+t*span,f,y+.041*t+u*.061,A*.193);
-  for(let n=0;n<6;n++){
-   const l=n/3-1,h=l+1/3;
-   b.quad(r(l,-1),r(h,-1),r(h,1),r(l,1),0x9c7249,WOOD);
-  }
-  if(near)for(const d of [-.857,.857])for(const s of [-.51,.51])b.oval(...r(d,s),.066*A,.072*A,.081*A,0x342f29,IRON,5,3);
- }
-}
