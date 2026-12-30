@@ -30,6 +30,19 @@ function deposit(choice=0){
 import {inkScenes} from './Scenes110.mjs';
 const scenes={
  ...inkScenes,
+ // Use a moving ship inside the same front as the original stationary test.
+ // Start the sails and reach speed through the normal convoy update.
+ 'ink-wash'(){
+  const v=beginning(32),{c,n,lead}=v;
+  c.firstRun.lesson='skip';n.guide=false;n.viewMode='chart';n.time=746;
+  const q=movingFront(fronts[11],c.day,780);
+  Object.assign(lead,{x:q.x+28,z:q.z-140,h:1.63});
+  holdCourse(n,lead.h);
+  const anchor=toggleAnchor(n);if(anchor)throw Error(anchor);
+  v.step(4);const sail=drive(n,2);if(sail)throw Error(sail);v.step(30);
+  if(n.report||n.anchor!=='up'||lead.speed<3||weatherField(c).zone?.kind!=='wind')throw Error('missing squall run');
+  return c;
+ },
  // Pre-existing auto slot for the real new-story confirmation.
  strike(){return beginning().c},
  legacy(){

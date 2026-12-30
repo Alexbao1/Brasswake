@@ -190,6 +190,30 @@ namespace Brasswake {
             await DragWater(web,-665,-19);
             await BayFrames(web,65);await Snapshot(web,key+"-stays");
         }
+        // Follow an actual run in the rain, then inspect a frozen wave from both sides.
+        private static async Task RainPass(CoreWebView2 web,string key) {
+            await Check(web,"watch under way","(()=>{const b=document.querySelector('#navPaused button');if(b)b.click();return true})()");
+            await WaitForCondition(web,"time is running","!document.querySelector('#navPaused button')");
+            await Check(web,"stern quarter at minimum chart distance","(()=>{const el=document.getElementById('water');"+
+                "for(const deltaY of [-375,-120])el.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,deltaY}));return true})()");
+            await DragWater(web,154,-41);
+            await BayFrames(web,120);
+            await Snapshot(web,key);
+            await Snapshot(web,key+"-next",950);
+            await Snapshot(web,key+"-run",1350);
+            await Click(web,"nav:pause");await WaitFor(web,"#navPaused button");
+            await Snapshot(web,key+"-pause",330);
+            await BayOverhead(web,key);
+            await DragWater(web,-545,0);
+            await Snapshot(web,key+"-other",610);
+            await BayQuality(web,1);await BayFrames(web,40);
+            await Snapshot(web,key+"-balanced");
+            await BayQuality(web,2);await BayFrames(web,40);
+            await Check(web,"rain inspection remains paused","!!document.querySelector('#navPaused button')");
+            await Click(web,"nav:pause");
+            await WaitForCondition(web,"rain inspection resumes","!document.querySelector('#navPaused button')");
+            await Snapshot(web,key+"-resume",1240);
+        }
         private static async Task InkScene(CoreWebView2 web,SaveSlots files,Action<int,int> resize,string key) {
             bool small=key=="m19-ink-shop"||key=="m19-ink-lens"||key=="m19-ink-south";
             if(key=="m19-ink-bay")resize(2504,1360);
@@ -211,6 +235,7 @@ namespace Brasswake {
                 else {
                     await WaitFor(web,"#voyage .woodwheel");await Task.Delay(1250);
                     if(key=="m19-ink-bay")await FirstAnchorage(web,key);
+                    else if(key=="m19-ink-wash")await RainPass(web,key);
                     else if(key=="m19-ink-room"){
                         await Click(web,"nav:walk");await WaitFor(web,"#voyage[data-walk=yes]");
                         await Snapshot(web,key,680);
