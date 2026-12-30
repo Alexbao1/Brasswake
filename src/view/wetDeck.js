@@ -1,3 +1,5 @@
+import {updateDrain,hideDrain} from './deckDrain.js';
+import {shelterUniforms,updateShelter,shelterCode} from './rainShelter.js';
 import {rigViewport,filterRig} from './rigFilter.js';
 import {finishShipShader} from './shipSurface.js';
 import {Vector3,Vector4} from 'three';
@@ -7,7 +9,7 @@ import {clamp,smooth} from '../math.js';
 const reservoirs=new WeakMap(),shared=new WeakMap();
 const washes=new WeakMap();
 function washState(base){
- if(!washes.has(base))washes.set(base,{pose:new Vector4(),front:new Vector4(),entry:{value:0},age:10});
+ if(!washes.has(base))washes.set(base,{room:shelterUniforms(),pose:new Vector4(),front:new Vector4(),entry:{value:0},age:10});
  return washes.get(base);
 }
 
@@ -17,14 +19,22 @@ export function updateDeckWash(view,dt){
  const state=washState(view.material),f=state.front;
  const n=view.hoistVoyage,ship=n&&view.ships.get(n.fleet?.[0]?.id);
  const sea=view.ocean.surface;
+ updateShelter(state.room,view,ship);
  if(!ship||view.deckWash===false||ship.v.disabled||sea?.t==null||view.ocean.bank?.reducedMotion){
-  f.w=0;state.age=10;state.ship=null;return;
+  hideDrain(state.ship);f.w=0;state.age=10;state.ship=null;return;
  }
- if(state.ship!==ship){state.age=10;state.ship=ship;f.w=0}
+ if(state.ship!==ship){hideDrain(state.ship);state.age=10;state.force=0;state.tail=0;state.puddle=0;state.ship=ship;f.w=0}
  const {x,z,h,length,beam,model,s}=ship,c=Math.cos(h),a=Math.sin(h);
  const step=view.ocean.waterDelta?.(dt)??dt;
- if(!(step>0))return;
+ const wet=wetUniform(view.material).value;
+ state.room.rainRoom.value.w=state.puddle||0;
+ if(!(step>0)){
+  updateDrain(state,view,wet.x*wet.y);
+  return;
+ }
  state.age+=step;
+ state.tailAge=(state.tailAge||0)+step;
+ state.puddle*=Math.exp(-step/3.8);
  const bow=length*.425;
  if(state.age>2.4||state.age<.55){
   const bx=x+c*bow,bz=z+a*bow,r=beam*.29;
@@ -36,11 +46,18 @@ export function updateDeckWash(view,dt){
   const force=smooth((lift/s.deck+.18*run-.32+.095*chop)/.40);
   if(state.age>=.55||force>state.force)state.side=port>star?-1:1;
   if(state.age<.55)state.force=Math.max(state.force,force);
-  else if(force>.1){state.age=0;state.force=force}
+  else if(force>.1){
+   state.tail=state.age<4.6?state.force:0;
+   state.tailAge=state.age;
+   state.age=0;state.force=force;
+  }
  }
+ state.puddle=Math.max(state.puddle,state.force*smooth((state.age-.71)/1.12)*(1-smooth((state.age-2)/.7)));
+ state.room.rainRoom.value.w=state.puddle;
  state.pose.set(x,z,c,a);
  state.entry.value=state.side||0;
  f.set(length,beam,state.age,state.age<2.4?state.force*smooth(state.age/.18)*(1-smooth((state.age-1.1)/1.3)):0);
+ updateDrain(state,view,wet.x*wet.y);
 }
 const foam=[.72,.88,.94];
 // Same crest clock as the material. A short fan rises at the cutwater,
@@ -108,7 +125,24 @@ export const rainFilm=`
 `;
 const deck=`
  float filmCover=0.,filmPool=0.,filmWave=0.,deckFoam=0.;
- if((wetDeck.x>.0||washFront.w>0.) && (k==32.||k==0.||k==2.||k==6.||k==12.||k==13.||(k==14.&&washFront.w>0.)||k==18.||k==28.)){
+ if((wetDeck.x>.0||washFront.w>0.||rainRoom.w>.01) && (k==32.||k==0.||k==2.||k==6.||k==12.||k==13.||(k==14.&&washFront.w>0.)||k==18.||k==28.)){
+  float shelter=0.,lee=0.,gutter=0.;
+  if(rainRoom.x>.5){
+   vec3 hullPoint=(rainHull*vec4(cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz,1.)).xyz;
+   shelter=roomCover(hullPoint);
+   if(abs(hullPoint.x)<33.&&abs(hullPoint.z)<7.2){
+    lee=clamp(rainRoom.z*hullPoint.z,-.55,.55);
+    // Cloth shoulders and the after bulkhead catch the first rain.
+    float rail=abs(hullPoint.z);
+    float track=smoothstep(2.74,3.57,rail)*(1.-smoothstep(6.4,7.,rail));
+    gutter=track*smoothstep(5.8,6.5,hullPoint.y)*(1.-smoothstep(7.5,8.9,hullPoint.y))
+      *smoothstep(-15.,-8.,hullPoint.x)*(1.-smoothstep(18.,24.,hullPoint.x));
+    float leeWall=1.-smoothstep(-16.97,-15.4,hullPoint.x);
+    float underCanvas=(1.-smoothstep(2.8,3.7,abs(hullPoint.z)))*(1.-smoothstep(7.2,8.15,hullPoint.y))
+      *max(1.-smoothstep(6.,7.,abs(hullPoint.x-1.25)),1.-smoothstep(6.,7.,abs(hullPoint.x-16.5)));
+    shelter=max(shelter,max(.88*underCanvas,.43*leeWall*(1.-smoothstep(4.,4.8,abs(hullPoint.z)))*(1.-smoothstep(9.,9.6,hullPoint.y))));
+   }
+  }
   float upward=inverseTransformDirection(normal,viewMatrix).y;
   float level=smoothstep(.82,.994,upward);
   // WOOD and PLANK run along local X. Reuse the grain already sampled by
@@ -159,12 +193,31 @@ const deck=`
     deckFoam=sheet*clamp((.39+1.19*lace)*(.22+.94*lips+.81*outflow),0.,1.);
     filmWave+=sheet*(.44+1.8*lips+1.13*outflow);
   }
+  if(gutter>0.&&level>.05){
+   // Shallow residual tongues skirt the covered holds towards the ladder.
+   float gather=level*gutter*(.69+lee*.51)*rainRoom.w;
+   float tongue=pores+.11*sin(vLocal.x*1.7+abs(vLocal.z)*3.2+wetDeck.z*2.7);
+   float pool=gather*smoothstep(.21,.64,tongue);
+   filmPool=max(filmPool,pool);
+   filmCover=max(filmCover,gather);
+   deckFoam=max(deckFoam,.38*pool*(1.-smoothstep(.48,.73,tongue)));
+   filmWave+=pool*.58;
+  }
+  float exposed=1.-shelter;
+  filmCover*=exposed;
+  filmPool=min(1.,filmPool*exposed*exposed*(1.+.35*lee));
+  filmWave*=exposed;
+  deckFoam*=exposed;
   if(timber&&wetDeck.y>0.){
    vec2 cellUV=vLocal.xz*1.46;
    float closeRain=1.-smoothstep(.04,.17,length(fwidth(cellUV)));
    if(filmPool>.025&&closeRain>0.)filmWave=dropRing(cellUV)*closeRain*filmPool+filmWave;
   }
-  roughnessFactor=mix(roughnessFactor,min(roughnessFactor,.19),min(1.,filmCover+.48*filmPool));
+  // Leave dry grain between reflective pores. A uniformly polished film
+  // would reflect the entire overcast sky across the topsides.
+  filmPool*=.44+.34*smoothstep(.56,.82,basin);
+  float wetRough=(timber?.34:.39)-.09*filmPool;
+  roughnessFactor=mix(roughnessFactor,min(roughnessFactor,wetRough),min(.84,.72*filmCover+.33*filmPool));
   diffuseColor.rgb*=1.-(timber?.39:.23)*filmCover-.16*filmPool;
  }
 `;
@@ -174,19 +227,20 @@ export function wetMaterial(base,source){
  const mat=base===source?base.clone():source;
  const rigHeight=rigViewport(mat);
  const compile=source.onBeforeCompile,key=source.customProgramCacheKey();
- mat.customProgramCacheKey=()=>key+'-rain5-finish2';
+ mat.customProgramCacheKey=()=>key+'-rain7-finish2';
  mat.onBeforeCompile=(shader,renderer)=>{
   compile.call(source,shader,renderer);
   if(!shader.uniforms.certificate)return;
   shader.uniforms.wetDeck=wetUniform(base);
   const wash=washState(base);
+  Object.assign(shader.uniforms,wash.room);
   shader.uniforms.washPose={value:wash.pose};
   shader.uniforms.washFront={value:wash.front};
   shader.uniforms.washSide=wash.entry;
-  shader.fragmentShader='uniform vec4 washPose,washFront;uniform float washSide;\n'+rainFilm+shader.fragmentShader
+  shader.fragmentShader='uniform vec4 washPose,washFront;uniform float washSide;\n'+shelterCode+rainFilm+shader.fragmentShader
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+deck)
    .replace('#include <opaque_fragment>',`
-    outgoingLight+=vec3(.46,.72,.91)*(.19*filmWave+(.105+.27*facing*facing)*filmPool+.042*filmCover*facing);
+    outgoingLight+=vec3(.46,.72,.91)*(.061*filmWave+(.026+.11*facing*facing)*filmPool+.016*filmCover*facing);
     outgoingLight=mix(outgoingLight,vec3(.63,.83,.88)*(.29+min(.7,length(outgoingLight))),deckFoam*.77);
     #include <opaque_fragment>`);
   finishShipShader(shader);
