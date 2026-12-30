@@ -42,7 +42,7 @@ export const dockTabs=[['status','编队'],['fit','改装'],['relics','珍藏'],
 export const displayTitle=(s,category=editionOf(s).name)=>`<div class="eyebrow">舰型 ${pad2(s.index+1)}　·　${esc(category)}</div><h1>${nativeType(s)} <small>${s.role}</small></h1>`;
 const sailNotes={
  swift:'试航那天，引水师把茶壶留在了岸上。船长借一阵横风兜了个圈，回到栈桥时，壶里的茶还烫着。',
- kite:'帆上的两块补丁是同一条旧围裙裁的。缝帆的师傅说，布料再薄，补得对地方也能替你多挡一季风。'
+ kite:'鸢尾头回升起两面素麻帆，船匠的小儿子追着帆影跑到了栈桥尽头。'
 };
 const shipNote=s=>s.drive==='sail'&&sailNotes[s.key]||NOTES[s.key];
 export const note=s=>`<div class="shipwright">${ribbon('船匠手记','lore')}<p>${shipNote(s)}</p></div>`;
