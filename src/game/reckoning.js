@@ -60,7 +60,7 @@ export function trainNavigator(n){
 }
 export function beginSight(v){
  const n=v.n;
- if(n.ember)return '烬镜 · 双角 / 1 张烬膜';
+ if(n.ember)return '烬镜 · 手测';
  if(n.sight>0)return '航海士正在观测';
  const tower=inSight(n,poorVisibility(v.weather));
  if(!tower){

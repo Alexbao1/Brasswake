@@ -10,11 +10,14 @@ export function handCaption(n){
 }
 export function receiptCard(n,readOnly=false){
  if(n.ember){
-  const {left,lamp,prints}=n.ember,p=prints.at(-1);
-  const stamp=p?.combat?'战时双角':'双角';
+  const {left,lamp,prints}=n.ember,p=prints.at(-1),polar=p?.kind==='ring';
+  const stamp=(p?.combat?'战时':'')+(polar?'灼片':'双角');
   const action=readOnly?'':btn('nav:remeasure',keycap('R')+'测角','sml ghost');
-  const lines=p?p.pair.map(a=>`<strong>${esc(a.name)} <span>${readAngle(a.alt)}</span></strong>`).join(''):'';
-  const paper=p?btn('nav:cross',readOnly?'试量交会':'海图交会','sml primary'):'';
+  const lines=polar?
+   '<strong>星高 <span>'+readAngle(p.alt)+'</span></strong><strong>环向 <span>'+readAngle(p.thread)+'</span></strong>':
+   p?p.pair.map(a=>`<strong>${esc(a.name)} <span>${readAngle(a.alt)}</span></strong>`).join(''):'';
+  const paper=(polar?btn('nav:atlas','断瓷海图','sml primary'):'')+
+   (prints.some(s=>!!s.pair)?btn('nav:cross',readOnly?'试量交会':'海图交会','sml primary'):'');
   const time=at=>Math.max(0,Math.round((n.time-at)/60));
   const age=at=>time(at)?time(at)+' 分前':'刚才';
   return `<section class="plotReceipt emberSlip">

@@ -1,5 +1,6 @@
 // World-axis camera offsets are kept relative to the moving flagship. The
 // watch and wheel keep advancing independently of this short real-time move.
+import {hasCabin} from './helmFittings.js';
 import {Box3,Matrix4,Quaternion,Vector3,Vector4} from 'three';
 import {angle,clamp,lerp,smooth} from '../math.js';
 
@@ -88,6 +89,28 @@ function target(v,ship,q,rail,observing){
   q.near=clamp(d*.002,.12,3);q.fov=38;return;
  }
  const {look=0,tilt=0,mode}=eye;
+ // A mounted mirror has a single optical centre in hull space. Moving
+ // the azimuth hand only swings the eyepiece around that centre. The
+ // wide stance lets the officer back away to see the bench and case.
+ const glass=eye.instrument&&v.sextant;
+ if(glass){
+  const t=glass.seatMix,az=glass.az,cos=Math.cos(az),sin=Math.sin(az);
+  const pivot=glass.tool?.pivot??model.userData.bowEye??model.userData.pilotEye;
+  if(pivot)q.offset.fromArray(pivot);
+  else q.offset.set(.32*ship.length,ship.s.deck+3,0);
+  q.offset.applyQuaternion(model.quaternion);
+  const yaw=ship.h+az,d=lerp(1.28,.154,t),side=.175*(1-t);
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  q.offset.x-=d*c+side*s;
+  q.offset.z-=d*s-side*c;
+  q.offset.y+=lerp(.16,-Math.sin(glass.pitch*Math.PI/180)*d,t);
+  q.bearing=yaw;
+  q.slope=lerp(-.238,glass.pitch*Math.PI/180,t);
+  q.roll=(1-t)*.33*(model.rotation.x*cos+model.rotation.z*sin);
+  q.fov=lerp(57,glass.fov??54,t);
+  q.near=.031;
+  return;
+ }
  // On ships with a built bridge, the seat belongs to the model, even
  // before the first view change. Use the same displacement as the hull.
  const seat=mode==='pilot'?model.userData.helmSeat:null;
@@ -133,7 +156,7 @@ export class HelmCamera{
   const {ship,current:q,goal,start}=this;
   if(!ship)return null;
   const {model,length,beam}=ship,eye=v.eye,observing=!!(eye?.instrument||eye?.observing);
-  const mode=observing?'survey':eye?.mode??'chart';
+  const mode=eye?.instrument&&v.sextant?'sextant':observing?'survey':eye?.mode??'chart';
   const wheel=model.userData.helmSeat?.walk?.wheel;
   if(wheel)wheel.rotation.x=clamp(ship.v?.wheel??ship.v?.rudder??0,-1,1)*1.42;
   const needle=model.userData.helmSeat?.walk?.needle;
@@ -142,11 +165,12 @@ export class HelmCamera{
   // A cut to the gangway never flies through a mast or a closed roof.
   // Only blend locally if the wheel can be reached from this landing.
   if(this.mode!==mode&&(mode==='foot'||this.mode==='foot')){
-   const deck=model.userData.helmSeat?.walk?.tools;
+   const deck=hasCabin(model.userData.helmSeat?.walk);
    const gap=deck?this.localNow.distanceTo(this.guide.copy(goal.offset).applyQuaternion(this.inverse.copy(model.quaternion).invert())):q.offset.distanceTo(goal.offset);
-   this.handOff=(mode==='pilot'||this.mode==='pilot')&&gap<1.58;
+   const glass=mode==='sextant'||this.mode==='sextant';
+   this.handOff=!glass&&(mode==='pilot'||this.mode==='pilot')&&gap<1.58;
    if(deck&&this.handOff)this.localStart.copy(this.localNow);
-   if(!this.handOff){this.mode=null;this.moving=this.transfer=false;this.station=mode}
+   if(!this.handOff&&!(glass&&gap<3.45)){this.mode=null;this.moving=this.transfer=false;this.station=mode}
    this.cabin=null;
   }else if(this.mode!==mode)this.handOff=false;
   if(this.mode&&this.mode!==mode){
@@ -155,9 +179,10 @@ export class HelmCamera{
    this.change=Math.abs(start.phase-goal.phase);
    this.station=eye?.mode??this.mode;
    const other=mode==='pilot'?this.mode:this.mode==='pilot'?mode:null;
-   this.walkThrough=!this.moving&&model.userData.helmSeat?.walk&&other!=='foot'?other:null;
+   this.walkThrough=!this.moving&&model.userData.helmSeat?.walk&&other!=='foot'&&other!=='sextant'?other:null;
+   this.toMirror=mode==='sextant'||this.mode==='sextant';
    this.outbound=this.mode==='pilot';
-   this.transfer=!this.moving&&!this.change&&(mode==='survey'||this.mode==='survey');
+   this.transfer=!this.toMirror&&!this.moving&&!this.change&&(mode==='survey'||this.mode==='survey');
    if(this.transfer){
     // Go out past the nearer rail before looking aft. A straight move
     // across the deck would run through yards and stays.
@@ -227,7 +252,13 @@ export class HelmCamera{
     const aim=Math.atan2(bow.y,Math.max(.1,depth))+.218*t;
     q.slope=lerp(q.slope,aim,smooth(t/.52)*smooth((1-t)/.142)*this.change);
    }
-   if(this.handOff&&model.userData.helmSeat?.walk?.tools){
+   // Clear the rig during long transfers to the mounting. Keep a
+   // short continuous dolly when approaching the same tool on foot.
+   if(this.toMirror&&!this.change&&!this.handOff){
+    const span=start.offset.distanceTo(goal.offset);
+    if(span>3.5)q.offset.y+=Math.sin(Math.PI*u)**2*Math.min(12,span*.37);
+   }
+   if(this.handOff&&hasCabin(model.userData.helmSeat?.walk)){
     // Stay on the moving deck. From either forward aisle, clear the
     // handles along X before stepping across the spindle line.
     const [x,,z]=model.userData.helmSeat.eye;
@@ -244,7 +275,7 @@ export class HelmCamera{
    }
    if(this.walkThrough)this.passWheelhouse(ship,q,u);
   }
-  if(model.userData.helmSeat?.walk?.tools&&(mode==='foot'||mode==='pilot'))
+  if(hasCabin(model.userData.helmSeat?.walk)&&(mode==='foot'||mode==='pilot'))
    this.localNow.copy(q.offset).applyQuaternion(this.inverse.copy(model.quaternion).invert());
   if(!this.booth&&!q.booth&&mode!=='pilot')this.cabin=null;
   this.booth=q.booth;this.phase=q.phase;

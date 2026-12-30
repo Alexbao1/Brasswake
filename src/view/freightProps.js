@@ -21,7 +21,7 @@ export function freightProps(b,k,helm,sole,tools){
  pipe([spy+.343,sy,sz],[spy+.347,sy,sz],.095,0x538595,GLASS);
  mark('spy','望远镜',spy,sy,sz);
 
- // Sea room. The chart, traverse book and sextant occupy separate stations.
+ // Sea room. The chart and traverse book remain under cover.
  const y=sole+.91,v=-3.63;
  for(const u of [-25.82,-22.51,-19.32]){
   if(fine){
@@ -55,17 +55,6 @@ export function freightProps(b,k,helm,sole,tools){
  for(const f of [-1,1])box(-25.82+f*.152,y+.116,v,.29,.035,.46,paper);
  if(fine)for(let j=0;j<6;j++)box(-25.68,y+.135,v-.14+.05*j,.206,.003,.005,ink);
  mark('log','航海日志',-25.82,y+.128,v);
- const g=-19.32;
- box(g,y+.04,v,.82,.08,.64,ink);
- const pivot=[g,y+.126,v-.216],p=t=>[g+.452*Math.sin(t),y+.126,v-.216+.452*Math.cos(t)];
- for(const t of [-.68,.68,.23])pipe(pivot,p(t),.021);
- for(let i=0;i<n;i++)pipe(p(-.68+i*1.36/n),p(-.68+(i+1)*1.36/n),.026);
- for(const dx of [-.103,.102]){
-  box(g+dx,y+.18,v,.083,.166,.038,brass,IRON);
-  box(g+dx,y+.19,v+.022,.071,.116,.011,0x96c3c6,GLASS);
- }
- pipe([g-.221,y+.166,v+.159],[g-.221,y+.166,v-.105],.038,ink,IRON,.049);
- mark('glass','六分仪',g,y+.191,v);
  // Lockers along the other side of the cabin and a raised hatch latch.
  for(let i=0;i<4;i++){
   const u=-26.62+i*2.48;

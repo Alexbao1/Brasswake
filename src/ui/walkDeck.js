@@ -1,3 +1,4 @@
+import {hasCabin} from '../view/helmFittings.js';
 import {DeckSteps} from './deckSteps.js';
 import {fittingAt} from './walkFocus.js';
 import {takeHelm} from './cruisePace.js';
@@ -45,7 +46,7 @@ function focus(v){
 }
 function findWheel(v){
  const w=v.foot;
- if(!w?.walk.tools?.length)return returnToShip(v);
+ if(!hasCabin(w?.walk))return returnToShip(v);
  w.guide=5;
  w.turn(w.near?0:w.course,-.155);
  focus(v);
@@ -95,6 +96,11 @@ export function walkKeys(v,e){
   findWheel(v);
  }
  else if(k==='KeyF')interact(v);
+ else if((k==='KeyR'||k==='KeyM')&&v.a.meridian&&v.n.ember&&!e.shiftKey){
+  // A shortcut leaves the officer on this exact plank on return.
+  v.awayStep=v.foot;v.foot=null;v.deckFocus='';v.resetInput();
+  v.action(k==='KeyR'?'sight':'map');
+ }
  else if(k==='Space')walkAction(v,'pause');
  return true;
 }
@@ -126,9 +132,9 @@ export function onFootView(v){
 export function showDeck(v,root,draw){
  if(!root)return;
  const foot=v.foot;
- const physical=!!foot?.walk.tools?.length;
- const fitted=physical&&foot.walk.tools.find(t=>t.key===v.deckFocus);
- const tool=fitted?.key==='glass'&&v.n?.ember?{...fitted,name:'烬镜'}:fitted;
+ const fitted=foot?.walk.tools?.find(t=>t.key===v.deckFocus);
+ const physical=!!fitted||hasCabin(foot?.walk);
+ const tool=fitted?.key==='glass'&&v.n?.ember?{...fitted,name:v.a?.meridian?'六分仪':'烬镜'}:fitted;
  if(foot&&root.dataset.walk!=='yes')root.dataset.walk='yes';
  if(!foot&&root.dataset.walk)delete root.dataset.walk;
  draw(root,{allowed:!!foot||(!v.awayStep&&canWalk(v)),walking:!!foot,near:foot?.near,metres:foot?.metres,

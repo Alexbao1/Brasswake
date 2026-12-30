@@ -57,7 +57,7 @@ const scenes={
   const {c,n,lead}=beginning();
   c.firstRun.lesson='skip';n.guide=false;n.viewMode='pilot';
   // Keep the old underway instrument as a separate compatibility case.
-  // The new two-angle case is m19-ink-lens.
+  // Test the mounted lens in m19-ink-lens and paired impressions in m19-ink-south.
   delete c.emberKit;delete n.ember;
   Object.assign(lead,{x:1186,z:552,h:.76});
   return c;

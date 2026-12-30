@@ -4,7 +4,8 @@ import {newCampaign} from '../src/game/campaign.js';
 import {stats,vessel} from '../src/game/hulls.js';
 import {makeShip} from '../src/view/ships.js';
 import {HEMP,JIB,OAK} from '../src/view/canvasWear.js';
-import {WOOD,PLANK,IRON,CORD,GOLD,LACQUER,IVORY,BIOLUM,VELLUM,BRUSHED,PEARL,SILVER} from '../src/view/forge.js';
+import {OPTIC,ENVELOPE,surfaceOf} from '../src/view/shipSurface.js';
+import {CLOTH,GLASS,WOOD,PLANK,IRON,CORD,GOLD,LACQUER,IVORY,BIOLUM,VELLUM,BRUSHED,PEARL,SILVER} from '../src/view/forge.js';
 
 const classes=['kite','swift','freight','winch'];
 const gilding={GOLD,LACQUER,IVORY,BIOLUM,VELLUM,BRUSHED,PEARL,SILVER};
@@ -17,11 +18,15 @@ const refit=(v,drive)=>{
 };
 
 // Count the actual per-vertex shader channels, including nested guns and
-// running rigging. Only the removable rail fittings get their own budget.
+// running rigging. The removable rail fittings and the
+// mounted optical instrument are audited independently of the hull.
 function inspect(v,lod){
  const model=makeShip(v,null,lod),d=model.userData;
  const label=[v.type,'LOD'+lod,'drive '+v.fit[1],'skin '+v.skin].join(' · ');
  const counts=new Uint32Array(256),relic=new Uint32Array(256);
+ const tool=d.helmSeat?.walk?.tools?.find(o=>o.key==='glass');
+ const instrument=new Uint32Array(256);
+ const allowed=new Set([WOOD,IRON,CLOTH,GOLD,GLASS,LACQUER]);
  let stamped=0,sails=0;
  try{
   model.traverse(mesh=>{
@@ -29,12 +34,26 @@ function inspect(v,lod){
    const {kind,position,uv}=mesh.geometry.attributes;
    const part=mesh===d.runningLines?'活动帆索':mesh.name||d.mechanics.find(p=>p.mesh===mesh)?.action.type||'船体';
    assert.equal(kind.count,position.count,label+' '+part);
-   const totals=mesh.name==='珍藏舷装'?relic:counts;
+   const stand=tool&&(mesh===tool.bench||mesh===tool.head||
+    mesh.parent===tool.head||mesh.parent===tool.bench);
+   const totals=stand?instrument:mesh.name==='珍藏舷装'?relic:counts;
+   if(stand){
+    const optic=mesh.name==='鲸膜'?ENVELOPE:mesh.name==='观察镜玻璃'?OPTIC:null;
+    assert.ok(['甲板观星仪','观星仪转架','分度指针','鲸膜','观察镜玻璃'].includes(mesh.name));
+    assert.ok(tool.bench.parent===model&&tool.head.parent===tool.bench);
+    for(const k of new Set(kind.array)){
+     assert.ok(surfaceOf(k));
+     if(optic!==null)assert.equal(k,optic);
+     else assert.ok(allowed.has(k),part+' '+k);
+    }
+    if(optic!==null)assert.ok(mesh.material.transparent&&!mesh.material.depthWrite);
+    else assert.equal(uv.count,position.count);
+   }
    let flax=0,u0=1,u1=0,v0=1,v1=0;
    for(let i=0;i<kind.count;i++){
     const k=kind.array[i];
     totals[k]++;
-    if(totals===relic)continue;
+    if(totals===relic||stand&&!uv)continue;
     if(k===HEMP||k===JIB){
      const x=uv.getX(i),y=uv.getY(i);
      u0=Math.min(u0,x);u1=Math.max(u1,x);v0=Math.min(v0,y);v1=Math.max(v1,y);
@@ -51,6 +70,12 @@ function inspect(v,lod){
     assert.equal(counts[key],0,label+' '+part+' '+name+' 顶点');
    }
   });
+  if(tool){
+   for(const k of [WOOD,CLOTH,GLASS,GOLD,LACQUER,ENVELOPE])assert.ok(instrument[k]>0,label+' 仪器 '+surfaceOf(k).label);
+   assert.equal(instrument[OPTIC]>0,lod===0);
+   assert.equal(surfaceOf(GOLD).label,'brass');
+   assert.ok(instrument.reduce((a,b)=>a+b,0)<[42000,5700,2400][lod]);
+  }
   assert.equal(d.drive,stats(v).drive,label);
   assert.ok(d.flags.length>0,label+' 缺少信号旗');
   assert.ok(d.flags.every(f=>!!f.plain===d.working),label+' 旗帜饰面与船体不一致');

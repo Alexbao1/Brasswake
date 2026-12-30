@@ -142,7 +142,10 @@ test('real rig, opposite heels, fresh rain, surge, pause, interrupted voyage',()
   const roof=shader.uniforms.rainRoom.value.y;
   const margin=tool.key==='book'?Math.min(p.x+20.79,-15.77-p.x,1.61-Math.abs(p.z-2.22),p.y-roof+.12,roof+2.5-p.y)
    :Math.min(p.x+28,-17-p.x,4.23-Math.abs(p.z),p.y-8.95,roof-.2-p.y);
-  assert.ok(margin>.24,tool.key);
+  if(tool.key==='glass'){
+   assert.ok(tool.bench&&tool.pivot&&p.x>0);
+   assert.ok(margin<-.06&&-15.77-p.x<-.06,'instrument outside both rain shelters');
+  }else assert.ok(margin>.24,tool.key);
   assert.ok(p.distanceTo(new T.Vector3(...tool.point))<.001);
  }
  tick(6,0);assert.ok(!mesh.visible&&wetUniform(view.material).value.x>.3);

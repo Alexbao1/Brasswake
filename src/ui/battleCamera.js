@@ -1,3 +1,4 @@
+import {hasCabin} from '../view/helmFittings.js';
 import {angle,clamp,PI,coords,xy,ease} from '../math.js';
 import {HelmCamera} from '../view/helmCamera.js';
 import {Pilothouse} from '../view/pilothouse.js';
@@ -9,7 +10,7 @@ import {HELM_PITCH} from './bridgeFraming.js';
 export const battleSpeeds=[.25,.5,1,2,4];
 export const nextRate=(rate,dir)=>dir>0?battleSpeeds.find(n=>n>rate)??4:
  battleSpeeds.findLast(n=>n<rate)??.25;
-export const physicalWatch=d=>!!(d?.w?.rules>=12&&d.view?.ships?.get?.(d.leader?.id)?.model?.userData?.helmSeat?.walk?.tools?.length);
+export const physicalWatch=d=>!!(d?.w?.rules>=12&&hasCabin(d.view?.ships?.get?.(d.leader?.id)?.model?.userData?.helmSeat?.walk));
 export const nextSeat=(seat,d)=>seat==='pilot'?(physicalWatch(d)?'chart':'bow'):seat==='bow'?'chart':'pilot';
 export const seatName=seat=>seat==='pilot'?'驾驶台':seat==='bow'?'船首':'外景';
 export const onDeck=d=>!!d.bridge&&(d.mode==='pilot'||d.mode==='bow')&&!d.photo&&!d.wide;

@@ -46,7 +46,10 @@ import {HelmConsole} from '../view/helmConsole.js';
 import {fitHands,releaseHelm,courseIndex} from './workingHelm.js';
 import {helmPlan} from '../game/helmPlan.js';
 import {localMark,aimAt,pilotNote,markGlance} from './deckStation.js';
-import {openGlass,closeGlass,adjustGlass,shootGlass,glassKeys,glassAim,drawGlass,penAction,pointGlass,rewindGlass} from './skyGlass.js';
+import {openGlass,closeGlass,adjustGlass,shootGlass,glassKeys,glassAim,drawGlass,penAction,pointGlass,rewindGlass,releaseGlass,renderGlass} from './skyGlass.js';
+import {sightValues,refreshBench} from './meridianWatch/mechanism.js';
+import {grasp,pull,settleDial} from './meridianWatch/controls.js';
+import {isDesk,mountPage,sheetReady} from './meridianWatch/pages.js';
 import {likeness,printBoats} from './portraits.js';
 import {contactLayout,shipFootprint} from './contactLayout.js';
 import {engagePatrol} from '../game/campaign.js';
@@ -207,6 +210,7 @@ export class Voyage{
   }
  }
  destroy(){
+  releaseGlass(this);
   this.crossOff?.();this.crossOff=null;
   saveNotes(this);
   this.view.ocean?.useEmberLens?.(false);this.islandPorts?.dispose();this.bayMarks?.dispose();clearCabinLight(this.view);
@@ -223,10 +227,12 @@ export class Voyage{
   this.ctx.setTransform(r*this.a.scale,0,0,r*this.a.scale,0,0);
   this.refresh=0;
  }
- resetInput(){this.pendingPoint=null;releaseHelm(this);this.keys.clear();this.strafeOn=false;this.turn=0;this.timer=0;this.drag=null}
+ resetInput(){this.instrument?.held?.clear();this.pendingPoint=null;releaseHelm(this);this.keys.clear();this.strafeOn=false;this.turn=0;this.timer=0;this.drag=null}
  render(){
-  if(this.instrument)closeGlass(this);
+  if(this.instrument&&!this.instrument.polar)closeGlass(this);
+  this.crossOff?.();this.crossOff=null;
   this.a.screen.innerHTML=markup(this.c,this.a.options.fullHUD,this.drill,this.layout);this.marks.clear();fitHands(this);this.renderPanel();
+  if(this.instrument?.polar)renderGlass(this);
   this.frame(0);
  }
  joinShip(ship){
@@ -259,6 +265,27 @@ export class Voyage{
   }
   this.renderPanel();
  }
+ openMeridian(which,index){
+  if(!sheetReady(this)||this.n.report||this.a.modal)return;
+  if(this.instrument)closeGlass(this);
+  if(this.panel)this.toggle('');
+  if(this.scope)setGlass(this);
+  if(which==='legacy'){this.panel='map';this.letter=false;this.renderPanel();return}
+  if(isDesk(which)){this.toggle(which);return}
+  if(which==='plate'||which==='sight'||which==='coast'){
+   lowerGuns(this);openGlass(this,false,which,index);
+  }
+ }
+ steerSheet(end,start){
+  if(this.awayStep||this.drill||lessonLocksHelm(this)){
+   this.a.say(this.awayStep?'离舵中':'暂不可保向');return false;
+  }
+  if(dist(start,end)<5){this.a.say('尺距过短');return false}
+  const course=direction(start,end);
+  if(!holdCourse(this.n,course))return false;
+  this.recordPoint(end);
+  this.a.say('保向 '+heading(course));return true;
+ }
  renderPanel(){
   this.crossOff?.();this.crossOff=null;
   if(this.n.report&&!this.scope?.report)this.panel='report';
@@ -270,6 +297,7 @@ export class Voyage{
   this.divider=draft&&!this.letter?draft.foot:null;
   get('navPanel').innerHTML=panel==='cross'?starBoard(this.n):panel==='map'?seaMap(c,this.method,estimated(this.n),this.lightBook,this.lampHint,this.letter,this.divider,sketch):panel==='fleet'?manifest(c):
    panel==='transit'?lightCard(this):panel==='book'?notePaper(this):panel==='flags'?flagCard(c):panel==='report'?sightingCard(c):panel==='drill'?drillCard(this):'';
+  if(isDesk(panel))this.crossOff=mountPage(this,get('navPanel'),panel,()=>this.toggle(''),(a,b)=>this.steerSheet(a,b));
   if(panel==='map'){
    const map=get('navMap');
    mountPlotter(map,c,this.goal(),estimated(this.n),this.sheet,p=>this.select(p),d=>this.action('zoom',d),this.lightBook?this.lampHint:null,this.letter,this.divider,
@@ -301,6 +329,10 @@ export class Voyage{
  }
  keydown(e){
   const k=e.code;
+  if(isDesk(this.panel)){
+   if(!e.repeat&&(k==='Escape'||k==='KeyM'))this.toggle('');
+   return;
+  }
   if(this.panel==='cross'){
    e.preventDefault();if(!e.repeat&&(k==='KeyM'||k==='Escape'))this.returnFromCross();
    return;
@@ -375,6 +407,7 @@ export class Voyage{
    return;
   }
   if(this.panel||![0,1,2].includes(e.button)||this.view.cameraMoving)return;
+  if(this.instrument?.polar){grasp(this,e);return}
   if(gunPress(this,e,trialPlan))return;
   if(this.instrument){this.drag={x:e.clientX,y:e.clientY,glass:true};return}
   if(this.scope&&e.button===2){setGlass(this);return}
@@ -395,6 +428,7 @@ export class Voyage{
   if(this.foot){walkDrag(this,e);return}
   if(!this.drag)return;
   if(this.drag.glass){
+   if(this.instrument?.polar){pull(this,e);return}
    if(this.instrument?.inspect){
     pointGlass(this,(e.clientX-this.drag.x)/this.a.scale,(e.clientY-this.drag.y)/this.a.scale,e.shiftKey);
     this.drag.x=e.clientX;this.drag.y=e.clientY;return;
@@ -405,7 +439,11 @@ export class Voyage{
   }
   orbit(this,e);
  }
- up(e){if(this.foot){this.drag=null;return}if(!gunRelease(this,e,commitTrial))endOrbit(this,e)}
+ up(e){
+  if(this.foot){this.drag=null;return}
+  if(this.instrument?.polar&&this.drag){settleDial(this);return}
+  if(!gunRelease(this,e,commitTrial))endOrbit(this,e);
+ }
  cancelPointAim(){return lowerGuns(this)}
  releaseMark(){
   if(this.weatherPeek){this.weatherPeek=null;this.look=0;this.tilt=-.092}
@@ -437,6 +475,10 @@ export class Voyage{
   if(this.instrument)adjustGlass(this,step*(shift?(this.instrument.fix?5:.2):1));
  }
  action(key,param,event,detailIndex){
+  if(isDesk(this.panel)){
+   if(key==='close'||key==='map')this.toggle('');
+   return;
+  }
   if(this.panel==='cross'){
    if(key==='map'||key==='close')this.returnFromCross();
    return;
@@ -470,7 +512,7 @@ export class Voyage{
   if(key==='stamp'&&this.panel==='book'){stampPage(this);return}
   if(key==='book'&&!this.instrument){this.toggle('book');return}
   if(key==='sight'&&event?.shiftKey)key='crewSight';
-  if(blockedDuringLesson(this,key,param))return;
+  if(!(key==='sight'&&sheetReady(this))&&blockedDuringLesson(this,key,param))return;
   if(this.instrument&&!['sight','lookGlass','nextGlass','adoptGlass','trimGlass','glassPen','foldGlass','pause','horn'].includes(key)){
    if(key==='rate'){a.say('观测中');return}
    closeGlass(this);
@@ -537,7 +579,11 @@ export class Voyage{
    case 'photo':
     this.photo=!this.photo;if(this.photo)get('notices')?.replaceChildren();
     this.renderPanel();break;
-   case 'map':case 'fleet':this.toggle(key);break;
+   case 'atlas':if(this.panel==='map')this.openMeridian('atlas');break;
+   case 'map':case 'fleet':
+    if(key==='map'&&sheetReady(this)&&this.panel!=='map')this.openMeridian('atlas');
+    else this.toggle(key);
+    break;
    case 'bargeMap':{
     const note=bargeSearch(c);
     if(!note||this.drill||this.convoy.contact||this.convoy.threat)break;
@@ -955,7 +1001,7 @@ export class Voyage{
   if(a.nav&&a.nav!==this)return;
   const held=(k,k2)=>+(this.keys.has(k)||this.keys.has(k2));
   const steering=this.foot||this.awayStep||lessonLocksHelm(this)?0:held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')||this.hand?.value||(this.timer>0?this.turn:0);
-  const idle=this.paused||!!n.report||!!this.panel||!!this.instrument?.shot||!!this.instrument?.ash,seaFrom=n.time;
+  const idle=this.paused||!!n.report||!!this.panel||!!this.instrument?.shot||!!(this.instrument?.ash&&!this.instrument.polar),seaFrom=n.time;
   let localTravel=0;
   if(this.gunAim&&!mayAim(this))lowerGuns(this);
   if(this.foot||this.awayStep)takeHelm(this);else if(this.gunAim)this.rate=1;else paceWatch(this,idle?0:dt,steering);
@@ -1092,9 +1138,11 @@ export class Voyage{
   if(back){this.rate=1;this.refresh=0;a.say(back)}
   if(this.weatherPeek&&this.weatherPeek.id!==convoy.cloud?.id)this.releaseMark();
   sightThrough(this,dt);
-  const glass=glassAim(this);
+  refreshBench(this);
+  const glass=glassAim(this,dt);
   stepWalk(this,dt);
-  const low=!!this.foot||this.mode!=='chart',sky=skyPosition(n,l,convoy.cloud);
+  const low=!!this.foot||!!this.instrument?.polar||this.mode!=='chart',sky=skyPosition(n,l,convoy.cloud);
+  if(this.instrument?.polar)sightValues(this,this.instrument,sky);
   const nearView=low&&this.focusMark&&localMark(this);
   if(this.focusMark&&this.focusMark!==nearView?.key)this.releaseMark();
   const inspecting=!!(nearView&&this.focusMark);
@@ -1170,19 +1218,23 @@ export class Voyage{
   this.approachBuoys.update(n.approach,frame.elapsed);
   this.bayMarks?.update(n,frame.elapsed,frame.delta);
   this.islandPorts?.update(n,frame.elapsed,frame.delta,this.convoy.weather);
-  this.console.update(a.W,a.H,realCabin(this)&&this.mode==='pilot'?0:v.cameraPhase,
-   !!this.foot||!!this.awayStep||this.photo||!!this.scope,frame.elapsed);
+  this.console.update(a.W,a.H,this.instrument?.polar||realCabin(this)&&this.mode==='pilot'?0:v.cameraPhase,
+   !!this.foot||!!this.awayStep||this.photo||!!this.scope||!!this.instrument?.polar,frame.elapsed);
   const ask=this.convoy.call;
   v.requestingPace=ask?.ask&&ask.until>n.time&&n.anchor==='up'?ask.i:0;
   v.ocean.bank.reducedMotion=!!a.options.reduced;
   v.ocean.bank.anchor?.set(l.x,l.z);
   v.windCues=!a.options.reduced&&!this.instrument&&!this.scope&&!idle;
-  if(realCabin(this))updateCabinLight(v,this.friends[0],n.cabinLit??true,this.deckFocus||'',frame.elapsed,sky.night);
+  updateCabinLight(v,this.friends[0],n.cabinLit??true,this.deckFocus||'',frame.elapsed,sky.night);
   presentDeck(this,frame.delta);
   v.render(frame.elapsed,frame.delta,frame);
   noteWake(this);
   showDeck(this,get('voyage'),updateWalkWatch);
   if(this.foot){this.ctx.clearRect(0,0,a.W,a.H);return}
+  if(this.instrument?.polar){
+   this.ctx.clearRect(0,0,a.W,a.H);
+   this.vesselHover.hide();drawGlass(this);return;
+  }
   updateDesk(this);
   this.vesselHover.update();
   this.ctx.clearRect(0,0,a.W,a.H);

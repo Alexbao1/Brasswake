@@ -184,7 +184,10 @@ export function launchFleet(c,info=group(c).map(stats)){
  // a port call. A 1.9 story at sea receives its kit on the next voyage.
  if(!n.underway){
   if(c.tide||c.firstRun&&c.bonus&&!c.story)c.emberKit=true;
-  if(c.emberKit)n.ember=freshLens();
+  if(c.emberKit){
+   n.ember=freshLens();
+   if(n.time>0)n.ember.setAt=n.time;
+  }
  }
  if(c.openingLetter){n.passage={};delete c.openingLetter}
  startBayPassage(c);

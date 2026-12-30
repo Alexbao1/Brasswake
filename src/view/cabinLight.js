@@ -5,13 +5,27 @@ const lights=new WeakMap();
 // interaction point. Exclude counters, shelves, floor and the aft wall.
 const envelope={
  lamp:[.181,.219,.181],book:[.335,.094,.216],spy:[.354,.111,.111],
- log:[.334,.087,.253],chart:[.831,.087,.471],glass:[.364,.113,.259],
+ log:[.334,.087,.253],chart:[.831,.087,.471],glass:[.12,.36,.393],
  hold:[.172,.204,.131],bell:[.246,.193,.246]
 };
 
 // Sample the actual geometry once per inspected tool. Keep only creases,
-// not triangle diagonals. All positions use the model's local frame.
+// not triangle diagonals. The pivoting lens keeps its own local frame.
 function contour(model,tool){
+ // Follow the rear lip of the actual barrel, excluding the glass,
+ // graduated scale and moving needle.
+ if(tool.head?.userData.lip){
+  const {start,end,sides}=tool.head.userData.lip;
+  const p=tool.head.geometry.attributes.position,line=[];
+  for(let i=start;i<end;i+=6*sides){
+   let rear=i;
+   for(let j=i+6;j<i+6*sides;j+=6)if(p.getX(j)<p.getX(rear))rear=j;
+   for(const j of [rear,rear+4])line.push(p.getX(j),p.getY(j),p.getZ(j));
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(line,3));
+  return g;
+ }
  const [x,y,z]=tool.point,[a,b,c]=envelope[tool.key],triangles=[];
  const {main,helmSeat:{shell}}=model.userData;
  const meshes=tool.key==='lamp'?[shell]:tool.key==='book'?[shell,main]:[main];
@@ -30,7 +44,7 @@ function contour(model,tool){
  // Ignore ledger strokes, map hatching and individual rivets. The line
  // should lead the eye to an object, not illuminate all its inscriptions.
  const p=edges.attributes.position.array;
- const limit=({book:.12,chart:.28,log:.23,glass:.053})[tool.key]??.045;
+ const limit=({book:.12,chart:.28,log:.23,glass:.013})[tool.key]??.045;
  let end=0;
  for(let i=0;i<p.length;i+=6){
   if(Math.hypot(p[i]-p[i+3],p[i+1]-p[i+4],p[i+2]-p[i+5])<limit)continue;
@@ -75,7 +89,7 @@ function lantern(shell,lamp){
  return {source,material,level};
 }
 function install(model,seat,lamp){
- const {source,material,level}=lantern(seat.shell,lamp);
+ const {source,material,level}=lamp?lantern(seat.shell,lamp):{level:{value:0}};
  const line=new T.LineBasicMaterial({color:0xffd68b,transparent:true,opacity:.38,depthWrite:false});
  // Bias only enough to bring a crease off its own surface. Leave depth
  // testing on so that a rail, door or table can still occlude the object.
@@ -94,7 +108,8 @@ export function updateCabinLight(view,ship,lit,focus,t,night){
  if(!tools)return;
  if(!state){
   const lamp=tools.find(o=>o.key==='lamp');
-  if(!lamp||!seat.shell?.material?.isMeshStandardMaterial)return;
+  if(lamp&&!seat.shell?.material?.isMeshStandardMaterial)return;
+  if(!lamp&&!tools.some(o=>o.head))return;
   lights.set(view,state=install(model,seat,lamp));
  }
  const time=Number.isFinite(t)?t:0;
@@ -111,8 +126,10 @@ export function updateCabinLight(view,ship,lit,focus,t,night){
  if(!geo.attributes.position.count)return;
  if(!state.mark){
   const mark=state.mark=new T.LineSegments(geo,state.line);
-  mark.name='器物棱光';mark.raycast=()=>{};model.add(mark);
+  mark.name='器物棱光';mark.raycast=()=>{};
  }else state.mark.geometry=geo;
+ const parent=tool.head??model;
+ if(state.mark.parent!==parent)parent.add(state.mark);
  state.mark.visible=true;
 }
 
@@ -120,8 +137,8 @@ export function clearCabinLight(view){
  const state=lights.get(view);
  if(!state)return;
  lights.delete(view);
- if(state.seat.shell.material===state.material)state.seat.shell.material=state.source;
+ if(state.material&&state.seat.shell.material===state.material)state.seat.shell.material=state.source;
  state.mark?.removeFromParent();
  for(const geometry of state.edges.values())geometry.dispose();
- state.material.dispose();state.line.dispose();
+ state.material?.dispose();state.line.dispose();
 }

@@ -10,6 +10,10 @@ import {skyRule} from '../game/skyLines.js';
 import {starBoard,mountStarBoard} from './starBoard.js';
 import {beginOrbit,orbit,endOrbit} from './freeLook.js';
 import {btn,keycap} from './kit.js';
+import {releaseGlass} from './skyGlass.js';
+import {grasp,pull,settleDial} from './meridianWatch/controls.js';
+import {mountPage,isDesk,sheetReady} from './meridianWatch/pages.js';
+import {sightValues} from './meridianWatch/mechanism.js';
 
 const by=id=>document.getElementById(id);
 const shortcuts={KeyO:'spy',KeyN:'book',KeyR:'sight',KeyM:'map'};
@@ -30,7 +34,14 @@ export class BattleTools {
   return d.bridge&&!d.photo&&!d.finished&&!d.w.outcome&&d.lead&&
    (key==='spy'||this.campaign&&['map','sight','book'].includes(key));
  }
- action(key){
+ openMeridian(which,index){
+  if(!this.active||!sheetReady(this.desk)||this.command.a.modal)return;
+  if(['atlas','almanac','legacy','plate'].includes(which)){
+   this.close();
+   this.action(which==='plate'?'sight':'map',which,index);
+  }
+ }
+ action(key,which,index){
   const d=this.command;
   if(this.active){
    if(this.mode===key){this.close();return}
@@ -52,6 +63,8 @@ export class BattleTools {
   const v=this.desk={
    a,view:d.view,c:a.c,n,lead,tactical:true,convoy:{n,lead,weather:chart?.sky.front||'',cloud:chart?.sky.bank},
    ctx:d.hud.c,look:d.look,tilt:d.tilt,gaze:null,mode:d.mode,rate:1,panel:'',
+   friends:[d.view.ships?.get?.(d.leader?.id)],paused:true,
+   openMeridian:(page,i)=>this.openMeridian(page,i),
    releaseMark(){},resetInput(){this.drag=null;d.resetInput()},
    changeView(seat){if(d.changeView(seat)!==false){this.mode=d.mode;this.look=d.look;this.tilt=d.tilt}},
    action(k,p,e){tools.navAction(k,p,e)},
@@ -60,12 +73,14 @@ export class BattleTools {
    onSight(){return enterObservation(a.c,w,n)}
   };
   if(key==='map'||key==='book')v.panel=key;
+  if(key==='map'&&sheetReady(v)&&which!=='legacy')v.panel=which==='almanac'?'almanac':'atlas';
   this.layout();
   if(!this.host){this.close();return}
   if(key==='sight'){
-   openGlass(v);
+   openGlass(v,false,which,index);
    if(!v.instrument){this.close();return}
    d.instrument=v.instrument;
+   if(d.instrument.polar)glassAim(v,0);
   }else if(key==='spy'){
    setGlass(v);d.scope=v.scope;d.look=v.look;d.tilt=v.tilt;
   }
@@ -81,7 +96,8 @@ export class BattleTools {
   const v=this.desk;
   if(this.mode==='book'){
    by('navPanel').innerHTML=notePaper(v);writeNote(v);
-  }else if(this.mode==='map')this.map();
+  }else if(isDesk(v.panel))this.crossOff=mountPage(v,by('navPanel'),v.panel,()=>this.close());
+  else if(this.mode==='map')this.map();
   else if(v.instrument)renderGlass(v);
   else if(v.scope)sightThrough(v,0);
   this.clock();
@@ -117,12 +133,14 @@ export class BattleTools {
    return;
   }
   if(key==='close'||key==='foldGlass'){this.close();return}
+  if(isDesk(v.panel))return;
   if(this.mode==='book'){
    if(key==='stamp')stampPage({...v,c:{...d.a.c,cruise:v.n}});
    return;
   }
   if(this.mode==='map'){
-   if(key==='cross'&&v.n.ember?.prints?.length){d.resetInput();this.cross=true;this.map();return}
+   if(key==='atlas'){this.openMeridian('atlas');return}
+   if(key==='cross'&&v.n.ember?.prints?.some(p=>p.pair)){d.resetInput();this.cross=true;this.map();return}
    const map=by('navMap');
    if(key==='zoom'){
     if(this.letter){map?.logZoom?.(p);return}
@@ -187,6 +205,7 @@ export class BattleTools {
  down(e){
   const v=this.desk;
   if(!v||!['spy','sight'].includes(this.mode)||v.view.cameraMoving)return;
+  if(v.instrument?.polar){grasp(v,e);return}
   if(e.button===2){this.close();return}
   if(v.scope)beginOrbit(v,e);
   if(v.instrument)v.drag={x:e.clientX,y:e.clientY,glass:true};
@@ -196,6 +215,7 @@ export class BattleTools {
   if(!v?.drag)return;
   if(v.scope){orbit(v,e);return}
   if(!v.instrument)return;
+  if(v.instrument.polar){pull(v,e);return}
   const r=v.drag,scale=v.a.scale;
   if(v.instrument.inspect){
    pointGlass(v,(e.clientX-r.x)/scale,(e.clientY-r.y)/scale,e.shiftKey);
@@ -205,7 +225,11 @@ export class BattleTools {
    if(step){r.y-=step*12*scale;adjustGlass(v,step*(e.shiftKey?.2:1))}
   }
  }
- up(e){if(this.desk?.drag)endOrbit(this.desk,e)}
+ up(e){
+  if(!this.desk?.drag)return;
+  if(this.desk.instrument?.polar)settleDial(this.desk);
+  else endOrbit(this.desk,e);
+ }
  wheel(delta,shift=false){
   const v=this.desk;
   if(v?.scope)glassZoom(v,delta);
@@ -222,7 +246,11 @@ export class BattleTools {
    sightThrough(v,dt);
    this.clock();
   }else if(v.instrument){
-   const aim=glassAim(v);if(!aim||!this.active)return;
+   const aim=glassAim(v,dt);if(!aim||!this.active)return;
+   if(v.instrument.polar){
+    sightValues(v,v.instrument);
+    d.look=aim.angle;d.tilt=aim.tilt;drawGlass(v);return;
+   }
    const stable=Math.abs(angle(d.look-aim.angle))<.01&&Math.abs(d.tilt-aim.tilt)<.01;
    // Update the camera for the next frame. Never read an image before
    // this frame's physical camera has reached the selected attitude.
@@ -239,7 +267,7 @@ export class BattleTools {
   const d=this.command,mode=this.mode,home=this.home,desk=this.desk;
   this.crossOff?.();this.crossOff=null;this.cross=false;
   this.mode='';
-  if(mode==='sight')d.view.ocean?.useEmberLens?.(false);
+  if(mode==='sight'){releaseGlass(desk);d.view.ocean?.useEmberLens?.(false)}
   if(mode==='book')saveNotes(desk);
   if(mode!=='spy')d.paused=home.paused;
   this.host?.closest('.bridgeView')?.classList.remove('usingTools');

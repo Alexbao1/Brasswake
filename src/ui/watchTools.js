@@ -1,3 +1,4 @@
+import {hasCabin} from '../view/helmFittings.js';
 import {Vector3} from 'three';
 import {noteFlags,bindNoteFlags} from './noteFlags.js';
 import {D,angle,clamp,ease,esc,heading} from '../math.js';
@@ -29,7 +30,7 @@ export const deskMarkup=()=>`<div id="deckTools" hidden>
 export function updateDesk(v){
  const wrap=find('deckTools'),{view,console:desk}=v;
  if(!wrap||!desk?.shelf)return;
- const show=!v.friends?.[0]?.model?.userData?.helmSeat?.walk?.tools&&!v.panel&&!v.photo&&!v.instrument&&!v.scope&&v.mode!=='chart'&&view.cameraPhase>.985&&!view.cameraMoving;
+ const show=!hasCabin(v.friends?.[0]?.model?.userData?.helmSeat?.walk)&&!v.panel&&!v.photo&&!v.instrument&&!v.scope&&v.mode!=='chart'&&view.cameraPhase>.985&&!view.cameraMoving;
  wrap.hidden=!show;
  if(!show)return;
  const {W,H}=v.a;

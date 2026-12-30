@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import {craftMaterial,CLOTH} from '../../src/view/forge.js';
+import {craftMaterial,CLOTH,Forge} from '../../src/view/forge.js';
 import {HEMP,JIB,OAK} from '../../src/view/canvasWear.js';
 import {makeShip} from '../../src/view/ships.js';
 import {setCanvas} from '../../src/view/underway.js';
@@ -14,10 +14,17 @@ const mat=craftMaterial(null,null);
 function probe(v,lod){
  const model=makeShip(v,mat,lod),d=model.userData;
  const tally=new Uint32Array(64);
+ let caseCloth=0;
+ const bench=d.helmSeat?.walk?.tools?.find(t=>t.key==='glass')?.bench;
  model.traverse(m=>{
   if(!m.isMesh)return;
-  for(const k of m.geometry.attributes.kind.array)tally[k]++;
+  assert.equal(m.geometry.attributes.kind.count,m.geometry.attributes.position.count);
+  for(const k of m.geometry.attributes.kind.array){
+   if(m===bench&&k===CLOTH)caseCloth++;
+   else tally[k]++;
+  }
  });
+ if(bench)assert.equal(caseCloth,[1152,240,144][lod]);
  assert.equal(d.working,!v.skin);
  const sails=d.mechanics.filter(p=>p.action.type==='canvas');
  const poses=[];
@@ -44,11 +51,19 @@ function probe(v,lod){
 
 // Reference main hull budgets before removal of four overlay strakes.
 const before={kite:[60296,16501,4028],freight:[57180,17547,6876],winch:[92565,31100,8940],swift:[45368,12393,3392]};
+// Rebuild only the removed cabin sextant's triangle budget with the
+// original hull subdivision rules. No other hull delta is allowed.
+function removedInstrument(lod){
+ const b=new Forge('old flat sextant',lod,true),n=lod===0?12:6;
+ for(let i=0;i<5;i++)b.box(0,0,0,.08,.16,.04,0);
+ for(let i=0;i<n+4;i++)b.tube([0,0,0],[0,1,0],.026,0,1,n);
+ return b.k.length/3;
+}
 for(const type of types)test(type+' · working sails, refits and timber',()=>{
  const v=founder(type);
  for(const lod of [0,1,2]){
   const [tris,main,jib,oak,cloth,n,poses]=probe(v,lod);
-  assert.equal(tris,before[type][lod]-[528,48,0][lod]);
+  assert.equal(tris+(type==='freight'?removedInstrument(lod):0),before[type][lod]-[528,48,0][lod]);
   assert.equal(n,type==='freight'?4:2);
   assert.equal(main,[7176,2730,720][lod]*n/2);
   assert.equal(jib,main);

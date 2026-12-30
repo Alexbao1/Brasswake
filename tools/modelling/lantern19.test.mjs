@@ -77,3 +77,39 @@ for(const lod of [0,1,2])test('light, focus, freeze and disposal '+lod,()=>{
  draw(true,'book');clearCabinLight(view);clearCabinLight(view);
  assert.equal(shell.material,original);
 });
+
+test('four starters · the focus line follows the turning metal lip without a phantom lamp',()=>{
+ const view={};
+ for(const lead of ['freight','kite','winch','swift'])for(const lod of [0,1,2]){
+  const v=founderPreview(42,{lead}).flagship,model=makeShip(v,craftMaterial(null,null),lod);
+  const {walk,shell}=model.userData.helmSeat,source=shell.material;
+  const tool=walk.tools.find(o=>o.key==='glass');
+  const draw=key=>updateCabinLight(view,{model},true,key,4,true);
+  draw('glass');
+  const line=model.getObjectByName('器物棱光');
+  assert.equal(line.parent,tool.head);assert.ok(line.visible);
+  const a=line.geometry.attributes.position;
+  assert.equal(a.count,[96,32,10][lod],lead+' LOD'+lod);
+  for(let i=0;i<a.count;i++){
+   const lip=tool.head.userData.lip,mesh=tool.head.geometry.attributes.position;
+   const start=lip.start+Math.floor(i/2)*6*lip.sides;
+   let nearest=Infinity;
+   for(let j=start+4*(i%2);j<start+6*lip.sides;j+=6)nearest=Math.min(nearest,mesh.getX(j));
+   assert.equal(a.getX(i),nearest);
+   assert.ok(nearest<-.011);
+   assert.ok(Math.abs(Math.hypot(a.getY(i),a.getZ(i))-.243)<(lod===2?.025:.0001));
+  }
+  tool.head.rotation.y=.7;model.updateMatrixWorld(true);
+  assert.ok(line.matrixWorld.equals(tool.head.matrixWorld));
+  draw('book');
+  if(lead==='freight')assert.equal(line.parent,model);
+  else {assert.equal(shell.material,source);assert.ok(!line.visible)}
+  draw('glass');assert.equal(line.parent,tool.head);
+  let disposed=0;
+  line.geometry.addEventListener('dispose',()=>disposed++);
+  clearCabinLight(view);clearCabinLight(view);
+  assert.equal(shell.material,source);assert.equal(disposed,1);
+  assert.equal(line.parent,null);
+  model.traverse(o=>o.geometry?.dispose());
+ }
+});

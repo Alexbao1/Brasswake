@@ -21,9 +21,14 @@ const bindings={
  })+section('甲板','ship',{
   'Shift + V':'离舵','WASD':'移动','Shift':'快走','方向键':'环视','F':'使用 / 接舵','V / Esc':'找舵 / 返回','长按 Esc':'脱困','空格':'暂停 / 继续'
  }),
- plot:a=>section(instrument(a),'compass',{
+ plot:a=>hasEmber(a)?section('烬镜 · 六分仪','compass',{
+  'R':'入镜 / 收镜','拖动 / 方向键':'转镜','滚轮 / 右拖':'调角','1 · 2 · 3':'度 / 分 / 秒','Shift':'微调',
+  'H':'水平棱镜','V':'退镜 / 贴镜','Z':'倍率','0':'平置','G':'装膜 / 卸膜','Enter':'开闸','T':'读片 / 观星','B':'历书'
+ })+section('断瓷海图','chart',{
+  'M':'海图','拖动 / 滚轮':'平移 / 缩放','1':'落点','2 / 3':'横线 / 纵线','4':'量向','5':'橡皮','L':'烬镜簿','Ctrl + Z':'撤销'
+ }):section(instrument(a),'compass',{
   'R':'举镜 / 对齐 / 记数','N':'切换目标','拖动 / 方向键':'转镜','滚轮 / ↑ ↓':'调角','Shift':'微调',
-  ...(hasEmber(a)?{}:{'Shift + R':'航海士代测'}),'Esc':'收镜'
+  'Shift + R':'航海士代测','Esc':'收镜'
  })+section('海图','chart',{
   'M':'海图','左键':'落点','右键':'圆规','Shift + 左键':'标记船位','滚轮':'缩放','拖动':'平移','Enter':'确认','R':'测位'
  }),
@@ -51,7 +56,7 @@ const bindings={
 export function handbook(a,mode){
  // Old page links still resolve to the corresponding controls.
  const scene=Object.hasOwn(scenes,mode)?mode:
-  a?.d||mode==='battle'?'fight':mode==='sailing'?'helm':a?.nav?.instrument||['map','cross'].includes(a?.nav?.panel)?'plot':
+  a?.d||mode==='battle'?'fight':mode==='sailing'?'helm':a?.nav?.instrument||['map','cross','atlas','almanac'].includes(a?.nav?.panel)?'plot':
   a?.nav?.foot?'look':a?.nav||mode==='sail'?'helm':'land';
  return `<div class="manualShell">
   <header>${emblem(41)}<h2>按键表</h2></header>

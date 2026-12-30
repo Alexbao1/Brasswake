@@ -45,6 +45,12 @@ import './ui/vesselHover.css';
 import './ui/helmHandles.css';
 import './ui/helmConsole.css';
 import './ui/sight.css';
+import {meridian} from './ui/meridianWatch/index.js';
+import {releaseKey} from './ui/meridianWatch/controls.js';
+import {isDesk} from './ui/meridianWatch/pages.js';
+import './ui/meridianWatch/index.css';
+import './ui/meridianChart/index.css';
+import './ui/meridianBook/index.css';
 import './ui/firstSail.css';
 import './ui/watchTools.css';
 
@@ -108,6 +114,7 @@ const hintFor=e=>e.target.closest?.('[data-tip]');
 
 class Brasswake{
  constructor(){
+  this.meridian=meridian;
   this.page='home';this.modals=[];this.ahead=[];this.pack=storyPack;this.c=null;this.d=null;
   this.now=performance.now();this.frame=$('#frame');this.screen=$('#screen');this.water=$('#water');
   this.focusStack=new DialogFocus(this.screen,$('#modal'));
@@ -819,6 +826,11 @@ class Brasswake{
   const k=e.code;
   if(desktop&&k==='F11'){e.preventDefault();if(!e.repeat)this.click('fullscreen');return}
   if(e.isComposing||e.altKey&&k==='F4'||e.target?.closest?.('.freightWatch'))return;
+  if(!this.modal&&(isDesk(this.nav?.panel)||isDesk(this.d?.tools?.desk?.panel))){
+   if(!noPress(e.target))e.preventDefault();
+   if(!e.repeat&&(k==='Escape'||k==='KeyM')&&!noPress(e.target))this.back();
+   return;
+  }
   if(!this.modal&&(this.nav?.panel==='cross'||this.d?.tools?.cross)){
    // The desk handles its own keys. Also guard against focus loss outside the sheet.
    e.preventDefault();if(!e.repeat&&(k==='Escape'||k==='KeyM'))this.back();
@@ -893,7 +905,7 @@ class Brasswake{
  listen(){
   const on=(s,kind,fn,options)=>s.addEventListener(kind,e=>{try{fn(e)}catch(error){this.lost(error)}},options);
   on(window,'resize',()=>this.resize());
-  on(window,'blur',()=>this.suspend());
+  on(window,'blur',()=>{releaseKey(this.nav??this.d?.tools?.desk);this.suspend()});
   on(window,'pagehide',()=>this.persist());
   on(document,'visibilitychange',()=>{
    this.now=performance.now();if(document.hidden)this.suspend();this.audio.update(this.options);
@@ -901,7 +913,10 @@ class Brasswake{
   on(document,'fullscreenchange',()=>{this.resize();if(this.modal?.kind==='options')this.renderModal()});
   on(document,'contextmenu',e=>{if(!noPress(e.target))e.preventDefault()});
   on(window,'keydown',e=>{this.audio.unlock();this.keydown(e)});
-  on(window,'keyup',e=>{this.d?.pressed.delete(e.code);this.nav?.keys.delete(e.code)});
+  on(window,'keyup',e=>{
+   this.d?.pressed.delete(e.code);this.nav?.keys.delete(e.code);
+   releaseKey(this.nav??this.d?.tools?.desk,e.code);
+  });
   on(document,'pointerdown',e=>{
    this.audio.unlock();this.clearTip();
    if(this.modal)return;

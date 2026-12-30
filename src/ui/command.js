@@ -1,3 +1,4 @@
+import {hasCabin} from '../view/helmFittings.js';
 import {D,PI,angle,clamp,ease,lerp,pickBy,sqdist,dist,direction} from '../math.js';
 import {STEP,FORMS,active,unit,live,spotted} from '../sim/world.js';
 import {createBattle,order,tick} from '../sim/battle.js';
@@ -87,7 +88,7 @@ export class Command{
   // The last frame is left behind the report and must be clear of controls.
   if(this.w.outcome||this.finished)return this.dropConsole();
   if(this.consoleShip!==this.consoleTarget)this.layout();
-  const physical=this.mode==='pilot'&&this.consoleShip?.model?.userData?.helmSeat?.walk?.tools?.length;
+  const physical=this.mode==='pilot'&&hasCabin(this.consoleShip?.model?.userData?.helmSeat?.walk);
   this.console?.update(this.a.W,this.a.H,physical?0:this.view.cameraPhase||0,this.photo||!!this.a.modal||observing(this),this.w.time);
  }
  layout(){

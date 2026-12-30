@@ -1,3 +1,4 @@
+import {installBench} from './sextantBench/stand.js';
 import {board,helmTrim} from './joinery.js';
 import {furnish} from './deckInteriors.js';
 import {freightDeck} from './freightDeck.js';
@@ -43,7 +44,9 @@ export function installStarterDeck(model,k){
  // Deck planking and knees bear directly on the old roundhouse roof and
  // on the hull alongside it. No walking surface goes inside the old cabin.
  level(rear,front,inner,outer,top);
- level(end,start+.42,lane-.68,outer,low);
+ // Carry the whole bolted foot on planks, including the offset winch mount.
+ const landing=start+(cargo?.42:tow?.98:.67);
+ level(end,landing,lane-.68,outer,low);
  for(const u of [rear+.26,front-.23,end+.26,start+.13]){
   const high=u<front?top:low;
   const foot=deck(u/L,.88);
@@ -84,7 +87,7 @@ export function installStarterDeck(model,k){
  // Share the corner posts. Both handrails end on the stair axis.
  rail([rear,top,edge],[front,top,iris?edge:lane+.605],4,0,iris?4:3);
  rail([rear,top,iris?left:right],[rear,top,edge],1,0,0);
- rail([end,low,lane+.605],[start+.42,low,outer],2,1);
+ rail([end,low,lane+.605],[landing,low,outer],2,1);
  rail([front,top,iris?inner:right],[front,top,lane-.605],1,iris?1:0,0);
  if(iris)rail([front,top,lane+.605],[front,top,outer],1,1);
  // Side doorway beside the helmsman. Four different silhouettes: a
@@ -200,5 +203,7 @@ export function installStarterDeck(model,k){
  if(iris)route.splice(3,0,[front-.52,top+eyeHeight,lane],[front-.52,top+eyeHeight,passage]);
  model.userData.helmSeat={eye,forward:[1,0,0],up:[0,1,0],shell,
   walk:{start:route[0],route,yaw:Math.PI,eyeHeight,zones,radius:1.28,wheel,needle}};
- if(lower)model.userData.helmSeat.walk.tools=lower.tools;
+ const tools=lower?.tools??[];
+ tools.push(installBench(model,k,{start,lane,low}));
+ model.userData.helmSeat.walk.tools=tools;
 }

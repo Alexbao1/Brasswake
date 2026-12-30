@@ -6,7 +6,8 @@ import {roadsteads} from '../src/game/world/roadsteads.js';
 import {starMenu,reading,doublePrint} from '../src/game/skyLines.js';
 import {expose} from '../src/game/emberLens.js';
 import {D,direction} from '../src/math.js';
-import {beginning} from '../qa/Windows-1.9/inlet/voyages.mjs';
+import {meet} from '../qa/Windows-1.9/inlet/back.mjs';
+import {raised,beginning} from '../qa/Windows-1.9/inlet/voyages.mjs';
 
 function vessel(x=-15000,z=-80000,h=.15,mode='chart'){
  const v=beginning(32);
@@ -45,10 +46,7 @@ function cabin(){
  return c;
 }
 function sky(){
- const v=vessel(1186,552,.15,'pilot');
- const first=starMenu(v.n,'fair',null)[0];
- v.lead.h=first.bearing-.33;
- return v.c;
+ return vessel(1186,552,.03,'pilot').c;
 }
 function atHome(){
   const c=newCampaign({seed:52,bonus:true});
@@ -70,6 +68,12 @@ export const inkScenes={
  'ink-aim':()=>vessel().c,
  'ink-cruise':underway,
  'ink-lens':sky,
+ 'ink-watch':()=>{
+  const v=raised(32);
+  v.c.firstRun.lesson='done';
+  if(!meet(v,true))throw Error('no encounter');
+  return v.c;
+ },
  'ink-room':cabin,
  'ink-south':()=>stopAt('r33'),
  'ink-wind':()=>stopAt('r11'),

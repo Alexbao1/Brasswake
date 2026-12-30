@@ -1,0 +1,49 @@
+#frame #voyage.atGlass.polarOptic>:not(#glassDesk){display:none!important}
+#frame #voyage.atGlass.polarOptic #glassDesk{display:block;z-index:60;pointer-events:none}
+#glassDesk .polGlass{
+ position:absolute;inset:0;color:#f5e6bf;pointer-events:none;user-select:none;
+ font:18px/1.24 var(--serif);text-shadow:0 2px 4px #080b0c;letter-spacing:.07em;
+ --patina:linear-gradient(145deg,#153538ee,#102529ed 57%,#09181deb);
+ --border:1px solid #c7a167bc;
+ --shadow:inset 0 0 0 2px #0e1b20a1,inset 0 0 0 3px #ecc48939,0 4px 16px #04090d78
+}
+#frame #glassDesk .polGlass [hidden]{display:none!important}
+#frame #glassDesk .polGlass button{
+ pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:12px;
+ border:var(--border);min-height:44px;min-width:57px;width:auto;padding:8px 15px;
+ color:#faedc8;border-radius:6px;background:var(--patina);box-shadow:var(--shadow);
+ cursor:pointer;line-height:1;letter-spacing:.075em;font:inherit;white-space:nowrap
+}
+#frame #glassDesk .polGlass button:is(:hover,:focus-visible):not(:disabled){
+ color:#fff4d6;background:linear-gradient(#275459,#183539);border-color:#e9c063}
+#frame #glassDesk .polGlass button:active:not(:disabled){transform:translateY(1px)}
+#frame #glassDesk .polGlass :is(button[aria-pressed=true],button.polGold:not(:disabled)){
+ color:#25170b;text-shadow:0 1px #ffe1a180;font-weight:bold;
+ background:linear-gradient(#f5d08a,#c09153);border-color:#f9db9a;
+ box-shadow:0 3px 15px #261c1480,inset 0 0 0 2px #94683e}
+#frame #glassDesk .polGlass button:disabled{cursor:default;opacity:.63}
+#glassDesk .polGlass kbd{padding:1px 5px;min-width:24px;text-align:center;color:inherit;
+ border:1px solid currentColor;opacity:.74;letter-spacing:0;border-radius:4px;font:15px/1.25 var(--sans)}
+.polTop,.polLinks,.polRead,.polBase,.polDrive,.polTurn,.polSupply,.polLeft,.polRight{display:flex;gap:8px;align-items:center}
+.polTop,.polBase,.polLeft,.polRight,.polBlink,#glassDesk [data-optic=flash]{position:absolute}
+.polTop{left:2.2%;right:2.2%;top:3.3%;justify-content:space-between}
+.polRead{padding:12px 20px;background:var(--patina);box-shadow:var(--shadow);border:var(--border);gap:16px;border-radius:6px}
+.polGlass output{font-variant-numeric:tabular-nums;color:inherit}
+.polGlass :is([data-optic=angle],[data-optic=time]){white-space:nowrap;font:22px/1.15 Georgia,serif;letter-spacing:.045em;color:#ffe4a3}
+.polLeft,.polRight{gap:12px;flex-direction:column;bottom:16%;min-width:126px}
+.polLeft{left:2.2%;align-items:flex-start}
+.polRight{right:2.2%;align-items:stretch}
+.polSupply{flex-direction:column;align-items:stretch}
+.polBearing,.polSupply,.polTurn{padding:12px 15px;gap:12px;background:var(--patina);box-shadow:var(--shadow);border:var(--border);border-radius:8px}
+.polTurn,.polSupply,.polBearing{text-align:center}
+.polBearing{flex-direction:column}
+.polBearing output{min-width:130px}
+.polBase{bottom:2.2%;left:50%;transform:translateX(-50%);gap:16px;white-space:nowrap;pointer-events:auto}
+#glassDesk .polBase .polRead{min-width:270px;justify-content:space-between}
+#glassDesk .polBase [data-optic=angle]{font-size:25px}
+#glassDesk .polGlass[data-view=glow] .polDrive{display:none}
+#frame #glassDesk .polDrive button,#frame #glassDesk .polTurn button{font-size:19px;min-width:49px;padding:6px 10px}
+#glassDesk [data-optic=flash]{bottom:10%;left:50%;transform:translateX(-50%);padding:8px 14px;background:#0a171bea;border-radius:6px}
+#glassDesk [data-optic=flash]:empty{display:none}
+.polBlink{inset:0;background:#0f1010;opacity:0;pointer-events:none}
+#frame .meridianSheet{pointer-events:auto;position:absolute;inset:0;z-index:80;overflow:hidden}

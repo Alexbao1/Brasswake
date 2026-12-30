@@ -9,8 +9,8 @@ const pages=(a,...modes)=>modes.map(k=>handbook(a,k)).join('\n');
 test('三种烬镜入口采用同一套键，不出现船位答案或代测',()=>{
  for(const a of [{c:{emberKit:true}},{c:{cruise:{ember:{left:0}}}},{nav:{n:{ember:{left:3}}}}]){
   const all=pages(a,'start','plot','sailing','helm','look','fight');
-  assert.match(all,/烬镜.*记数.*切换目标.*调角.*标记船位/s);
-  assert.doesNotMatch(all,/六分仪|代测|扣烬膜|度、分、秒|船位答案|交点/);
+  assert.match(all,/烬镜.*入镜.*调角.*水平棱镜.*开闸.*读片.*落点.*横线.*纵线/s);
+  assert.doesNotMatch(all,/切换目标|代测|扣烬膜|度、分、秒|船位答案|交点/);
  }
 });
 test('旧航次只显示六分仪及代测',()=>{

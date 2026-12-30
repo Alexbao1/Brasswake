@@ -10,6 +10,9 @@ import {btn,keycap} from './kit.js';
 import {starMenu,starLine,reading,doublePrint,readAngle} from '../game/skyLines.js';
 import {expose} from '../game/emberLens.js';
 import {watchCard} from './northCard.js';
+import {aimPolar,polarInstrument,notch,setPlate,sightValues,stowInstrument} from './meridianWatch/mechanism.js';
+import {drawPolar,mountDial,removePolar} from './meridianWatch/display.js';
+import {polarKeys,lever} from './meridianWatch/controls.js';
 
 const by=id=>document.getElementById(id);
 const delta=x=>Math.abs(x)<.05*D?'修正 0°':(x<0?'左修 ':'右修 ')+Math.abs(x/D).toFixed(1)+'°';
@@ -17,7 +20,7 @@ const offsetSignal=err=>err>0?'↓ 偏高':'↑ 偏低';
 function observations(v,first){
  const n=v.n,{weather,cloud}=v.convoy;
  const lights=!v.tactical&&!first?instruments(n,weather).filter(k=>k.startsWith('lamp')):[];
- const list=n.ember.left?starMenu(n,weather,cloud,first?.line).map(o=>o.kind):[];
+ const list=n.ember.left&&!v.a?.meridian?starMenu(n,weather,cloud,first?.line).map(o=>o.kind):[];
  return [...lights,...list];
 }
 function receipt(v,q,host){
@@ -75,6 +78,8 @@ export function renderGlass(v){
  host.classList.remove('inspecting','onLine');
  root.classList.toggle('atGlass',!!q);
  root.classList.toggle('readSlip',!!q?.fix);
+ root.classList.toggle('polarOptic',!!q?.polar);
+ if(q?.polar){host.dataset.stage='lens';mountDial(v,host);return}
  if(!q){host.innerHTML='';return}
  const line=q.line,alternate=q.ash?q.alternate:instruments(v.n,v.convoy.weather).filter(k=>!v.tactical||!k.startsWith('lamp')).length>1;
  host.dataset.stage=q.fix?'fixed':q.inspect?'search':'index';
@@ -112,12 +117,21 @@ export function renderGlass(v){
   <div class="glassCrew">${crew}${q.inspect?'<small>'+keycap('← ↑ ↓ →')+'</small>':btn('nav:lookGlass',keycap('Q')+'重瞄','ghost sml')}</div>
  </section>`;
 }
-export function openGlass(v,next=false){
+export function openGlass(v,next=false,from='sight',index=-1){
  const {n,convoy}=v;
  if(n.job||n.report||n.sight>0||v.photo||v.panel){
   v.a.say(n.job?'甲板作业中':n.sight?'航海士测位中':'暂不可观测');return;
  }
  const old=v.instrument,ash=!!n.ember,first=next?old?.first:null;
+ if(ash&&v.a?.meridian&&!next&&from!=='coast'){
+  v.releaseMark();v.resetInput();v.rate=1;
+  const q=v.instrument=polarInstrument(v);
+  q.coast=!!observations(v).length;
+  if(from==='plate')setPlate(v,q,index);
+  if(v.mode==='chart')v.changeView('bow',false);
+  sightValues(v,q);
+  renderGlass(v);v.a.audio.play('order',.45);v.refresh=0;return;
+ }
  const opts=ash?observations(v,first):instruments(n,convoy.weather).filter(k=>!v.tactical||!k.startsWith('lamp'));
  if(!opts.length){
   if(ash&&first)closeGlass(v);
@@ -137,13 +151,19 @@ export function openGlass(v,next=false){
  if(v.mode==='chart')v.changeView('bow',false);
  renderGlass(v);v.a.audio.play('order',.45);v.refresh=0;
 }
+export function releaseGlass(v){
+ const q=v?.instrument;
+ if(q?.polar){removePolar(v,q);stowInstrument(v,q)}
+}
 export function closeGlass(v,restore=true){
  const q=v.instrument;if(!q)return;
+ releaseGlass(v);
  v.instrument=null;
  v.resetInput();
  if(restore){
   if(v.mode!==q.home.mode)v.changeView(q.home.mode,false);
   v.look=q.home.look;v.tilt=q.home.tilt;
+  if(q.polar){v.gaze=q.home.gaze;v.elevation=q.home.elevation}
  }
  renderGlass(v);v.refresh=0;v.onGlassClose?.();
 }
@@ -176,6 +196,7 @@ export function penAction(v,key,shift=false){
 }
 export function adjustGlass(v,steps){
  const q=v.instrument;
+ if(q?.polar){notch(q,Math.sign(steps),Math.abs(steps)<1);return}
  if(!q||!steps)return;
  if(q.fix){
   if(!q.slip)return;
@@ -212,6 +233,7 @@ function completeSight(v,q){
 }
 export function shootGlass(v){
  const q=v.instrument;
+ if(q?.polar){lever(v,'expose');return}
  if(!q)return;
  if(q.fix){closeGlass(v);return}
  if(q.shot)return;
@@ -237,6 +259,7 @@ export function shootGlass(v){
 }
 export function glassKeys(v,e){
  const q=v.instrument;if(!q||v.panel||v.n.report)return false;
+ if(q.polar)return polarKeys(v,e);
  const k=e.code;
  if(q.plate&&k==='KeyM'&&!v.tactical){e.preventDefault();if(!e.repeat)v.action('cross');return true}
  if(!q.ash&&k==='KeyR'&&e.shiftKey&&!v.tactical){e.preventDefault();if(!e.repeat)v.action('crewSight');return true}
@@ -260,9 +283,10 @@ export function glassKeys(v,e){
  }
  return false;
 }
-export function glassAim(v){
+export function glassAim(v,dt=0){
  const q=v.instrument;
  if(!q)return null;
+ if(q.polar)return aimPolar(v,q,dt);
  const line=q.shot?q.line:read(v);
  if(!line){closeGlass(v);v.a.say('目标不可见');return null}
  q.line=line;
@@ -304,6 +328,7 @@ function finder(v,q){
 export function drawGlass(v){
  const q=v.instrument;
  if(!q||q.shot)return;
+ if(q.polar){drawPolar(v,q);return}
  const line=q.line,err=sightError(line,q.index);
  watchCard(v,q);
  const plate=by('glassDesk');
